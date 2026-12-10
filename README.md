@@ -75,10 +75,11 @@ The project is being developed incrementally, with a focus on
 maintainability, security, scalability, and professional
 software engineering practices.
 
-## Local Development
+## Documentation
 
-Setup instructions will be added as the development
-environment and application foundation are completed.
+- [Local Development Setup](docs/development/local-setup.md)
+- [Database Infrastructure](docs/development/database.md)
+- [Backend API](apps/api/README.md)
 
 ## License
 
