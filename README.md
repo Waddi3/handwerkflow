@@ -1,0 +1,85 @@
+# HandwerkFlow
+
+A modern, multi-tenant Field Service Management (FSM) SaaS
+platform designed for German trade and service companies.
+
+## Overview
+
+HandwerkFlow helps companies manage service requests, work orders,
+technicians, appointments, and field service operations through
+a centralized platform.
+
+## Target Industries
+
+- Plumbing
+- Electrical services
+- Heating and HVAC
+- Property maintenance
+- Cleaning services
+
+## Core Features
+
+- Multi-tenant company management
+- Role-based access control
+- Customer management
+- Technician management
+- Service request management
+- Work order management
+- Scheduling and calendar
+- Work reports and attachments
+- Customer request tracking
+- Notifications and dashboards
+- German and English localization
+- Responsive and accessible user interfaces
+- Light, dark, and system themes
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Backend | Laravel 13, PHP 8.5 |
+| Frontend | React, TypeScript, Vite |
+| Database | PostgreSQL |
+| Authentication | Laravel Sanctum |
+| API | REST API |
+| Mobile (Planned) | React Native, Expo |
+| Infrastructure | Docker |
+| Version Control | Git, GitHub |
+
+## Architecture
+
+HandwerkFlow follows a Modular Monolith architecture with
+a monorepo structure and a centralized REST API.
+
+## Repository Structure
+
+    handwerkflow/
+    ├── apps/
+    │   ├── api/
+    │   ├── web/
+    │   └── mobile/
+    ├── packages/
+    │   ├── api-client/
+    │   └── types/
+    ├── docs/
+    ├── infrastructure/
+    │   └── docker/
+    └── .github/
+        └── workflows/
+
+## Project Status
+
+Currently in active development.
+
+The project is being developed incrementally, with a focus on
+maintainability, security, scalability, and professional
+software engineering practices.
+
+## Local Development
+
+Setup instructions will be added as the development
+environment and application foundation are completed.
+
+## License
+
+License information will be added later.
