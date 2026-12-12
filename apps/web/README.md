@@ -12,6 +12,11 @@ a multi-tenant field service management platform.
 - Tailwind CSS
 - Axios
 - ESLint
+- Prettier
+- Vitest
+- React Testing Library
+- jsdom
+- V8 Coverage
 
 ## Prerequisites
 
@@ -26,7 +31,7 @@ From the web application directory:
 
 ```bash
 npm ci
-cp .env.example .env
+test -f .env || cp .env.example .env
 npm run dev
 ```
 
@@ -50,14 +55,20 @@ Never store secrets in frontend environment variables.
 
 ## Available Commands
 
-| Command         | Responsibility                       |
-| --------------- | ------------------------------------ |
-| npm ci          | Install locked dependencies          |
-| npm run dev     | Start development server             |
-| npm run build   | Type-check and build for production  |
-| npm run preview | Preview production build             |
-| npm run lint    | Run ESLint                           |
-| npm audit       | Check dependency security advisories |
+| Command               | Responsibility                       |
+| --------------------- | ------------------------------------ |
+| npm ci                | Install locked dependencies          |
+| npm run dev           | Start development server             |
+| npm run build         | Type-check and build for production  |
+| npm run preview       | Preview production build             |
+| npm run typecheck     | Run TypeScript checks                |
+| npm run lint          | Run ESLint                           |
+| npm run format        | Format source files                  |
+| npm run format:check  | Check source formatting              |
+| npm test              | Run automated tests                  |
+| npm run test:watch    | Run tests in watch mode              |
+| npm run test:coverage | Generate coverage reports            |
+| npm audit             | Check dependency security advisories |
 
 ## Architecture
 
@@ -86,6 +97,7 @@ to represent the final public landing page.
 - [Backend Architecture](../../docs/architecture/backend-architecture.md)
 - [Local Development Setup](../../docs/development/local-setup.md)
 - [API Documentation](../../docs/api/README.md)
+- [Quality Assurance](../../docs/development/quality-assurance.md)
 
 ## Project Status
 

@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 it('returns a standardized response for unknown API routes', function () {
@@ -153,4 +156,88 @@ it('preserves the authentication challenge header', function () {
         ->assertUnauthorized()
         ->assertHeader('WWW-Authenticate', 'Bearer')
         ->assertJsonPath('code', 'UNAUTHENTICATED');
+});
+
+it('preserves explicit HTTP exception responses', function () {
+    Route::get('/api/v1/_test/explicit-response', function () {
+        throw new HttpResponseException(
+            response()->json(
+                ['message' => 'Custom response.'],
+                Response::HTTP_CONFLICT,
+                ['X-Custom-Header' => 'preserved'],
+            )
+        );
+    });
+
+    $this->getJson('/api/v1/_test/explicit-response')
+        ->assertConflict()
+        ->assertHeader('X-Custom-Header', 'preserved')
+        ->assertExactJson([
+            'message' => 'Custom response.',
+        ]);
+});
+
+it('preserves explicit redirect responses', function () {
+    Route::get('/api/v1/_test/redirect-response', function () {
+        throw new HttpResponseException(
+            redirect('/api/v1')
+        );
+    });
+
+    $this->getJson('/api/v1/_test/redirect-response')
+        ->assertRedirect('/api/v1');
+});
+
+it('delegates non-error HTTP exceptions to Laravel', function () {
+    Route::get('/api/v1/_test/http-redirect', function () {
+        abort(Response::HTTP_FOUND, '', [
+            'Location' => '/api/v1',
+        ]);
+    });
+
+    $this->getJson('/api/v1/_test/http-redirect')
+        ->assertStatus(Response::HTTP_FOUND)
+        ->assertHeader('Location', '/api/v1');
+});
+
+it('removes incompatible content headers from API errors', function () {
+    Route::get('/api/v1/_test/content-headers', function () {
+        abort(Response::HTTP_TOO_MANY_REQUESTS, '', [
+            'Content-Type' => 'text/html',
+            'content-length' => '99999',
+            'Content-Encoding' => 'gzip',
+            'Transfer-Encoding' => 'chunked',
+            'Retry-After' => '60',
+        ]);
+    });
+
+    $this->getJson('/api/v1/_test/content-headers')
+        ->assertStatus(Response::HTTP_TOO_MANY_REQUESTS)
+        ->assertHeader('Content-Type', 'application/json')
+        ->assertHeaderMissing('Content-Length')
+        ->assertHeaderMissing('Content-Encoding')
+        ->assertHeaderMissing('Transfer-Encoding')
+        ->assertHeader('Retry-After', '60')
+        ->assertJsonPath('code', 'TOO_MANY_REQUESTS');
+});
+
+it('preserves explicit validation exception responses', function () {
+    Route::get('/api/v1/_test/custom-validation', function () {
+        $validator = Validator::make([], [
+            'email' => ['required'],
+        ]);
+
+        throw new ValidationException(
+            $validator,
+            response()->json([
+                'message' => 'Custom validation response.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY),
+        );
+    });
+
+    $this->getJson('/api/v1/_test/custom-validation')
+        ->assertUnprocessable()
+        ->assertExactJson([
+            'message' => 'Custom validation response.',
+        ]);
 });

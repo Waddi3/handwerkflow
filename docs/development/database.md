@@ -129,6 +129,15 @@ development or production database unintentionally.
 Always verify the active database before performing
 destructive database operations.
 
+Backend feature tests include an application-level database
+safety guard that verifies the configured and connected
+database identity before database testing traits run.
+
+Parallel database testing is not currently supported.
+
+See [Quality Assurance](quality-assurance.md) for additional
+testing safety requirements and limitations.
+
 ## Production Considerations
 
 - Restricted application database roles

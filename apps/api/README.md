@@ -12,6 +12,8 @@ service businesses.
 - Composer 2
 - Pest
 - Laravel Pint
+- Larastan
+- PHPStan
 
 ## Architecture
 
@@ -27,6 +29,7 @@ See the project documentation:
 
 - [Local Development Setup](../../docs/development/local-setup.md)
 - [Database Infrastructure](../../docs/development/database.md)
+- [Quality Assurance](../../docs/development/quality-assurance.md)
 
 ## Start the Application
 
@@ -38,16 +41,27 @@ See the project documentation:
 
 ## Code Quality
 
-    vendor/bin/pint --test
-    composer validate
-    composer audit
+```bash
+composer analyse
+./vendor/bin/pint --test
+composer validate --strict
+composer audit
+```
+
+Static analysis uses PHPStan level 6 with Larastan.
+
+Feature tests use a dedicated PostgreSQL testing database.
+A database safety guard verifies the database identity before
+database testing traits are initialized.
 
 ## Application Endpoints
 
-| Endpoint | Description              |
-| -------- | ------------------------ |
-| GET /    | Application information  |
-| GET /up  | Application health check |
+| Endpoint           | Description                      |
+| ------------------ | -------------------------------- |
+| GET /              | Application information          |
+| GET /up            | Application liveness check       |
+| GET /api/v1        | Versioned API information        |
+| GET /api/v1/health | API and database readiness check |
 
 ## Project Status
 

@@ -33,6 +33,10 @@ final class ApiResponse
         ], $status);
     }
 
+    /**
+     * @param  array<string, list<string>>|null  $errors
+     * @param  array<string, string|string[]>  $headers
+     */
     public static function error(
         ApiErrorCode $code,
         string $message,

@@ -84,6 +84,8 @@ software engineering practices.
 - [OpenAPI Specification](docs/api/openapi.yaml)
 - [Backend Architecture](docs/architecture/backend-architecture.md)
 - [Frontend Architecture](docs/architecture/frontend-architecture.md)
+- [Quality Assurance](docs/development/quality-assurance.md)
+- [Frontend Application](apps/web/README.md)
 
 ## License
 
