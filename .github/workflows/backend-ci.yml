@@ -1,0 +1,140 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - '**'
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend Quality Checks
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: apps/api
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+
+        env:
+          POSTGRES_DB: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_bootstrap_password
+
+        ports:
+          - "5432:5432"
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      APP_ENV: testing
+      APP_DEBUG: false
+
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: handwerkflow_test
+      DB_USERNAME: handwerkflow_test
+      DB_PASSWORD: ci_test_password
+      DB_URL: ''
+
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, dom, curl, fileinfo, intl, bcmath, pdo_pgsql, pgsql, xml, zip
+          tools: composer:v2
+          coverage: none
+        env:
+          fail-fast: true
+
+      - name: Verify PHP and Composer
+        run: |
+          php --version
+          composer --version
+
+      - name: Validate Composer configuration
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Check platform requirements
+        run: composer check-platform-reqs
+
+      - name: Audit dependencies
+        run: composer audit
+
+      - name: Prepare application environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force --no-interaction
+
+      - name: Create isolated testing database
+        run: |
+          docker exec -i \
+            "${{ job.services.postgres.id }}" \
+            psql -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE handwerkflow_test
+            WITH LOGIN
+            PASSWORD 'ci_test_password'
+            NOSUPERUSER
+            NOCREATEDB
+            NOCREATEROLE
+            NOREPLICATION
+            NOBYPASSRLS;
+
+          CREATE DATABASE handwerkflow_test
+            OWNER handwerkflow_test;
+
+          REVOKE ALL ON DATABASE postgres FROM PUBLIC;
+          REVOKE ALL ON DATABASE handwerkflow_test FROM PUBLIC;
+
+          GRANT CONNECT ON DATABASE handwerkflow_test
+            TO handwerkflow_test;
+          SQL
+
+      - name: Run Laravel Pint
+        run: vendor/bin/pint --test
+
+      - name: Run static analysis
+        run: composer analyse
+
+      - name: Run database migrations
+        run: php artisan migrate --force --no-interaction
+
+      - name: Run automated tests
+        run: php artisan test
