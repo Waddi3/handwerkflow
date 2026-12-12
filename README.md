@@ -86,6 +86,7 @@ software engineering practices.
 - [Frontend Architecture](docs/architecture/frontend-architecture.md)
 - [Quality Assurance](docs/development/quality-assurance.md)
 - [Frontend Application](apps/web/README.md)
+- [GitHub Workflow and Continuous Integration](docs/development/github-workflow.md)
 
 ## License
 

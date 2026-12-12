@@ -5,8 +5,8 @@
 HandwerkFlow uses automated testing, static analysis, code formatting,
 and dependency auditing to maintain a reliable and maintainable codebase.
 
-Quality checks are part of the development workflow and will be integrated
-into continuous integration.
+Quality checks are part of the development workflow and are integrated
+into continuous integration using GitHub Actions.
 
 ## 2. Backend Quality Tools
 
@@ -421,8 +421,6 @@ Before committing changes:
 
 Future development will introduce:
 
-- GitHub Actions continuous integration
-- OpenAPI specification validation
 - Authentication and authorization tests
 - Tenant isolation tests
 - Business workflow integration tests
@@ -430,4 +428,30 @@ Future development will introduce:
 - Accessibility testing
 - Performance testing
 - Coverage thresholds for critical business logic
+- OpenAPI runtime contract testing
+- Automatic branch protection when available
 - Production deployment verification
+
+## 16. Continuous Integration
+
+Automated quality checks are implemented using GitHub Actions.
+
+The repository includes three independent workflows:
+
+- Backend CI
+- Frontend CI
+- OpenAPI CI
+
+All three workflows have been successfully executed on
+the main branch.
+
+Development changes must pass the relevant local checks
+and all CI workflows before integration.
+
+Automatic branch protection is currently deferred due to
+the private repository's account restrictions.
+
+For branching conventions, pull requests, CI configuration,
+and release procedures, see:
+
+[GitHub Workflow and Continuous Integration](github-workflow.md).
