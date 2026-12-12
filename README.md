@@ -83,6 +83,7 @@ software engineering practices.
 - [API Documentation](docs/api/README.md)
 - [OpenAPI Specification](docs/api/openapi.yaml)
 - [Backend Architecture](docs/architecture/backend-architecture.md)
+- [Frontend Architecture](docs/architecture/frontend-architecture.md)
 
 ## License
 
