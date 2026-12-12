@@ -40,7 +40,7 @@ jobs:
           POSTGRES_PASSWORD: ci_bootstrap_password
 
         ports:
-          - 5432/tcp
+          - 5432/5432
 
         options: >-
           --health-cmd "pg_isready -U postgres -d postgres"
@@ -54,7 +54,7 @@ jobs:
 
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
-      DB_PORT: ${{ job.services.postgres.ports[5432] }}
+      DB_PORT: 5432
       DB_DATABASE: handwerkflow_test
       DB_USERNAME: handwerkflow_test
       DB_PASSWORD: ci_test_password
