@@ -80,6 +80,8 @@ software engineering practices.
 - [Local Development Setup](docs/development/local-setup.md)
 - [Database Infrastructure](docs/development/database.md)
 - [Backend API](apps/api/README.md)
+- [API Documentation](docs/api/README.md)
+- [OpenAPI Specification](docs/api/openapi.yaml)
 
 ## License
 
