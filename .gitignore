@@ -6,7 +6,7 @@
 !.env.example
 !.env.*.example
 
-/auth.json
+auth.json
 *.pem
 *.key
 *.p12
