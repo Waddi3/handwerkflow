@@ -114,6 +114,8 @@ Health check:
     vendor/bin/pint --test
     composer validate
     composer audit
+    Additional backend and frontend quality commands are documented
+    in [Quality Assurance](quality-assurance.md).
 
 ## Security
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import { env } from '../../../shared/config/env'
-import { getApiHealth } from '../../../shared/lib/api/health'
+import { env } from '@/shared/config/env'
+import { getApiHealth } from '@/shared/lib/api/health'
 
 type ConnectionStatus = 'checking' | 'connected' | 'unavailable'
 

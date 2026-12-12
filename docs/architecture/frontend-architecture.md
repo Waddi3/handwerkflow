@@ -95,6 +95,18 @@ schemas, types, and utilities when required.
 - Components should remain focused and maintainable.
 - API communication should use the centralized HTTP client.
 
+### Import Path Aliases
+
+The @/ alias resolves to the src directory.
+
+Path aliases are configured in both TypeScript and Vite.
+
+Relative imports are preferred for closely related files
+within the same directory.
+
+Path aliases are preferred for imports across application
+features and shared directories.
+
 ## 6. Application Routing
 
 React Router provides client-side navigation using
@@ -166,6 +178,17 @@ TypeScript response types provide compile-time safety but
 do not validate API responses at runtime.
 
 See [API Documentation](../api/README.md).
+
+### Runtime Response Validation
+
+TypeScript types do not guarantee the validity of external
+JSON responses at runtime.
+
+The API health service validates the response structure,
+success indicator, health status, and availability checks.
+
+Invalid responses are rejected even when the HTTP request
+returns a successful status code.
 
 ## 8. Environment Configuration
 
@@ -371,20 +394,43 @@ are not implemented yet.
 
 ## 18. Testing Strategy
 
-Current verification includes:
+The frontend uses automated quality checks and component tests.
 
-- TypeScript compilation
+### Static Quality Checks
+
+- Strict TypeScript configuration
+- ESLint
+- Prettier
 - Production builds
-- ESLint checks
 - Dependency security audits
-- Manual browser verification
-- API connectivity and failure verification
 
-Planned automated testing tools include:
+### Automated Testing
 
 - Vitest
 - React Testing Library
-- Playwright
+- jest-dom
+- user-event
+- jsdom
+- V8 coverage reporting
+
+Tests are colocated with their corresponding source files.
+
+Current tests cover application rendering, API health response
+validation, connection states, request cancellation, and
+not-found page navigation.
+
+Unit and component tests do not require a running backend.
+
+### Planned Testing
+
+- Playwright end-to-end testing
+- Authentication workflow testing
+- Business feature integration testing
+- Accessibility testing
+- Cross-browser testing
+
+See [Quality Assurance](../development/quality-assurance.md)
+for testing commands and quality standards.
 
 ## 19. Implementation Status
 
@@ -401,6 +447,14 @@ Planned automated testing tools include:
 - TypeScript API response types
 - Local API proxy
 - API connectivity verification
+- Strict TypeScript configuration
+- TypeScript and Vite import path aliases
+- ESLint environment-specific configuration
+- Prettier and Tailwind CSS class ordering
+- Vitest and React Testing Library
+- Automated component and API service tests
+- Runtime API health response validation
+- V8 coverage reporting
 
 ### Planned
 

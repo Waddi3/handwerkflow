@@ -7,6 +7,7 @@ namespace App\Shared\Http\Exceptions;
 use App\Shared\Http\Enums\ApiErrorCode;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,9 +16,17 @@ use Throwable;
 
 final class ApiExceptionRenderer
 {
-    public function render(Throwable $exception): JsonResponse
+    public function render(Throwable $exception): ?JsonResponse
     {
+        if ($exception instanceof HttpResponseException) {
+            return null;
+        }
+
         if ($exception instanceof ValidationException) {
+            if ($exception->response !== null) {
+                return null;
+            }
+
             return ApiResponse::error(
                 code: ApiErrorCode::VALIDATION_FAILED,
                 message: __('The given data was invalid.'),
@@ -35,6 +44,12 @@ final class ApiExceptionRenderer
         }
 
         if ($exception instanceof HttpExceptionInterface) {
+            $status = $exception->getStatusCode();
+
+            if ($status < 400 || $status >= 600) {
+                return null;
+            }
+
             return $this->renderHttpException($exception);
         }
 
@@ -105,7 +120,29 @@ final class ApiExceptionRenderer
             code: $code,
             message: $message,
             status: $status,
-            headers: $exception->getHeaders(),
+            headers: $this->sanitizeHeaders($exception->getHeaders()),
+        );
+    }
+
+    /**
+     * @param  array<string, string|string[]>  $headers
+     * @return array<string, string|string[]>
+     */
+    private function sanitizeHeaders(array $headers): array
+    {
+        return array_filter(
+            $headers,
+            static fn (string $name): bool => ! in_array(
+                strtolower($name),
+                [
+                    'content-type',
+                    'content-length',
+                    'content-encoding',
+                    'transfer-encoding',
+                ],
+                true,
+            ),
+            ARRAY_FILTER_USE_KEY,
         );
     }
 }

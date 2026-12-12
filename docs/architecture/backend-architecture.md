@@ -166,7 +166,7 @@ Shared components must not depend on business modules.
 
 ## 9. Module Registration
 
-Module service providers are explicitly registered through:
+Business module service providers are registered explicitly through:
 
 ```text
 app/Providers/ModulesServiceProvider.php
@@ -178,9 +178,14 @@ The central provider is registered in:
 bootstrap/providers.php
 ```
 
-Individual module providers are added when required.
+Module service providers will be registered directly within the
+register method using the Laravel application container.
 
-Automatic module discovery is not used.
+The central provider currently contains an empty registration
+method because business modules have not been implemented yet.
+
+Automatic module discovery is intentionally avoided to keep
+application dependencies explicit and predictable.
 
 ## 10. API Route Registration
 
@@ -193,17 +198,22 @@ routes/api.php
             └── Module route files
 ```
 
-Module route files are registered explicitly through:
+Module route files will be registered explicitly through:
 
 ```text
 app/Shared/Routing/ModuleRouteRegistry.php
 ```
 
+The registry currently contains an empty registerV1 method.
+
+Business module route files will be registered as their
+corresponding modules are implemented.
+
 Registered module routes inherit the API middleware group,
 version prefix, and route name prefix.
 
-Authentication and authorization middleware must be
-applied separately where required.
+Authentication and authorization middleware must be applied
+separately where required.
 
 ## 11. Dependency Rules
 
@@ -290,6 +300,18 @@ Check code formatting:
 ```bash
 vendor/bin/pint --test
 ```
+### Static Analysis and Database Safety
+
+Larastan and PHPStan provide level 6 static analysis.
+
+Backend feature tests use a dedicated PostgreSQL testing
+database with a restricted database role.
+
+The database safety guard verifies the testing environment
+and connected database identity during application creation.
+
+See [Quality Assurance](../development/quality-assurance.md)
+for commands, standards, and testing limitations.
 
 ## 15. Database Strategy
 
@@ -342,6 +364,11 @@ maintainability, security, and measurable business needs.
 - Central module provider registration
 - Central module route registration
 - Initial automated architecture tests
+- Laravel-aware static analysis with Larastan
+- PHPStan level 6 configuration
+- Database testing safety guard
+- Dedicated testing database identity verification
+- Hardened API exception rendering
 
 ### Planned
 
