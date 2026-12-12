@@ -1,0 +1,10 @@
+extends:
+  - recommended
+
+rules:
+  # Licensing will be defined before the public release.
+  info-license: off
+
+  # Public system endpoints currently have no defined 4xx responses.
+  # Re-enable when business endpoints are introduced.
+  operation-4xx-response: off
