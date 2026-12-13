@@ -96,8 +96,9 @@ These concepts must remain separate.
 | color-accent         | #0F766E | #2DD4BF |
 | color-text-primary   | #172033 | #F1F5F9 |
 | color-text-secondary | #475569 | #CBD5E1 |
-| color-text-muted     | #64748B | #94A3B8 |
+| color-text-muted     | #59697E | #94A3B8 |
 | color-border         | #E2E8F0 | #273449 |
+| color-border-control | #64748B | #64748B |
 
 ## 5. Semantic Status Colors
 
@@ -291,7 +292,7 @@ Approved:
 
 Pending:
 
-- Contrast verification.
+- Component-level contrast verification.
 - Interactive state color definitions.
 - Status badge background tokens.
 - Chart color palette.
