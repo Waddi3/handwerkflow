@@ -469,3 +469,23 @@ for testing commands and quality standards.
 - Form management
 - Automated frontend tests
 - Production deployment configuration
+
+## Role-Based Workspace Views
+
+The frontend supports role-specific workspace views:
+
+- Management.
+- Operations.
+- Field Work.
+
+Users with multiple authorized roles may switch
+between available workspace views.
+
+Workspace views control presentation and navigation.
+They do not grant or revoke backend permissions.
+
+Effective permissions are provided by the backend
+and must not be independently duplicated in the frontend.
+
+The detailed requirements are defined in
+[Role-Based User Experience](../design/role-based-ux.md).
