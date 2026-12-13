@@ -379,3 +379,46 @@ maintainability, security, and measurable business needs.
 - Module-specific service providers
 - Module-specific API routes
 - Additional architecture and security tests
+
+## Company Membership and Authorization
+
+HandwerkFlow supports multiple fixed company roles
+within a single company membership.
+
+The planned authorization model includes:
+
+- Unique company memberships.
+- Multiple role assignments per membership.
+- Centralized role-to-permission mappings.
+- Effective permissions resolved within the active company.
+- Tenant-aware resource authorization.
+- Independent platform administrator privileges.
+- Domain-level business rule validation.
+
+Dynamic custom roles remain outside the MVP scope.
+
+The detailed authorization requirements, permission
+matrix and multi-role membership design are defined in
+[Role-Based User Experience](../design/role-based-ux.md).
+
+## Authentication and Account Onboarding
+
+The MVP supports email and password registration,
+Google authentication, email verification, password
+recovery and secure external identity linking.
+
+Laravel Socialite is the planned Google integration.
+Laravel Sanctum remains responsible for SPA authentication.
+
+Account registration is independent of company membership.
+
+Company access requires an authorized membership.
+Company onboarding supports secure, expiring,
+single-use invitations.
+
+The approved authentication and onboarding requirements
+are defined in the
+[Product Experience Specification](../design/product-experience.md).
+
+These requirements supersede earlier conflicting
+authentication and onboarding design decisions.
