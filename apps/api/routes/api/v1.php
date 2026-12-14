@@ -3,9 +3,13 @@
 declare(strict_types=1);
 
 use App\Modules\Auth\Http\Controllers\CurrentUserController;
+use App\Modules\Auth\Http\Controllers\ForgotPasswordController;
 use App\Modules\Auth\Http\Controllers\LoginController;
 use App\Modules\Auth\Http\Controllers\LogoutController;
 use App\Modules\Auth\Http\Controllers\RegisterController;
+use App\Modules\Auth\Http\Controllers\ResendVerificationController;
+use App\Modules\Auth\Http\Controllers\ResetPasswordController;
+use App\Modules\Auth\Http\Controllers\VerifyEmailController;
 use App\Shared\Http\Controllers\HealthController;
 use App\Shared\Http\Responses\ApiResponse;
 use App\Shared\Routing\ModuleRouteRegistry;
@@ -45,4 +49,21 @@ Route::prefix('auth')
         Route::get('/me', CurrentUserController::class)
             ->middleware('auth:sanctum')
             ->name('me');
+
+        Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)
+            ->middleware(['signed', 'throttle:6,1'])
+            ->name('verification.verify');
+
+        Route::post('/email/verification-notification', ResendVerificationController::class)
+            ->middleware(['auth:web', 'throttle:3,1'])
+            ->name('verification.send');
+
+        Route::post('/forgot-password', ForgotPasswordController::class)
+            ->middleware(['guest:web', 'throttle:5,1'])
+            ->name('password.email');
+
+        Route::post('/reset-password', ResetPasswordController::class)
+            ->middleware(['guest:web', 'throttle:5,1'])
+            ->name('password.reset');
+
     });

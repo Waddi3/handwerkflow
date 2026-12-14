@@ -7,6 +7,7 @@ namespace App\Modules\Auth\Http\Controllers;
 use App\Modules\Auth\Actions\RegisterUserAction;
 use App\Modules\Auth\Http\Requests\RegisterRequest;
 use App\Modules\Auth\Http\Resources\UserResource;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,6 +26,8 @@ class RegisterController
             email: $request->string('email')->toString(),
             password: $request->string('password')->toString(),
         );
+
+        event(new Registered($user));
 
         Auth::guard('web')->login($user);
 
