@@ -8,6 +8,20 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
 
+  const apiProxyTarget = env.API_PROXY_TARGET || 'http://127.0.0.1:8000'
+
+  const proxy = {
+    '/api': {
+      target: apiProxyTarget,
+      changeOrigin: true,
+    },
+
+    '/sanctum': {
+      target: apiProxyTarget,
+      changeOrigin: true,
+    },
+  }
+
   return {
     plugins: [react(), tailwindcss()],
 
@@ -21,19 +35,14 @@ export default defineConfig(({ mode }) => {
       host: '127.0.0.1',
       port: 5173,
       strictPort: true,
-
-      proxy: {
-        '/api': {
-          target: env.API_PROXY_TARGET || 'http://127.0.0.1:8000',
-          changeOrigin: true,
-        },
-      },
+      proxy,
     },
 
     preview: {
       host: '127.0.0.1',
       port: 4173,
       strictPort: true,
+      proxy,
     },
 
     test: {
