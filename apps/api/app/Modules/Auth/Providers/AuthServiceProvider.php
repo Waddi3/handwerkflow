@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Auth\Providers;
 
 use App\Models\User;
+use App\Modules\Auth\Support\AuthRateLimits;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\URL;
@@ -14,6 +15,7 @@ class AuthServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        AuthRateLimits::register();
         VerifyEmail::createUrlUsing(function (User $user): string {
             return URL::temporarySignedRoute(
                 'api.v1.auth.verification.verify',

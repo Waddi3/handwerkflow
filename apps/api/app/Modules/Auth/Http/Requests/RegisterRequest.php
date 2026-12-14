@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Auth\Http\Requests;
 
 use App\Models\User;
+use App\Modules\Auth\Support\PasswordRules;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
 {
@@ -41,18 +41,7 @@ class RegisterRequest extends FormRequest
                 'max:255',
                 'unique:users,email',
             ],
-            'password' => [
-                'required',
-                'string',
-                'confirmed',
-                'max:72',
-                Password::min(12),
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    if (is_string($value) && strlen($value) > 72) {
-                        $fail('The password must not exceed 72 bytes.');
-                    }
-                },
-            ],
+            'password' => PasswordRules::newPassword(),
         ];
     }
 }

@@ -10,6 +10,7 @@ use App\Modules\Auth\Http\Controllers\RegisterController;
 use App\Modules\Auth\Http\Controllers\ResendVerificationController;
 use App\Modules\Auth\Http\Controllers\ResetPasswordController;
 use App\Modules\Auth\Http\Controllers\VerifyEmailController;
+use App\Modules\Auth\Http\Middleware\PreventAuthResponseCaching;
 use App\Shared\Http\Controllers\HealthController;
 use App\Shared\Http\Responses\ApiResponse;
 use App\Shared\Routing\ModuleRouteRegistry;
@@ -33,13 +34,14 @@ ModuleRouteRegistry::registerV1();
 
 Route::prefix('auth')
     ->name('auth.')
+    ->middleware(PreventAuthResponseCaching::class)
     ->group(function (): void {
         Route::post('/register', RegisterController::class)
-            ->middleware('throttle:5,1')
+            ->middleware('throttle:auth.register')
             ->name('register');
 
         Route::post('/login', LoginController::class)
-            ->middleware('throttle:10,1')
+            ->middleware('throttle:auth.login')
             ->name('login');
 
         Route::post('/logout', LogoutController::class)
@@ -51,19 +53,30 @@ Route::prefix('auth')
             ->name('me');
 
         Route::get('/email/verify/{id}/{hash}', VerifyEmailController::class)
-            ->middleware(['signed', 'throttle:6,1'])
+            ->middleware([
+                'signed',
+                'throttle:auth.verification.verify',
+            ])
             ->name('verification.verify');
 
         Route::post('/email/verification-notification', ResendVerificationController::class)
-            ->middleware(['auth:web', 'throttle:3,1'])
+            ->middleware([
+                'auth:web',
+                'throttle:auth.verification.send',
+            ])
             ->name('verification.send');
 
         Route::post('/forgot-password', ForgotPasswordController::class)
-            ->middleware(['guest:web', 'throttle:5,1'])
+            ->middleware([
+                'guest:web',
+                'throttle:auth.password.email',
+            ])
             ->name('password.email');
 
         Route::post('/reset-password', ResetPasswordController::class)
-            ->middleware(['guest:web', 'throttle:5,1'])
+            ->middleware([
+                'guest:web',
+                'throttle:auth.password.reset',
+            ])
             ->name('password.reset');
-
     });

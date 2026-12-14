@@ -7,6 +7,7 @@ namespace App\Modules\Auth\Http\Controllers;
 use App\Modules\Auth\Actions\RegisterUserAction;
 use App\Modules\Auth\Http\Requests\RegisterRequest;
 use App\Modules\Auth\Http\Resources\UserResource;
+use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -33,10 +34,9 @@ class RegisterController
 
         $request->session()->regenerate();
 
-        return response()->json([
-            'success' => true,
-            'message' => null,
-            'data' => new UserResource($user),
-        ], 201);
+        return ApiResponse::success(
+            data: new UserResource($user),
+            status: 201,
+        );
     }
 }

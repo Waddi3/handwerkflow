@@ -7,6 +7,7 @@ namespace App\Modules\Auth\Http\Controllers;
 use App\Models\User;
 use App\Modules\Auth\Http\Requests\LoginRequest;
 use App\Modules\Auth\Http\Resources\UserResource;
+use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -38,10 +39,8 @@ class LoginController
 
         abort_unless($user instanceof User, 401);
 
-        return response()->json([
-            'success' => true,
-            'message' => null,
-            'data' => new UserResource($user),
-        ]);
+        return ApiResponse::success(
+            data: new UserResource($user),
+        );
     }
 }
