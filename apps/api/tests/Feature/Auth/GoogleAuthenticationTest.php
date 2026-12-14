@@ -4,7 +4,10 @@ use App\Models\User;
 use App\Modules\Auth\Actions\ResolveGoogleUserAction;
 use App\Modules\Auth\Enums\AuthProvider;
 use App\Modules\Auth\Models\AuthIdentity;
+use App\Modules\Auth\Support\GoogleLinkConfirmation;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
@@ -14,6 +17,7 @@ use Laravel\Socialite\Two\User as GoogleUser;
 uses(RefreshDatabase::class);
 
 beforeEach(function () {
+    Notification::fake();
     config([
         'services.google.client_id' => 'test-client-id',
         'services.google.client_secret' => 'test-client-secret',
@@ -25,6 +29,7 @@ function fakeGoogleUser(
     string $email = 'max@example.com',
     string $id = 'google-user-123',
     bool $verified = true,
+    ?string $hostedDomain = null,
 ): GoogleUser {
     return (new GoogleUser)
         ->setRaw([
@@ -33,6 +38,7 @@ function fakeGoogleUser(
             'email_verified' => $verified,
             'given_name' => 'Max',
             'family_name' => 'Mustermann',
+            'hd' => $hostedDomain,
         ])
         ->map([
             'id' => $id,
@@ -65,9 +71,9 @@ function googleLoginContext(): array
 
 it('creates a verified passwordless user through Google', function () {
     $user = app(ResolveGoogleUserAction::class)
-        ->execute(fakeGoogleUser());
+        ->execute(fakeGoogleUser('max@gmail.com'));
 
-    expect($user->email)->toBe('max@example.com')
+    expect($user->email)->toBe('max@gmail.com')
         ->and($user->password)->toBeNull()
         ->and($user->hasVerifiedEmail())->toBeTrue()
         ->and($user->isSuperAdmin())->toBeFalse()
@@ -122,7 +128,11 @@ it('links Google to an existing verified account', function () {
     ]);
 
     $resolved = app(ResolveGoogleUserAction::class)
-        ->execute(fakeGoogleUser(), $user);
+        ->execute(
+            fakeGoogleUser(),
+            $user,
+            GoogleLinkConfirmation::fingerprint($user),
+        );
 
     expect($resolved->is($user))->toBeTrue()
         ->and($user->authIdentities()->count())->toBe(1);
@@ -136,7 +146,11 @@ it('rejects linking when Google email does not match', function () {
     ]);
 
     expect(fn () => app(ResolveGoogleUserAction::class)
-        ->execute(fakeGoogleUser(), $user))
+        ->execute(
+            fakeGoogleUser(),
+            $user,
+            GoogleLinkConfirmation::fingerprint($user),
+        ))
         ->toThrow(ValidationException::class);
 });
 
@@ -146,7 +160,11 @@ it('rejects linking to an unverified local account', function () {
     ]);
 
     expect(fn () => app(ResolveGoogleUserAction::class)
-        ->execute(fakeGoogleUser(), $user))
+        ->execute(
+            fakeGoogleUser(),
+            $user,
+            GoogleLinkConfirmation::fingerprint($user),
+        ))
         ->toThrow(ValidationException::class);
 });
 
@@ -161,7 +179,11 @@ it('rejects Google identities belonging to another user', function () {
     ]);
 
     expect(fn () => app(ResolveGoogleUserAction::class)
-        ->execute(fakeGoogleUser(), $user))
+        ->execute(
+            fakeGoogleUser(),
+            $user,
+            GoogleLinkConfirmation::fingerprint($user),
+        ))
         ->toThrow(ValidationException::class);
 });
 
@@ -176,7 +198,11 @@ it('rejects adding a second Google identity', function () {
     ]);
 
     expect(fn () => app(ResolveGoogleUserAction::class)
-        ->execute(fakeGoogleUser(), $user))
+        ->execute(
+            fakeGoogleUser(),
+            $user,
+            GoogleLinkConfirmation::fingerprint($user),
+        ))
         ->toThrow(ValidationException::class);
 });
 
@@ -311,6 +337,7 @@ it('completes secure Google account linking', function () {
             'google_oauth' => [
                 'intent' => 'link',
                 'user_id' => $user->public_id,
+                'password_fingerprint' => GoogleLinkConfirmation::fingerprint($user),
                 'expires_at' => now()->addMinutes(10)->timestamp,
             ],
         ])
@@ -341,5 +368,129 @@ it('rejects linking callbacks when the authenticated user changes', function () 
             'http://127.0.0.1:5173/login?oauth=invalid_session',
         );
 
+    $this->assertDatabaseCount('auth_identities', 0);
+});
+
+it('requires local verification for external Google email addresses', function () {
+    $user = app(ResolveGoogleUserAction::class)
+        ->execute(fakeGoogleUser());
+
+    expect($user->hasVerifiedEmail())->toBeFalse()
+        ->and($user->password)->toBeNull();
+
+    Notification::assertSentTo(
+        $user,
+        VerifyEmail::class,
+    );
+});
+
+it('trusts verified Google Workspace email addresses', function () {
+    $user = app(ResolveGoogleUserAction::class)
+        ->execute(fakeGoogleUser(
+            email: 'max@company.example',
+            hostedDomain: 'company.example',
+        ));
+
+    expect($user->hasVerifiedEmail())->toBeTrue();
+});
+
+it('rejects linking without password confirmation', function () {
+    $user = User::factory()->create([
+        'email' => 'max@example.com',
+    ]);
+
+    expect(fn () => app(ResolveGoogleUserAction::class)
+        ->execute(fakeGoogleUser(), $user))
+        ->toThrow(ValidationException::class);
+
+    $this->assertDatabaseCount('auth_identities', 0);
+});
+
+it('rejects linking when the confirmed password has changed', function () {
+    $user = User::factory()->create([
+        'email' => 'max@example.com',
+    ]);
+
+    $fingerprint = GoogleLinkConfirmation::fingerprint($user);
+
+    $user->forceFill([
+        'password' => 'new-secure-password-123',
+    ])->save();
+
+    expect(fn () => app(ResolveGoogleUserAction::class)
+        ->execute(fakeGoogleUser(), $user, $fingerprint))
+        ->toThrow(ValidationException::class);
+
+    $this->assertDatabaseCount('auth_identities', 0);
+});
+
+it('rejects stale Google linking callbacks', function () {
+    $user = User::factory()->create();
+
+    $fingerprint = GoogleLinkConfirmation::fingerprint($user);
+
+    $user->forceFill([
+        'password' => 'new-secure-password-123',
+    ])->save();
+
+    $this->actingAs($user, 'web')
+        ->withSession([
+            'google_oauth' => [
+                'intent' => 'link',
+                'user_id' => $user->public_id,
+                'password_fingerprint' => $fingerprint,
+                'expires_at' => now()->addMinutes(10)->timestamp,
+            ],
+        ])
+        ->get('/auth/google/callback')
+        ->assertRedirect(
+            'http://127.0.0.1:5173/login?oauth=invalid_session',
+        );
+
+    $this->assertDatabaseCount('auth_identities', 0);
+});
+
+it('returns a Google authorization URL for SPA requests', function () {
+    $user = User::factory()->create();
+
+    $provider = Mockery::mock(Provider::class);
+
+    $provider->shouldReceive('redirect')
+        ->once()
+        ->andReturn(
+            redirect()->away('https://accounts.google.com/test'),
+        );
+
+    Socialite::shouldReceive('driver')
+        ->once()
+        ->with('google')
+        ->andReturn($provider);
+
+    $this->actingAs($user, 'web')
+        ->postJson('/auth/google/link', [
+            'password' => 'password',
+        ])
+        ->assertOk()
+        ->assertJsonPath('success', true)
+        ->assertJsonPath(
+            'data.redirect_url',
+            'https://accounts.google.com/test',
+        )
+        ->assertSessionHas(
+            'google_oauth.password_fingerprint',
+        );
+});
+
+it('handles denied Google authorization safely', function () {
+    Socialite::shouldReceive('driver')->never();
+
+    $this->withSession([
+        'google_oauth' => googleLoginContext(),
+    ])->get('/auth/google/callback?error=access_denied')
+        ->assertRedirect(
+            'http://127.0.0.1:5173/login?oauth=provider_error',
+        );
+
+    $this->assertGuest('web');
     $this->assertDatabaseCount('auth_identities', 0);
 });

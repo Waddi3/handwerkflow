@@ -14,6 +14,8 @@ servers:
 tags:
   - name: System
     description: API information and readiness endpoints
+  - name: Authentication
+    description: Account authentication, verification and recovery
 
 paths:
   /:
@@ -67,7 +69,366 @@ paths:
         '500':
           $ref: '#/components/responses/InternalServerError'
 
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register a user
+      operationId: registerUser
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          $ref: '#/components/responses/AuthenticatedUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Authenticate a user
+      operationId: loginUser
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthenticatedUser'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Terminate the current web session
+      operationId: logoutUser
+      security:
+        - SessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Successfully logged out
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/me:
+    get:
+      tags: [Authentication]
+      summary: Retrieve the authenticated user
+      operationId: getCurrentUser
+      security:
+        - SessionCookie: []
+        - BearerToken: []
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthenticatedUser'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/email/verify/{id}/{hash}:
+    get:
+      tags: [Authentication]
+      summary: Verify an email using a signed URL
+      operationId: verifyEmail
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Public user ULID
+          schema:
+            type: string
+        - name: hash
+          in: path
+          required: true
+          description: SHA-1 hash of the verification email
+          schema:
+            type: string
+        - name: expires
+          in: query
+          required: true
+          description: Signed URL expiration as a Unix timestamp
+          schema:
+            type: integer
+        - name: signature
+          in: query
+          required: true
+          description: Laravel signed URL signature
+          schema:
+            type: string
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthMessage'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/email/verification-notification:
+    post:
+      tags: [Authentication]
+      summary: Resend an email verification notification
+      operationId: resendEmailVerification
+      security:
+        - SessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthMessage'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/forgot-password:
+    post:
+      tags: [Authentication]
+      summary: Request a password reset email
+      description: >
+        Available to guests. The response does not reveal
+        whether an eligible account exists.
+      operationId: forgotPassword
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPasswordRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthMessage'
+        '302':
+          description: Redirect for an already authenticated user
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /auth/reset-password:
+    post:
+      tags: [Authentication]
+      summary: Reset a password using a valid reset token
+      description: >
+        Available to guests. A successful reset revokes
+        existing access tokens and user sessions.
+      operationId: resetPassword
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthMessage'
+        '302':
+          description: Redirect for an already authenticated user
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /sanctum/csrf-cookie:
+    servers:
+      - url: http://127.0.0.1:8000
+        description: Local development server
+    get:
+      tags: [Authentication]
+      summary: Initialize SPA session and CSRF cookies
+      operationId: initializeCsrfCookie
+      security: []
+      responses:
+        '204':
+          description: Session and XSRF cookies initialized
+        '500':
+          description: Unexpected initialization error
+
+  /auth/google/redirect:
+    servers:
+      - url: http://127.0.0.1:8000
+        description: Local development server
+    get:
+      tags: [Authentication]
+      summary: Start Google authentication
+      operationId: redirectToGoogle
+      security: []
+      responses:
+        '302':
+          description: Redirect to Google authorization
+        '403':
+          description: Authentication cannot be started
+        '429':
+          description: Too many requests
+        '503':
+          description: Google OAuth is not configured
+
+  /auth/google/callback:
+    servers:
+      - url: http://127.0.0.1:8000
+        description: Local development server
+    get:
+      tags: [Authentication]
+      summary: Process the Google OAuth callback
+      operationId: handleGoogleCallback
+      security: []
+      parameters:
+        - name: code
+          in: query
+          description: Authorization code returned by Google
+          schema:
+            type: string
+        - name: state
+          in: query
+          description: OAuth state returned by Google
+          schema:
+            type: string
+        - name: error
+          in: query
+          description: Provider error returned instead of an authorization code
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to the frontend with the authentication result
+        '429':
+          description: Too many requests
+
+  /auth/google/link:
+    servers:
+      - url: http://127.0.0.1:8000
+        description: Local development server
+    post:
+      tags: [Authentication]
+      summary: Start secure Google account linking
+      operationId: linkGoogleAccount
+      security:
+        - SessionCookie: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password:
+                  type: string
+                  format: password
+                  maxLength: 72
+      responses:
+        '200':
+          description: Google authorization URL for SPA requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoogleLinkResponse'
+        '302':
+          description: Redirect for non-JSON browser requests
+        '401':
+          description: Authentication required
+        '403':
+          description: Email verification required
+        '419':
+          description: CSRF token mismatch
+        '422':
+          description: Invalid password or request data
+        '429':
+          description: Too many requests
+        '503':
+          description: Google OAuth is not configured
+
 components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: handwerkflow-session
+      description: First-party Laravel browser session authentication
+
+    BearerToken:
+      type: http
+      scheme: bearer
+      description: Sanctum personal access token authentication
+
+  parameters:
+    CsrfToken:
+      name: X-XSRF-TOKEN
+      in: header
+      required: true
+      description: >
+        URL-decoded XSRF-TOKEN cookie obtained from the
+        CSRF initialization endpoint.
+        Browser requests must include credentials and
+        the trusted Origin or Referer.
+      schema:
+        type: string
+
   schemas:
     SuccessResponse:
       type: object
@@ -121,6 +482,143 @@ components:
             type: array
             items:
               type: string
+
+    User:
+      type: object
+      required:
+        - id
+        - first_name
+        - last_name
+        - full_name
+        - email
+        - email_verified
+        - is_super_admin
+      properties:
+        id:
+          type: string
+          description: Public user ULID
+        first_name:
+          type: string
+        last_name:
+          type: string
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        email_verified:
+          type: boolean
+        is_super_admin:
+          type: boolean
+
+    RegisterRequest:
+      type: object
+      required:
+        - first_name
+        - last_name
+        - email
+        - password
+        - password_confirmation
+      properties:
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 72
+          description: Maximum password size is also limited to 72 bytes
+        password_confirmation:
+          type: string
+          format: password
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        password:
+          type: string
+          format: password
+          maxLength: 72
+
+    ForgotPasswordRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+
+    ResetPasswordRequest:
+      type: object
+      required:
+        - email
+        - token
+        - password
+        - password_confirmation
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        token:
+          type: string
+        password:
+          type: string
+          format: password
+          minLength: 12
+          maxLength: 72
+          description: Maximum password size is also limited to 72 bytes
+        password_confirmation:
+          type: string
+          format: password
+
+    AuthenticatedUserResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessResponse'
+        - type: object
+          properties:
+            message:
+              type: 'null'
+            data:
+              $ref: '#/components/schemas/User'
+
+    AuthMessageResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessResponse'
+        - type: object
+          properties:
+            message:
+              type: string
+            data:
+              type: 'null'
+
+    GoogleLinkResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessResponse'
+        - type: object
+          properties:
+            data:
+              type: object
+              required:
+                - redirect_url
+              properties:
+                redirect_url:
+                  type: string
+                  format: uri
 
     ApiInformationResponse:
       allOf:
@@ -195,3 +693,64 @@ components:
             message: The service is temporarily unavailable.
             code: SERVICE_UNAVAILABLE
             errors: null
+
+    AuthenticatedUser:
+      description: Authenticated user information
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthenticatedUserResponse'
+
+    AuthMessage:
+      description: Authentication operation completed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthMessageResponse'
+
+    Unauthenticated:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    Forbidden:
+      description: Access denied or invalid signed URL
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    NotFound:
+      description: Requested resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    CsrfMismatch:
+      description: Missing or invalid CSRF token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    ValidationFailed:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    RateLimitExceeded:
+      description: Too many requests
+      headers:
+        Retry-After:
+          description: Number of seconds before retrying
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

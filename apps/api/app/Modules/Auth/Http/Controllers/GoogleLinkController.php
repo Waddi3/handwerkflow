@@ -5,16 +5,20 @@ declare(strict_types=1);
 namespace App\Modules\Auth\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Http\RedirectResponse;
+use App\Modules\Auth\Support\GoogleLinkConfirmation;
+use App\Shared\Http\Responses\ApiResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 
 class GoogleLinkController
 {
-    public function __invoke(Request $request): RedirectResponse
-    {
+    public function __invoke(
+        Request $request,
+    ): JsonResponse|RedirectResponse {
         $user = $request->user('web');
 
         abort_unless($user instanceof User, 401);
@@ -45,9 +49,20 @@ class GoogleLinkController
         $request->session()->put('google_oauth', [
             'intent' => 'link',
             'user_id' => $user->public_id,
+            'password_fingerprint' => GoogleLinkConfirmation::fingerprint($user),
             'expires_at' => now()->addMinutes(10)->timestamp,
         ]);
 
-        return Socialite::driver('google')->redirect();
+        $redirect = Socialite::driver('google')->redirect();
+
+        if ($request->expectsJson()) {
+            return ApiResponse::success(
+                data: [
+                    'redirect_url' => $redirect->getTargetUrl(),
+                ],
+            );
+        }
+
+        return $redirect;
     }
 }
