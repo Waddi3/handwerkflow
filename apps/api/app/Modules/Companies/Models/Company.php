@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property CompanyStatus $status
@@ -34,6 +35,14 @@ class Company extends Model
         'status' => 'active',
         'country_code' => 'DE',
     ];
+
+    /**
+     * @return HasMany<CompanyMembership, $this>
+     */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(CompanyMembership::class);
+    }
 
     protected function casts(): array
     {
