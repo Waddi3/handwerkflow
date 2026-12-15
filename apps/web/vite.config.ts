@@ -20,6 +20,11 @@ export default defineConfig(({ mode }) => {
       target: apiProxyTarget,
       changeOrigin: true,
     },
+
+    '/auth/google': {
+      target: apiProxyTarget,
+      changeOrigin: true,
+    },
   }
 
   return {
