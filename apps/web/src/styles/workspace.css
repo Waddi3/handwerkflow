@@ -1,0 +1,683 @@
+.management-shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-background);
+}
+
+.management-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100dvh;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  overflow: auto;
+  border-inline-end: 1px solid var(--color-border);
+  background: var(--color-sidebar);
+}
+
+.management-brand {
+  padding: var(--space-1);
+}
+
+.management-context {
+  padding: var(--space-3) var(--space-2);
+  border-block: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.management-nav {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.management-nav a,
+.management-nav button {
+  display: flex;
+  min-height: 2.75rem;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  text-align: start;
+  text-decoration: none;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.management-nav svg {
+  flex: none;
+}
+
+.management-nav a:hover,
+.management-nav button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+  color: var(--color-text-primary);
+}
+
+.management-nav a[aria-current='page'] {
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.management-nav button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.management-account-nav {
+  margin-block-start: auto;
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.management-main {
+  min-width: 0;
+}
+
+.management-topbar {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-6);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.management-current-user {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.management-content {
+  display: grid;
+  max-width: 90rem;
+  gap: var(--space-5);
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6);
+  min-width: 0;
+}
+
+.management-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.management-page-header h1 {
+  font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.management-page-header p,
+.management-section-header p {
+  margin-block-start: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: 1.55;
+}
+
+.management-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.management-actions > .auth-button,
+.management-empty > .auth-button,
+.workspace-summary > .auth-button {
+  width: auto;
+}
+
+.management-surface {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.management-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.management-section-header h2,
+.management-form h2,
+.workspace-summary h2,
+.workspace-picker h2 {
+  font-size: var(--font-size-heading-3);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.015em;
+}
+
+.management-section-header p {
+  width: 100%;
+}
+
+.management-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.management-table {
+  width: 100%;
+  min-width: 39rem;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: var(--font-size-body);
+}
+
+.management-table th,
+.management-table td {
+  padding: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.management-table th {
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.management-company-name {
+  display: flex;
+  min-width: 0;
+  gap: var(--space-3);
+  align-items: center;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.management-company-name:hover strong {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.management-company-name strong,
+.management-company-name small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.management-company-name small {
+  margin-block-start: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.management-company-icon {
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
+}
+
+.management-link {
+  width: fit-content;
+  color: var(--color-accent);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.management-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 1.5rem;
+  gap: var(--space-1);
+  padding: 0.2rem var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: 1.4;
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.management-badge--success {
+  color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.management-badge--warning {
+  color: var(--color-warning);
+  border-color: var(--color-warning);
+}
+
+.management-badge--danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.management-roles {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.management-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+}
+
+.management-pagination > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.management-pagination button,
+.management-small-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.management-pagination button:hover:not(:disabled),
+.management-small-button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.management-pagination button:disabled,
+.management-small-button:disabled,
+.management-danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.management-small-button.danger,
+.management-danger-text {
+  color: var(--color-danger);
+}
+
+.management-empty,
+.management-state,
+.management-loading {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+.management-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.management-empty svg {
+  color: var(--color-accent);
+}
+
+.management-empty-inline,
+.management-hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+}
+
+.management-state > .auth-button {
+  max-width: 16rem;
+}
+
+.management-form-surface,
+.management-facts,
+.management-status-panel,
+.invitation-panel {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.management-form-surface {
+  max-width: 58rem;
+}
+
+.management-form fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-4);
+  padding: 0;
+  border: 0;
+}
+
+.management-form h2:not(:first-child) {
+  margin-block-start: var(--space-2);
+}
+
+.management-form h3 {
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.management-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.management-address-grid {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+.management-city-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.management-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.management-facts dl {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 0.7fr) minmax(0, 1fr);
+  gap: var(--space-3) var(--space-4);
+  font-size: var(--font-size-body);
+}
+
+.management-facts dt,
+.management-status-panel p {
+  color: var(--color-text-secondary);
+}
+
+.management-facts dd {
+  overflow-wrap: anywhere;
+  font-weight: var(--font-weight-medium);
+}
+
+.management-facts dd p {
+  margin-block-start: var(--space-2);
+}
+
+.management-textarea-label {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--font-size-label);
+  color: var(--color-text-primary);
+}
+
+.management-textarea-label textarea {
+  min-width: 0;
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  resize: vertical;
+}
+
+.management-danger-button {
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  background: var(--color-surface);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.management-danger-button:hover:not(:disabled) {
+  background: var(--color-surface-muted);
+}
+
+.invitation-form {
+  max-width: 40rem;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+}
+
+.invitation-form .role-fieldset {
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+}
+
+.role-fieldset legend {
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.role-fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  font-size: var(--font-size-body);
+  cursor: pointer;
+}
+
+.role-fieldset input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-accent);
+  flex: none;
+}
+
+.invitation-list {
+  display: grid;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.invitation-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.invitation-row-main,
+.invitation-row-status {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+
+.invitation-row-status {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.invitation-row-actions {
+  justify-content: flex-end;
+}
+
+.workspace-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-5);
+}
+
+.workspace-summary > div {
+  flex: 1;
+  min-width: 10rem;
+  display: grid;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.workspace-picker {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.workspace-picker-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.workspace-picker-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.workspace-picker-item:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-muted);
+}
+
+.workspace-picker-item > svg {
+  color: var(--color-accent);
+}
+
+.workspace-picker-item > div {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.workspace-empty {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+}
+
+.workspace-empty svg {
+  color: var(--color-accent);
+}
+
+@media (max-width: 900px) {
+  .management-shell {
+    display: block;
+  }
+  .management-sidebar {
+    position: static;
+    height: auto;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--color-border);
+  }
+  .management-nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .management-nav a,
+  .management-nav button {
+    flex: 0 1 auto;
+  }
+  .management-account-nav {
+    margin: 0;
+  }
+  .management-topbar,
+  .management-content {
+    padding: var(--space-4);
+  }
+  .management-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .management-page-header,
+  .management-page-header .management-actions,
+  .management-page-header .management-actions .auth-button {
+    width: 100%;
+  }
+  .management-form-grid,
+  .management-address-grid,
+  .management-city-grid,
+  .management-facts dl,
+  .invitation-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .management-facts dl {
+    gap: var(--space-2);
+  }
+  .management-facts dd:not(:last-child) {
+    margin-block-end: var(--space-2);
+  }
+  .management-form-surface,
+  .management-facts,
+  .management-status-panel,
+  .invitation-panel {
+    padding: var(--space-4);
+  }
+  .management-actions > .auth-button,
+  .workspace-summary > .auth-button {
+    flex: 1 1 100%;
+  }
+  .invitation-row-actions {
+    justify-content: flex-start;
+  }
+}

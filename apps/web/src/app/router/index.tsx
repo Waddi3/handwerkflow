@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router'
+import { createBrowserRouter, Navigate } from 'react-router'
 
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { GuestOnly, RequireSession } from '@/features/auth/components/SessionGate'
@@ -9,6 +9,18 @@ import ProfilePage from '@/features/auth/pages/ProfilePage'
 import RegisterPage from '@/features/auth/pages/RegisterPage'
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage'
 import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
+import {
+  PlatformLayout,
+  VerifiedManagementGate,
+  WorkspaceLayout,
+} from '@/features/companies/components/CompanyLayouts'
+import CompanyDetailPage from '@/features/companies/pages/CompanyDetailPage'
+import CompanyListPage from '@/features/companies/pages/CompanyListPage'
+import CreateCompanyPage from '@/features/companies/pages/CreateCompanyPage'
+import EditCompanyPage from '@/features/companies/pages/EditCompanyPage'
+import InvitationAcceptancePage from '@/features/companies/pages/InvitationAcceptancePage'
+import WorkspaceInvitationsPage from '@/features/companies/pages/WorkspaceInvitationsPage'
+import WorkspaceOverviewPage from '@/features/companies/pages/WorkspaceOverviewPage'
 import HomePage from '@/features/public-portal/pages/HomePage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
@@ -39,12 +51,42 @@ export const router = createBrowserRouter([
           { path: '/reset-password', element: <ResetPasswordPage /> },
         ],
       },
+      { path: '/invitations/accept', element: <InvitationAcceptancePage /> },
       {
         element: <RequireSession />,
         children: [
           { path: '/verify-email', element: <VerifyEmailPage /> },
           { path: '/app', element: <AccountAccessPage /> },
           { path: '/app/profile', element: <ProfilePage /> },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireSession />,
+    children: [
+      {
+        element: <VerifiedManagementGate />,
+        children: [
+          {
+            path: '/platform',
+            element: <PlatformLayout />,
+            children: [
+              { index: true, element: <Navigate to="/platform/companies" replace /> },
+              { path: 'companies', element: <CompanyListPage /> },
+              { path: 'companies/new', element: <CreateCompanyPage /> },
+              { path: 'companies/:companyId', element: <CompanyDetailPage /> },
+              { path: 'companies/:companyId/edit', element: <EditCompanyPage /> },
+            ],
+          },
+          {
+            path: '/app/workspaces/:companyId',
+            element: <WorkspaceLayout />,
+            children: [
+              { index: true, element: <WorkspaceOverviewPage /> },
+              { path: 'invitations', element: <WorkspaceInvitationsPage /> },
+            ],
+          },
         ],
       },
     ],
