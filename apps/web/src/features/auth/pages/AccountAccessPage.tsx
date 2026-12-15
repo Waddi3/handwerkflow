@@ -1,5 +1,10 @@
-import { Building2, CircleCheck, LogOut } from 'lucide-react'
+import { CircleCheck, LogOut, ShieldCheck } from 'lucide-react'
+import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
+
+import { WorkspacePicker } from '@/features/companies/components/WorkspacePicker'
+import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
+import { readPendingInvitation } from '@/features/companies/utils/pendingInvitation'
 
 import { AuthAlert, AuthButton, AuthHeading } from '../components/AuthControls'
 import { useAuth } from '../hooks/useAuth'
@@ -9,12 +14,14 @@ import { authErrorMessage } from '../utils/authForm'
 
 export default function AccountAccessPage() {
   const copy = useAuthCopy()
+  const companyCopy = useCompanyCopy()
   const { session, logout } = useAuth()
   const { pending, failure, run } = useAuthAction()
+  const [invitation] = useState(readPendingInvitation)
 
   if (session.status !== 'authenticated') return null
-
   if (!session.user.email_verified) return <Navigate to="/verify-email" replace />
+  if (invitation) return <Navigate to="/invitations/accept" replace />
 
   return (
     <section className="auth-page">
@@ -27,16 +34,16 @@ export default function AccountAccessPage() {
           {copy.verified}
         </span>
       </div>
-      <Link to="/app/profile" className="auth-button auth-button--secondary">
+      {session.user.is_super_admin && (
+        <Link className="auth-button auth-button--primary" to="/platform/companies">
+          <ShieldCheck aria-hidden="true" size={19} strokeWidth={1.75} />
+          {companyCopy.platformEntry}
+        </Link>
+      )}
+      <WorkspacePicker />
+      <Link className="auth-button auth-button--secondary" to="/app/profile">
         {copy.profileTitle}
       </Link>
-      <div className="auth-workspace-status">
-        <Building2 aria-hidden="true" size={24} strokeWidth={1.75} />
-        <div>
-          <h2>{copy.workspaceTitle}</h2>
-          <p>{copy.workspacePending}</p>
-        </div>
-      </div>
       {failure && <AuthAlert>{authErrorMessage(failure, copy)}</AuthAlert>}
       <AuthButton
         type="button"

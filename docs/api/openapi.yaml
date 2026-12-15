@@ -12,12 +12,1276 @@ servers:
     description: Local development server
 
 tags:
+  - name: Companies
+    description: Platform onboarding, invitations and workspace access
   - name: System
     description: API information and readiness endpoints
   - name: Authentication
     description: Account authentication, verification and recovery
 
 paths:
+  /platform/companies:
+    get:
+      tags:
+        - Companies
+      summary: List companies as a platform administrator
+      operationId: listPlatformCompanies
+      security:
+        - SessionCookie: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required:
+                          - items
+                          - pagination
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/CompanyDetails'
+                          pagination:
+                            $ref: '#/components/schemas/CompanyPageMetadata'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Companies
+      summary: Create a company and invite its initial administrator
+      operationId: createPlatformCompany
+      description: Platform administrators only. Company creation does not grant a membership. The initial invitation token is sent through the configured mailer and is never returned by this API.
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyCreateInput'
+      responses:
+        '201':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required:
+                          - company
+                          - invitation
+                        properties:
+                          company:
+                            $ref: '#/components/schemas/CompanyDetails'
+                          invitation:
+                            $ref: '#/components/schemas/CompanyInvitationDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /platform/companies/{company}:
+    get:
+      tags:
+        - Companies
+      summary: Get company details as a platform administrator
+      operationId: getPlatformCompany
+      security:
+        - SessionCookie: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+        - Companies
+      summary: Update company profile as a platform administrator
+      operationId: updatePlatformCompany
+      description: The slug is immutable after creation.
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyProfileInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /platform/companies/{company}/suspend:
+    post:
+      tags:
+        - Companies
+      summary: Suspend company workspace access
+      operationId: suspendPlatformCompany
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  maxLength: 1000
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /platform/companies/{company}/reactivate:
+    post:
+      tags:
+        - Companies
+      summary: Restore company workspace access
+      operationId: reactivatePlatformCompany
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /workspaces:
+    get:
+      tags:
+        - Companies
+      summary: List accessible company workspaces
+      operationId: listMyCompanyWorkspaces
+      description: Lists active memberships in active companies only. Platform administration alone does not imply membership.
+      security:
+        - SessionCookie: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required:
+                          - items
+                          - pagination
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/CompanyWorkspaceDetails'
+                          pagination:
+                            $ref: '#/components/schemas/CompanyPageMetadata'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /workspaces/{company}:
+    get:
+      tags:
+        - Companies
+      summary: Get the current user's company workspace
+      operationId: getMyCompanyWorkspace
+      security:
+        - SessionCookie: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyWorkspaceDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /invitations/accept:
+    post:
+      tags:
+        - Companies
+      summary: Accept an invitation
+      operationId: acceptCompanyInvitation
+      description: Requires a verified account with the invited email and a valid single-use invitation. The invitation token is sent only in the request body.
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+                  pattern: ^[a-f0-9]{64}$
+      responses:
+        '201':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyWorkspaceDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /platform/companies/{company}/invitations:
+    get:
+      tags:
+        - Companies
+      summary: List initial administrator invitations
+      operationId: listPlatformInitialInvitations
+      security:
+        - SessionCookie: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required:
+                          - items
+                          - pagination
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/CompanyInvitationDetails'
+                          pagination:
+                            $ref: '#/components/schemas/CompanyPageMetadata'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Companies
+      summary: Invite a new initial administrator
+      operationId: createPlatformInitialInvitation
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyInitialInvitationInput'
+      responses:
+        '201':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyInvitationDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /platform/companies/{company}/invitations/{invitation}/resend:
+    post:
+      tags:
+        - Companies
+      summary: Resend a initial administrator invitation
+      operationId: resendPlatformInitialInvitation
+      description: Rotates the token. The previous link becomes invalid.
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+        - name: invitation
+          in: path
+          required: true
+          description: Invitation public ULID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyInvitationDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /platform/companies/{company}/invitations/{invitation}/revoke:
+    post:
+      tags:
+        - Companies
+      summary: Revoke a initial administrator invitation
+      operationId: revokePlatformInitialInvitation
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+        - name: invitation
+          in: path
+          required: true
+          description: Invitation public ULID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyInvitationDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/invitations:
+    get:
+      tags:
+        - Companies
+      summary: List company member invitations
+      operationId: listCompanyMemberInvitations
+      security:
+        - SessionCookie: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required:
+                          - items
+                          - pagination
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/CompanyInvitationDetails'
+                          pagination:
+                            $ref: '#/components/schemas/CompanyPageMetadata'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+        - Companies
+      summary: Invite a new company member
+      operationId: createCompanyMemberInvitation
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyInvitationInput'
+      responses:
+        '201':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyInvitationDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/invitations/{invitation}/resend:
+    post:
+      tags:
+        - Companies
+      summary: Resend a company member invitation
+      operationId: resendCompanyMemberInvitation
+      description: Rotates the token. The previous link becomes invalid.
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+        - name: invitation
+          in: path
+          required: true
+          description: Invitation public ULID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyInvitationDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/invitations/{invitation}/revoke:
+    post:
+      tags:
+        - Companies
+      summary: Revoke a company member invitation
+      operationId: revokeCompanyMemberInvitation
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+      parameters:
+        - name: company
+          in: path
+          required: true
+          description: Company public ULID
+          schema:
+            type: string
+        - name: invitation
+          in: path
+          required: true
+          description: Invitation public ULID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/CompanyInvitationDetails'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified identity or authorization required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Requested resource is not accessible or does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with the current business state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit or invitation resend cooldown exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /:
     get:
       tags:
@@ -405,6 +1669,10 @@ paths:
 
 components:
   securitySchemes:
+    CompanyOnboardingCsrf:
+      type: apiKey
+      in: header
+      name: X-XSRF-TOKEN
     SessionCookie:
       type: apiKey
       in: cookie
@@ -430,6 +1698,295 @@ components:
         type: string
 
   schemas:
+    CompanyFixedRole:
+      type: string
+      enum:
+        - company_admin
+        - dispatcher
+        - technician
+    CompanyPageMetadata:
+      type: object
+      required:
+        - current_page
+        - last_page
+        - per_page
+        - total
+      properties:
+        current_page:
+          type: integer
+          minimum: 1
+        last_page:
+          type: integer
+          minimum: 1
+        per_page:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    CompanyProfileInput:
+      type: object
+      required:
+        - name
+        - email
+        - street
+        - house_number
+        - postal_code
+        - city
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        phone:
+          type:
+            - string
+            - 'null'
+          maxLength: 50
+        street:
+          type: string
+          maxLength: 255
+        house_number:
+          type: string
+          maxLength: 20
+        postal_code:
+          type: string
+          maxLength: 20
+        city:
+          type: string
+          maxLength: 255
+        country_code:
+          type: string
+          pattern: ^[A-Z]{2}$
+          default: DE
+    CompanyCreateInput:
+      type: object
+      required:
+        - name
+        - email
+        - street
+        - house_number
+        - postal_code
+        - city
+        - slug
+        - initial_admin_email
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        phone:
+          type:
+            - string
+            - 'null'
+          maxLength: 50
+        street:
+          type: string
+          maxLength: 255
+        house_number:
+          type: string
+          maxLength: 20
+        postal_code:
+          type: string
+          maxLength: 20
+        city:
+          type: string
+          maxLength: 255
+        country_code:
+          type: string
+          pattern: ^[A-Z]{2}$
+          default: DE
+        slug:
+          type: string
+          pattern: ^[a-z0-9]+(?:-[a-z0-9]+)*$
+          maxLength: 100
+        initial_admin_email:
+          type: string
+          format: email
+          maxLength: 255
+    CompanyDetails:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - street
+        - house_number
+        - postal_code
+        - city
+        - country_code
+        - slug
+        - status
+        - suspended_at
+        - suspension_reason
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        phone:
+          type:
+            - string
+            - 'null'
+          maxLength: 50
+        street:
+          type: string
+          maxLength: 255
+        house_number:
+          type: string
+          maxLength: 20
+        postal_code:
+          type: string
+          maxLength: 20
+        city:
+          type: string
+          maxLength: 255
+        country_code:
+          type: string
+          pattern: ^[A-Z]{2}$
+          default: DE
+        slug:
+          type: string
+          maxLength: 100
+        status:
+          type: string
+          enum:
+            - active
+            - suspended
+        suspended_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+          description: Latest recorded suspension time, retained after reactivation.
+        suspension_reason:
+          type:
+            - string
+            - 'null'
+          description: Latest recorded suspension reason.
+    CompanyInvitationDetails:
+      type: object
+      required:
+        - id
+        - email
+        - roles
+        - is_initial_admin
+        - status
+        - notification_status
+        - last_issued_at
+        - expires_at
+        - accepted_at
+        - revoked_at
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyFixedRole'
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+        is_initial_admin:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - pending
+            - accepted
+            - revoked
+            - expired
+        notification_status:
+          type: string
+          enum:
+            - pending
+            - requested
+            - failed
+          description: Requested indicates the configured mailer accepted the send call, not confirmed delivery.
+        last_issued_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        accepted_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        revoked_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+    CompanyWorkspaceDetails:
+      type: object
+      required:
+        - membership_id
+        - company
+        - roles
+      properties:
+        membership_id:
+          type: string
+        company:
+          type: object
+          required:
+            - id
+            - name
+            - slug
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            slug:
+              type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyFixedRole'
+          uniqueItems: true
+    CompanyInvitationInput:
+      type: object
+      required:
+        - email
+        - roles
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanyFixedRole'
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+    CompanyInitialInvitationInput:
+      type: object
+      required:
+        - email
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
     SuccessResponse:
       type: object
       required:

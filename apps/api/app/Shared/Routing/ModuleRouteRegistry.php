@@ -8,6 +8,6 @@ final class ModuleRouteRegistry
 {
     public static function registerV1(): void
     {
-        // Register versioned business module routes here.
+        require app_path('Modules/Companies/Routes/v1.php');
     }
 }

@@ -1,0 +1,71 @@
+import { Building2, LayoutDashboard, Mail } from 'lucide-react'
+import { useCallback } from 'react'
+import { Navigate, Outlet, useParams } from 'react-router'
+
+import { useAuth } from '@/features/auth/hooks/useAuth'
+
+import { companyApi } from '../api/companyApi'
+import { useCompanyCopy } from '../hooks/useCompanyCopy'
+import { useRemoteResource } from '../hooks/useRemoteResource'
+import type { Workspace } from '../types/companies'
+import { RemotePanel } from './CompanyUi'
+import { ManagementShell } from './ManagementShell'
+
+export function VerifiedManagementGate() {
+  const { session } = useAuth()
+  if (session.status !== 'authenticated') return null
+  return session.user.email_verified ? <Outlet /> : <Navigate to="/verify-email" replace />
+}
+
+export function PlatformLayout() {
+  const copy = useCompanyCopy()
+  const { session } = useAuth()
+  if (session.status !== 'authenticated' || !session.user.is_super_admin)
+    return <Navigate to="/app" replace />
+  return (
+    <ManagementShell
+      context={copy.platform}
+      nav={[{ to: '/platform/companies', label: copy.companies, icon: Building2 }]}
+    >
+      <Outlet />
+    </ManagementShell>
+  )
+}
+
+export function WorkspaceLayout() {
+  const copy = useCompanyCopy()
+  const { session } = useAuth()
+  const { companyId = '' } = useParams()
+  const load = useCallback(
+    (signal: AbortSignal) => companyApi.getWorkspace(companyId, signal),
+    [companyId],
+  )
+  const { resource, reload } = useRemoteResource(`${session.user?.id ?? ''}:${companyId}`, load)
+
+  if (resource.status !== 'ready') {
+    return (
+      <ManagementShell context={copy.workspaces} nav={[]}>
+        <RemotePanel<Workspace> resource={resource} retry={reload}>
+          {() => null}
+        </RemotePanel>
+      </ManagementShell>
+    )
+  }
+  return <AuthorizedWorkspaceLayout workspace={resource.data} />
+}
+
+function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
+  const copy = useCompanyCopy()
+  const base = `/app/workspaces/${encodeURIComponent(workspace.company.id)}`
+  const nav = [
+    { to: base, label: copy.overview, icon: LayoutDashboard, end: true },
+    ...(workspace.roles.includes('company_admin')
+      ? [{ to: `${base}/invitations`, label: copy.invitations, icon: Mail, end: true }]
+      : []),
+  ]
+  return (
+    <ManagementShell context={workspace.company.name} nav={nav}>
+      <Outlet context={workspace} />
+    </ManagementShell>
+  )
+}
