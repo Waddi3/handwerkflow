@@ -63,9 +63,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     const controller = new AbortController()
 
-    void Promise.resolve().then(() => {
+    void Promise.resolve().then(async () => {
       if (!controller.signal.aborted) {
-        return refresh(controller.signal)
+        await refresh(controller.signal)
       }
     })
 

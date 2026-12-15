@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 
+import { PreferencesContext } from '@/app/providers/PreferencesContext'
 import { env } from '@/shared/config/env'
 import { getApiHealth } from '@/shared/lib/api/health'
 
 type ConnectionStatus = 'checking' | 'connected' | 'unavailable'
 
 export default function HomePage() {
+  const preferences = useContext(PreferencesContext)
+  const locale = preferences?.locale ?? 'de'
   const [status, setStatus] = useState<ConnectionStatus>('checking')
 
   useEffect(() => {
@@ -26,11 +29,18 @@ export default function HomePage() {
     return () => controller.abort()
   }, [])
 
-  const statusLabels: Record<ConnectionStatus, string> = {
-    checking: 'Verbindung wird geprüft …',
-    connected: 'API verbunden',
-    unavailable: 'API nicht erreichbar',
-  }
+  const statusLabels: Record<ConnectionStatus, string> =
+    locale === 'en'
+      ? {
+          checking: 'Checking connection …',
+          connected: 'API connected',
+          unavailable: 'API unavailable',
+        }
+      : {
+          checking: 'Verbindung wird geprüft …',
+          connected: 'API verbunden',
+          unavailable: 'API nicht erreichbar',
+        }
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-6 dark:bg-slate-950">
@@ -40,7 +50,9 @@ export default function HomePage() {
         </h1>
 
         <p className="mt-4 text-base text-slate-600 sm:text-lg dark:text-slate-400">
-          Field Service Management für Handwerksbetriebe
+          {locale === 'en'
+            ? 'Field service management for trade businesses'
+            : 'Field Service Management für Handwerksbetriebe'}
         </p>
 
         <div
@@ -60,6 +72,18 @@ export default function HomePage() {
 
           {statusLabels[status]}
         </div>
+
+        <nav
+          className="mx-auto mt-8 grid max-w-sm gap-3 sm:grid-cols-2"
+          aria-label={locale === 'en' ? 'Account' : 'Konto'}
+        >
+          <a className="auth-button auth-button--primary" href="/login">
+            {locale === 'en' ? 'Sign in' : 'Anmelden'}
+          </a>
+          <a className="auth-button auth-button--secondary" href="/register">
+            {locale === 'en' ? 'Sign up' : 'Registrieren'}
+          </a>
+        </nav>
       </div>
     </main>
   )
