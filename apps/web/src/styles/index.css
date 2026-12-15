@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './auth.css';
 @import './workspace.css';
+@import './team.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

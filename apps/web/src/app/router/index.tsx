@@ -20,6 +20,8 @@ import CreateCompanyPage from '@/features/companies/pages/CreateCompanyPage'
 import EditCompanyPage from '@/features/companies/pages/EditCompanyPage'
 import InvitationAcceptancePage from '@/features/companies/pages/InvitationAcceptancePage'
 import WorkspaceInvitationsPage from '@/features/companies/pages/WorkspaceInvitationsPage'
+import WorkspaceMemberPage from '@/features/companies/pages/WorkspaceMemberPage'
+import WorkspaceTeamPage from '@/features/companies/pages/WorkspaceTeamPage'
 import WorkspaceOverviewPage from '@/features/companies/pages/WorkspaceOverviewPage'
 import HomePage from '@/features/public-portal/pages/HomePage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
@@ -85,6 +87,8 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <WorkspaceOverviewPage /> },
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
+              { path: 'members', element: <WorkspaceTeamPage /> },
+              { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
             ],
           },
         ],
