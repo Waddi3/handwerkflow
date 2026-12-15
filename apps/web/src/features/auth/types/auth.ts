@@ -6,6 +6,8 @@ export interface AuthUser {
   email: string
   email_verified: boolean
   is_super_admin: boolean
+  has_password: boolean
+  google_linked: boolean
 }
 
 export interface LoginInput {

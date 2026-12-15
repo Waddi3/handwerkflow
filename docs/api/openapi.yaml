@@ -493,6 +493,8 @@ components:
         - email
         - email_verified
         - is_super_admin
+        - has_password
+        - google_linked
       properties:
         id:
           type: string
@@ -508,6 +510,12 @@ components:
           format: email
         email_verified:
           type: boolean
+        has_password:
+          type: boolean
+          description: Whether the account has a local password.
+        google_linked:
+          type: boolean
+          description: Whether the account has a linked Google identity.
         is_super_admin:
           type: boolean
 

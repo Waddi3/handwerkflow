@@ -1,5 +1,5 @@
 import { Building2, CircleCheck, LogOut } from 'lucide-react'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 
 import { AuthAlert, AuthButton, AuthHeading } from '../components/AuthControls'
 import { useAuth } from '../hooks/useAuth'
@@ -27,6 +27,9 @@ export default function AccountAccessPage() {
           {copy.verified}
         </span>
       </div>
+      <Link to="/app/profile" className="auth-button auth-button--secondary">
+        {copy.profileTitle}
+      </Link>
       <div className="auth-workspace-status">
         <Building2 aria-hidden="true" size={24} strokeWidth={1.75} />
         <div>

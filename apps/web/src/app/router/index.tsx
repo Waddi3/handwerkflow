@@ -5,6 +5,7 @@ import { GuestOnly, RequireSession } from '@/features/auth/components/SessionGat
 import AccountAccessPage from '@/features/auth/pages/AccountAccessPage'
 import ForgotPasswordPage from '@/features/auth/pages/ForgotPasswordPage'
 import LoginPage from '@/features/auth/pages/LoginPage'
+import ProfilePage from '@/features/auth/pages/ProfilePage'
 import RegisterPage from '@/features/auth/pages/RegisterPage'
 import ResetPasswordPage from '@/features/auth/pages/ResetPasswordPage'
 import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
@@ -43,6 +44,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/verify-email', element: <VerifyEmailPage /> },
           { path: '/app', element: <AccountAccessPage /> },
+          { path: '/app/profile', element: <ProfilePage /> },
         ],
       },
     ],

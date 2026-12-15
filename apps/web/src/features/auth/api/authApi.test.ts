@@ -28,6 +28,8 @@ const user: AuthUser = {
   email: 'max@example.com',
   email_verified: true,
   is_super_admin: false,
+  has_password: true,
+  google_linked: false,
 }
 
 function response<T>(data: T, status = 200): AxiosResponse<T> {

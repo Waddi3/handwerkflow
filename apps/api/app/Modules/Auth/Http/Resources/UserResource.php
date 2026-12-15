@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Auth\Http\Resources;
 
 use App\Models\User;
+use App\Modules\Auth\Enums\AuthProvider;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,6 +27,10 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'email_verified' => $this->hasVerifiedEmail(),
             'is_super_admin' => $this->isSuperAdmin(),
+            'has_password' => $this->password !== null,
+            'google_linked' => $this->authIdentities()
+                ->where('provider', AuthProvider::Google->value)
+                ->exists(),
         ];
     }
 }
