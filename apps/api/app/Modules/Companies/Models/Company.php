@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property CompanyStatus $status
+ * @property \Illuminate\Support\Carbon|null $suspended_at
  */
 class Company extends Model
 {
