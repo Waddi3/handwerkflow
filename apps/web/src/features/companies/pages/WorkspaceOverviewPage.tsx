@@ -22,10 +22,10 @@ export default function WorkspaceOverviewPage() {
         {workspace.roles.includes('company_admin') && (
           <Link
             className="auth-button auth-button--primary"
-            to={`/app/workspaces/${encodeURIComponent(workspace.company.id)}/invitations`}
+            to={`/app/workspaces/${encodeURIComponent(workspace.company.id)}/members`}
           >
             <UsersRound aria-hidden="true" size={18} />
-            {copy.invitations}
+            {copy.team}
           </Link>
         )}
       </section>

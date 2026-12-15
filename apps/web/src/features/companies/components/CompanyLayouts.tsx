@@ -1,4 +1,4 @@
-import { Building2, LayoutDashboard, Mail } from 'lucide-react'
+import { Building2, LayoutDashboard, Mail, UsersRound } from 'lucide-react'
 import { useCallback } from 'react'
 import { Navigate, Outlet, useParams } from 'react-router'
 
@@ -60,7 +60,10 @@ function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
   const nav = [
     { to: base, label: copy.overview, icon: LayoutDashboard, end: true },
     ...(workspace.roles.includes('company_admin')
-      ? [{ to: `${base}/invitations`, label: copy.invitations, icon: Mail, end: true }]
+      ? [
+          { to: `${base}/members`, label: copy.team, icon: UsersRound },
+          { to: `${base}/invitations`, label: copy.invitations, icon: Mail, end: true },
+        ]
       : []),
   ]
   return (

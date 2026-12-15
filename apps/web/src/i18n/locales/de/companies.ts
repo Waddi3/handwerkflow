@@ -53,6 +53,41 @@ export const deCompanies = {
     dispatcher: 'Disponent',
     technician: 'Techniker',
   },
+  team: 'Team',
+  member: 'Mitglied',
+  manageMember: 'Mitglied verwalten',
+  currentMember: 'Ihre Mitgliedschaft',
+  inactive: 'Inaktiv',
+  searchMembers: 'Name oder E-Mail suchen',
+  allStatuses: 'Alle Status',
+  allRoles: 'Alle Rollen',
+  applyFilters: 'Suchen',
+  clearFilters: 'Zurücksetzen',
+  noMembers: 'Noch keine Mitglieder vorhanden.',
+  noMatchingMembers: 'Keine Mitglieder entsprechen diesen Filtern.',
+  assignRoles: 'Rollen zuweisen',
+  saveRoles: 'Rollen speichern',
+  rolesSaved: 'Rollen des Mitglieds aktualisiert.',
+  membershipStatus: 'Mitgliedschaftsstatus',
+  deactivateMember: 'Mitglied deaktivieren',
+  reactivateMember: 'Mitglied reaktivieren',
+  memberDeactivateDescription:
+    'Durch die Deaktivierung wird der Zugang zu diesem Unternehmen entzogen. Zugewiesene Rollen bleiben erhalten.',
+  memberReactivateDescription:
+    'Durch die Reaktivierung wird der Zugang zu diesem Unternehmen mit den zugewiesenen Rollen wiederhergestellt.',
+  memberDeactivateConfirm:
+    'Diese Mitgliedschaft deaktivieren und den Zugang zum Unternehmen entziehen?',
+  memberReactivateConfirm: 'Diese Mitgliedschaft reaktivieren und den Zugang wiederherstellen?',
+  selfDeactivateConfirm:
+    'Ihre eigene Mitgliedschaft deaktivieren? Sie verlieren den Zugang zu diesem Unternehmen und kehren zur Auswahl der Arbeitsbereiche zurück.',
+  selfRoleChangeConfirm:
+    'Ihre eigenen Rollen ändern? Sie kehren zur Auswahl der Arbeitsbereiche zurück, um Ihren Zugang zu aktualisieren.',
+  ownMembership:
+    'Dies ist Ihre eigene Mitgliedschaft. Änderungen können Ihren Zugang beeinflussen.',
+  memberDeactivated: 'Mitgliedschaft deaktiviert.',
+  memberReactivated: 'Mitgliedschaft reaktiviert.',
+  memberConflict:
+    'Diese Änderung ist nicht zulässig. Mindestens ein aktiver, verifizierter Unternehmensadministrator muss erhalten bleiben. Für eine Reaktivierung ist mindestens eine Rolle erforderlich.',
   invitations: 'Einladungen',
   initialInvitations: 'Erste Administrator-Einladung',
   inviteMember: 'Person einladen',

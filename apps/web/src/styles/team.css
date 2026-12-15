@@ -1,0 +1,70 @@
+.team-filters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) minmax(8rem, 1fr) minmax(10rem, 1.15fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.team-select-label {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-medium);
+}
+
+.team-select-label select {
+  min-height: 3rem;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+}
+
+.team-filter-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.team-filter-actions .auth-button {
+  width: auto;
+  white-space: nowrap;
+}
+
+.team-table td:first-child {
+  min-width: 13rem;
+}
+
+.team-back-link,
+.team-role-editor h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.team-role-editor .role-fieldset {
+  gap: var(--space-1);
+}
+
+@media (max-width: 1200px) {
+  .team-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .team-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .team-filter-actions .auth-button {
+    flex: 1 1 0;
+    white-space: normal;
+  }
+}
