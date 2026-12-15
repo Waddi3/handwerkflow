@@ -1,11 +1,15 @@
-import { Building2, UsersRound } from 'lucide-react'
+import { Building2, UserRound, UsersRound } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router'
+
+import { useCustomerCopy } from '@/features/customers/hooks/useCustomerCopy'
+import { canManageCustomers, customersPath } from '@/features/customers/types/customers'
 
 import { PageHeader, RoleBadges } from '../components/CompanyUi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import type { Workspace } from '../types/companies'
 
 export default function WorkspaceOverviewPage() {
+  const customerCopy = useCustomerCopy()
   const copy = useCompanyCopy()
   const workspace = useOutletContext<Workspace>()
   return (
@@ -19,9 +23,18 @@ export default function WorkspaceOverviewPage() {
           <h2>{workspace.company.name}</h2>
           <RoleBadges roles={workspace.roles} />
         </div>
-        {workspace.roles.includes('company_admin') && (
+        {canManageCustomers(workspace) && (
           <Link
             className="auth-button auth-button--primary"
+            to={customersPath(workspace.company.id)}
+          >
+            <UserRound aria-hidden="true" size={18} />
+            {customerCopy.customers}
+          </Link>
+        )}
+        {workspace.roles.includes('company_admin') && (
+          <Link
+            className="auth-button auth-button--secondary"
             to={`/app/workspaces/${encodeURIComponent(workspace.company.id)}/members`}
           >
             <UsersRound aria-hidden="true" size={18} />

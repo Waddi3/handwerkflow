@@ -23,6 +23,11 @@ import WorkspaceInvitationsPage from '@/features/companies/pages/WorkspaceInvita
 import WorkspaceMemberPage from '@/features/companies/pages/WorkspaceMemberPage'
 import WorkspaceTeamPage from '@/features/companies/pages/WorkspaceTeamPage'
 import WorkspaceOverviewPage from '@/features/companies/pages/WorkspaceOverviewPage'
+import { CustomerAccessGate } from '@/features/customers/components/CustomerAccessGate'
+import CustomerAddressFormPage from '@/features/customers/pages/CustomerAddressFormPage'
+import CustomerDetailPage from '@/features/customers/pages/CustomerDetailPage'
+import CustomerFormPage from '@/features/customers/pages/CustomerFormPage'
+import CustomerListPage from '@/features/customers/pages/CustomerListPage'
 import HomePage from '@/features/public-portal/pages/HomePage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
@@ -89,6 +94,23 @@ export const router = createBrowserRouter([
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
               { path: 'members', element: <WorkspaceTeamPage /> },
               { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
+              {
+                element: <CustomerAccessGate />,
+                children: [
+                  { path: 'customers', element: <CustomerListPage /> },
+                  { path: 'customers/new', element: <CustomerFormPage /> },
+                  { path: 'customers/:customerId', element: <CustomerDetailPage /> },
+                  { path: 'customers/:customerId/edit', element: <CustomerFormPage /> },
+                  {
+                    path: 'customers/:customerId/addresses/new',
+                    element: <CustomerAddressFormPage />,
+                  },
+                  {
+                    path: 'customers/:customerId/addresses/:addressId/edit',
+                    element: <CustomerAddressFormPage />,
+                  },
+                ],
+              },
             ],
           },
         ],

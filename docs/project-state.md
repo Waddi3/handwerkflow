@@ -18,7 +18,8 @@
 - Authentication and Google OAuth completed.
 - Company onboarding and workspaces completed.
 - Team Management backend and frontend completed.
-- Current feature: Customer Management.
+- Customer Management backend and frontend completed.
+- Next feature: Service Requests.
 - Current branch: feat/customer-management.
 
 ## Permanent Requirements
