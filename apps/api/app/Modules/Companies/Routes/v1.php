@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Modules\Companies\Http\Controllers\CompanyInvitationController;
+use App\Modules\Companies\Http\Controllers\CompanyMemberController;
 use App\Modules\Companies\Http\Controllers\PlatformCompanyController;
 use App\Modules\Companies\Http\Controllers\WorkspaceController;
 use App\Modules\Companies\Http\Middleware\PreventCompanyResponseCaching;
@@ -49,6 +50,18 @@ Route::middleware(['auth:sanctum', PreventCompanyResponseCaching::class])
                     ->middleware('throttle:10,1')->name('revoke');
             });
         });
+
+        Route::prefix('companies/{company}/members')->name('companies.members.')
+            ->group(function (): void {
+                Route::get('/', [CompanyMemberController::class, 'index'])->name('index');
+                Route::get('/{membership}', [CompanyMemberController::class, 'show'])->name('show');
+                Route::put('/{membership}/roles', [CompanyMemberController::class, 'updateRoles'])
+                    ->middleware('throttle:30,1')->name('roles.update');
+                Route::post('/{membership}/deactivate', [CompanyMemberController::class, 'deactivate'])
+                    ->middleware('throttle:30,1')->name('deactivate');
+                Route::post('/{membership}/reactivate', [CompanyMemberController::class, 'reactivate'])
+                    ->middleware('throttle:30,1')->name('reactivate');
+            });
 
         Route::prefix('companies/{company}/invitations')->name('companies.invitations.')
             ->group(function (): void {

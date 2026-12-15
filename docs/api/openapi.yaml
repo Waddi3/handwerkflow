@@ -20,6 +20,371 @@ tags:
     description: Account authentication, verification and recovery
 
 paths:
+  /companies/{company}/members:
+    get:
+      tags:
+      - Companies
+      summary: List company memberships
+      operationId: listCompanyMembers
+      description: Company administrators only. Includes active and inactive memberships,
+        20 per page.
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Company public ULID
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+        description: Case-insensitive literal search by user name or email
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/CompanyMemberStatus'
+      - name: role
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/CompanyFixedRole'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyMemberListResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company administrator required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or membership not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/members/{membership}:
+    get:
+      tags:
+      - Companies
+      summary: Get a company member
+      operationId: getCompanyMember
+      security:
+      - SessionCookie: []
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Company public ULID
+      - name: membership
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Membership public ULID
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyMemberResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company administrator required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or membership not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/members/{membership}/roles:
+    put:
+      tags:
+      - Companies
+      summary: Replace company member roles
+      operationId: updateCompanyMemberRoles
+      description: Replace the role set. Does not modify the user account or any other
+        membership. Cannot remove the last active verified company administrator.
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Company public ULID
+      - name: membership
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Membership public ULID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanyMemberRolesInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyMemberResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company administrator required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or membership not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with membership state or last-administrator
+            protection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/members/{membership}/deactivate:
+    post:
+      tags:
+      - Companies
+      summary: Deactivate a company membership
+      operationId: deactivateCompanyMember
+      description: Revokes workspace access while retaining roles and membership. Cannot
+        deactivate the last active verified company administrator.
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Company public ULID
+      - name: membership
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Membership public ULID
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyMemberResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company administrator required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or membership not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with membership state or last-administrator
+            protection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/members/{membership}/reactivate:
+    post:
+      tags:
+      - Companies
+      summary: Reactivate a company membership
+      operationId: reactivateCompanyMember
+      description: Restores workspace access using the retained roles. A membership
+        must have at least one role.
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Company public ULID
+      - name: membership
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Membership public ULID
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanyMemberResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company administrator required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or membership not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Operation conflicts with membership state or last-administrator
+            protection
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /platform/companies:
     get:
       tags:
@@ -1698,6 +2063,79 @@ components:
         type: string
 
   schemas:
+    CompanyMemberStatus:
+      type: string
+      enum:
+      - active
+      - inactive
+    CompanyMemberDetails:
+      type: object
+      required:
+      - id
+      - user
+      - status
+      - roles
+      properties:
+        id:
+          type: string
+          description: Membership public ULID
+        user:
+          type: object
+          required:
+          - id
+          - name
+          - email
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            email:
+              type: string
+              format: email
+        status:
+          $ref: '#/components/schemas/CompanyMemberStatus'
+        roles:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CompanyFixedRole'
+    CompanyMemberRolesInput:
+      type: object
+      required:
+      - roles
+      properties:
+        roles:
+          type: array
+          minItems: 1
+          maxItems: 3
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/CompanyFixedRole'
+    CompanyMemberResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/CompanyMemberDetails'
+    CompanyMemberListResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            type: object
+            required:
+            - items
+            - pagination
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CompanyMemberDetails'
+              pagination:
+                $ref: '#/components/schemas/CompanyPageMetadata'
     CompanyFixedRole:
       type: string
       enum:
