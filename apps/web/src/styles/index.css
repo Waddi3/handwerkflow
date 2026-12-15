@@ -3,6 +3,7 @@
 @import './auth.css';
 @import './workspace.css';
 @import './team.css';
+@import './customers.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
