@@ -9,6 +9,7 @@ use App\Modules\Companies\Enums\MembershipStatus;
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
 use App\Modules\Companies\Models\CompanyMembershipRole;
+use App\Modules\WorkOrders\Support\WorkOrderAccess;
 
 final class CompanyMemberAction
 {
@@ -20,6 +21,10 @@ final class CompanyMemberAction
      */
     public function updateRoles(Company $company, CompanyMembership $membership, array $roles): CompanyMembership
     {
+        if (! in_array(CompanyRole::Technician->value, $roles, true)) {
+            WorkOrderAccess::ensureNoOpenAssignments($membership);
+        }
+
         if (! in_array(CompanyRole::CompanyAdmin->value, $roles, true)) {
             $this->ensureAdministratorRemains($company, $membership);
         }
@@ -51,6 +56,7 @@ final class CompanyMemberAction
         MembershipStatus $status,
     ): CompanyMembership {
         if ($status === MembershipStatus::Inactive) {
+            WorkOrderAccess::ensureNoOpenAssignments($membership);
             $this->ensureAdministratorRemains($company, $membership);
         } else {
             abort_unless($membership->roles()->exists(), 409, 'The membership must have at least one role.');

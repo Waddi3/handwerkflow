@@ -38,6 +38,7 @@ export const deServiceRequests = {
   },
   actions: {
     create: 'Erstellt',
+    start_work: 'Arbeit gestartet',
     review: 'Prüfen',
     accept: 'Annehmen',
     reject: 'Ablehnen',

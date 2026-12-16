@@ -10,6 +10,7 @@ use App\Modules\Customers\Models\CustomerAddress;
 use App\Modules\ServiceRequests\Enums\ServiceRequestStatus as Status;
 use App\Modules\ServiceRequests\Models\ServiceRequest;
 use App\Modules\ServiceRequests\Models\ServiceRequestStatusEvent;
+use App\Modules\WorkOrders\Enums\WorkOrderStatus;
 use Illuminate\Http\Request;
 
 final class ServiceRequestWorkflow
@@ -23,13 +24,45 @@ final class ServiceRequestWorkflow
                 ...($record->customer_id !== null && $record->customer_address_id !== null ? ['accept'] : []),
                 'reject', 'hold', 'cancel',
             ],
-            Status::Accepted => ['hold', 'cancel'],
-            Status::OnHold => in_array($record->held_from_status, [Status::UnderReview, Status::Accepted], true)
-                ? ['resume', 'cancel']
+            Status::Accepted, Status::InProgress => [
+                ...(! self::hasRunningWork($record) ? ['hold'] : []),
+                ...(! self::hasNonCancelledWork($record) ? ['cancel'] : []),
+            ],
+            Status::OnHold => in_array($record->held_from_status, [Status::UnderReview, Status::Accepted, Status::InProgress], true)
+                ? ['resume', ...(! self::hasNonCancelledWork($record) ? ['cancel'] : [])]
                 : [],
-            // Execution, resolution and closure belong to the subsequent work-order/report integration.
+            // Resolution and closure require the subsequent work-report integration.
             default => [],
         };
+    }
+
+    private static function hasRunningWork(ServiceRequest $record): bool
+    {
+        if (array_key_exists('has_running_work_orders', $record->getAttributes())) {
+            return (bool) $record->getAttribute('has_running_work_orders');
+        }
+
+        return $record->workOrders()->where('status', WorkOrderStatus::InProgress->value)->exists();
+    }
+
+    private static function hasNonCancelledWork(ServiceRequest $record): bool
+    {
+        if (array_key_exists('has_non_cancelled_work_orders', $record->getAttributes())) {
+            return (bool) $record->getAttribute('has_non_cancelled_work_orders');
+        }
+
+        return $record->workOrders()->where('status', '!=', WorkOrderStatus::Cancelled->value)->exists();
+    }
+
+    // Caller holds the company lock; the first authorized start advances the parent.
+    public static function startedWork(ServiceRequest $record, User $actor): void
+    {
+        abort_unless(in_array($record->status, [Status::Accepted, Status::InProgress], true), 409);
+
+        if ($record->status === Status::Accepted) {
+            $record->forceFill(['status' => Status::InProgress])->save();
+            self::event($record, $actor, 'start_work', Status::Accepted, Status::InProgress, null, null);
+        }
     }
 
     public static function created(ServiceRequest $record, ?User $actor): void

@@ -1,0 +1,105 @@
+.work-order-side,
+.work-order-assignment {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.work-order-parent-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.work-order-parent-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.work-order-table td:first-child {
+  min-width: 16rem;
+}
+
+.work-order-picker-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-order-picker-list a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.work-order-picker-list a:hover,
+.work-order-picker-list a:focus-visible {
+  border-color: var(--color-border-control);
+  background: var(--color-background);
+}
+
+.work-order-picker-list a > span:first-child {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.work-order-picker-list small {
+  color: var(--color-text-secondary);
+}
+
+.work-order-assignment .management-pagination {
+  flex-wrap: wrap;
+}
+
+.work-order-assignment,
+.work-order-picker-surface {
+  padding: var(--space-5);
+}
+
+.work-order-filters:not(.work-order-filters--dual),
+.work-order-parent-picker {
+  grid-template-columns: minmax(12rem, 2fr) minmax(9rem, 1fr) auto;
+}
+
+.work-order-parent-picker {
+  padding: 0;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 75rem) {
+  .work-order-filters:not(.work-order-filters--dual),
+  .work-order-parent-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 48rem) {
+  .work-order-filters,
+  .work-order-filters:not(.work-order-filters--dual),
+  .work-order-parent-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-order-parent-filter .management-actions {
+    align-items: flex-start;
+  }
+}

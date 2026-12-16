@@ -12,6 +12,7 @@ use App\Modules\ServiceRequests\Http\Resources\ServiceRequestResource;
 use App\Modules\ServiceRequests\Models\ServiceRequest;
 use App\Modules\ServiceRequests\Support\ServiceRequestAccess;
 use App\Modules\ServiceRequests\Support\ServiceRequestInput;
+use App\Modules\WorkOrders\Enums\WorkOrderStatus;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,7 +31,10 @@ class ServiceRequestController
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
         ]);
 
-        $query = ServiceRequest::query()->where('company_id', $company->getKey())->with(['customer', 'customerAddress']);
+        $query = ServiceRequest::query()->where('company_id', $company->getKey())->with(['customer', 'customerAddress'])->withExists([
+            'workOrders as has_running_work_orders' => fn ($query) => $query->where('status', WorkOrderStatus::InProgress->value),
+            'workOrders as has_non_cancelled_work_orders' => fn ($query) => $query->where('status', '!=', WorkOrderStatus::Cancelled->value),
+        ]);
 
         if ($request->filled('status')) {
             $query->where('status', $request->string('status')->toString());
@@ -120,6 +124,9 @@ class ServiceRequestController
 
     private function detail(ServiceRequest $record): ServiceRequest
     {
-        return $record->refresh()->load(['customer', 'customerAddress', 'statusEvents.actor']);
+        return $record->refresh()->load(['customer', 'customerAddress', 'statusEvents.actor'])->loadExists([
+            'workOrders as has_running_work_orders' => fn ($query) => $query->where('status', WorkOrderStatus::InProgress->value),
+            'workOrders as has_non_cancelled_work_orders' => fn ($query) => $query->where('status', '!=', WorkOrderStatus::Cancelled->value),
+        ]);
     }
 }

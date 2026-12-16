@@ -5,6 +5,7 @@
 @import './team.css';
 @import './customers.css';
 @import './service-requests.css';
+@import './work-orders.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

@@ -20,8 +20,9 @@
 - Team Management backend and frontend completed.
 - Customer Management backend and frontend completed.
 - Service Requests backend and frontend completed (resolution and closure pending work orders and reports).
-- Next feature: Work Orders.
-- Current branch: feat/service-requests.
+- Work Orders backend and frontend implemented (completion requires the Work Reports feature).
+- Next feature: Technician profiles and appointment scheduling.
+- Current branch: feat/work-orders.
 
 ## Permanent Requirements
 

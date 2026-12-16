@@ -50,7 +50,7 @@ export interface RequestSummary extends ContactSnapshot {
 }
 
 export interface StatusEvent {
-  action: 'create' | RequestAction
+  action: 'create' | 'start_work' | RequestAction
   from_status: RequestStatus | null
   to_status: RequestStatus
   reason: string | null
