@@ -34,6 +34,8 @@ class ServiceRequestController
         $query = ServiceRequest::query()->where('company_id', $company->getKey())->with(['customer', 'customerAddress'])->withExists([
             'workOrders as has_running_work_orders' => fn ($query) => $query->where('status', WorkOrderStatus::InProgress->value),
             'workOrders as has_non_cancelled_work_orders' => fn ($query) => $query->where('status', '!=', WorkOrderStatus::Cancelled->value),
+            'workOrders as has_completed_work_orders' => fn ($query) => $query->where('status', WorkOrderStatus::Completed->value),
+            'workOrders as has_unfinished_work_orders' => fn ($query) => $query->whereNotIn('status', [WorkOrderStatus::Completed->value, WorkOrderStatus::Cancelled->value]),
         ]);
 
         if ($request->filled('status')) {
@@ -127,6 +129,8 @@ class ServiceRequestController
         return $record->refresh()->load(['customer', 'customerAddress', 'statusEvents.actor'])->loadExists([
             'workOrders as has_running_work_orders' => fn ($query) => $query->where('status', WorkOrderStatus::InProgress->value),
             'workOrders as has_non_cancelled_work_orders' => fn ($query) => $query->where('status', '!=', WorkOrderStatus::Cancelled->value),
+            'workOrders as has_completed_work_orders' => fn ($query) => $query->where('status', WorkOrderStatus::Completed->value),
+            'workOrders as has_unfinished_work_orders' => fn ($query) => $query->whereNotIn('status', [WorkOrderStatus::Completed->value, WorkOrderStatus::Cancelled->value]),
         ]);
     }
 }

@@ -13,6 +13,7 @@ use App\Modules\WorkOrders\Enums\WorkOrderStatus as Status;
 use App\Modules\WorkOrders\Models\WorkOrder;
 use App\Modules\WorkOrders\Models\WorkOrderEvent;
 use App\Modules\WorkOrders\Support\WorkOrderAccess;
+use App\Modules\WorkReports\Support\WorkReportAccess;
 use Illuminate\Http\Request;
 
 final class WorkOrderWorkflow
@@ -87,6 +88,7 @@ final class WorkOrderWorkflow
 
         if ($action === 'cancel') {
             SchedulingGuard::ensureOrderFree($record);
+            WorkReportAccess::ensureNoOpenReport($record);
         }
 
         $record->forceFill([
@@ -109,6 +111,21 @@ final class WorkOrderWorkflow
             abort_unless($parent instanceof ServiceRequest, 409);
             ServiceRequestWorkflow::startedWork($parent, $actor);
         }
+    }
+
+    // Called only by final work-report approval under the company lock.
+    public static function completedByReport(WorkOrder $record, User $actor): void
+    {
+        abort_unless($record->status === Status::InProgress && WorkOrderAccess::parentReady($record), 409, 'The work order is not ready for completion.');
+        abort_if(SchedulingGuard::hasOpenForOrder($record), 409, 'Current or future appointments must be cancelled before completion.');
+        WorkReportAccess::ensureNoOpenReport($record);
+        abort_unless(WorkReportAccess::hasApprovedFinal($record), 409, 'An approved final report is required.');
+
+        $record->forceFill([
+            'status' => Status::Completed,
+            'held_from_status' => null,
+        ])->save();
+        self::event($record, $actor, 'complete', Status::InProgress, null, null, $record->assigned_membership_id);
     }
 
     private static function event(
