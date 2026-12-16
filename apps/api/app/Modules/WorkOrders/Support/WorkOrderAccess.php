@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Modules\WorkOrders\Support;
 
 use App\Modules\Companies\Enums\CompanyRole;
-use App\Modules\Companies\Enums\MembershipStatus;
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
 use App\Modules\Companies\Models\CompanyMembershipRole;
 use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\ServiceRequests\Enums\ServiceRequestStatus;
+use App\Modules\Technicians\Support\TechnicianAccess;
 use App\Modules\WorkOrders\Enums\WorkOrderStatus;
 use App\Modules\WorkOrders\Models\WorkOrder;
 use Illuminate\Database\Eloquent\Builder;
@@ -76,11 +76,7 @@ final class WorkOrderAccess
     /** @return Builder<CompanyMembership> */
     public static function eligibleTechnicians(Company $company): Builder
     {
-        return CompanyMembership::query()
-            ->where('company_id', $company->getKey())
-            ->where('status', MembershipStatus::Active->value)
-            ->whereHas('roles', fn ($query) => $query->where('role', CompanyRole::Technician->value))
-            ->whereHas('user', fn ($query) => $query->whereNotNull('email_verified_at'));
+        return TechnicianAccess::assignableMemberships($company);
     }
 
     public static function parentReady(WorkOrder $record): bool

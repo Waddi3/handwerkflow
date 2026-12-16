@@ -12,6 +12,8 @@ servers:
     description: Local development server
 
 tags:
+  - name: Technicians
+    description: Company-scoped technician profiles and availability
   - name: Work Orders
     description: Tenant-scoped work orders and authorized technician execution
   - name: Service Requests
@@ -26,6 +28,996 @@ tags:
     description: Account authentication, verification and recovery
 
 paths:
+  /companies/{company}/technicians:
+    get:
+      tags:
+      - Technicians
+      summary: List technician profiles
+      operationId: listTechnicianProfiles
+      security:
+      - SessionCookie: []
+      description: Company administrators see all configured profiles. Dispatchers see only active profiles of verified active technician memberships. Technician-only users cannot list the directory.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/TechnicianProfileStatus'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianProfileListResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - Technicians
+      summary: Configure a technician profile
+      operationId: createTechnicianProfile
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Company administrator only. Requires an existing active verified membership with technician role, and no existing profile. Identity and company remain immutable.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechnicianProfileCreateInput'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianProfileResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/eligible-members:
+    get:
+      tags:
+      - Technicians
+      summary: List unconfigured eligible technician memberships
+      operationId: listTechnicianEligibleMembers
+      security:
+      - SessionCookie: []
+      description: Company administrator only. Excludes memberships which already have profiles, including inactive profiles.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianEligibleMemberListResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/me:
+    get:
+      tags:
+      - Technicians
+      summary: Get own technician profile
+      operationId: getMyTechnicianProfile
+      security:
+      - SessionCookie: []
+      description: Requires the technician role in a verified active membership. Returns 404 if the profile has not yet been configured.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianProfileResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}:
+    get:
+      tags:
+      - Technicians
+      summary: View technician profile
+      operationId: getTechnicianProfile
+      security:
+      - SessionCookie: []
+      description: Administrator, dispatcher for operational profiles, or the technician themself. Email and deactivation details restricted.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianProfileResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+      - Technicians
+      summary: Update technician profile
+      operationId: updateTechnicianProfile
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Company administrator only. Timezone cannot change while working hours or current/future unavailability are configured. Historical periods retain their timezone.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechnicianProfileInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianProfileResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}/deactivate:
+    post:
+      tags:
+      - Technicians
+      summary: Deactivate technician profile
+      operationId: deactivateTechnicianProfile
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Administrator only. Reason required, existing open work order assignments prevent deactivation. Data is retained; new assignments are blocked.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechnicianDeactivationInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianProfileResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}/reactivate:
+    post:
+      tags:
+      - Technicians
+      summary: Reactivate technician profile
+      operationId: reactivateTechnicianProfile
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Administrator only. Membership must be verified, active and have the technician role.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianProfileResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}/availability:
+    get:
+      tags:
+      - Technicians
+      summary: View working hours and unavailability
+      operationId: getTechnicianAvailability
+      security:
+      - SessionCookie: []
+      description: Weekly hours and paginated local wall-clock periods. Date filters include all overlapping periods through the selected dates. Dispatchers see active blocks as unavailable, without private kinds, reasons or cancelled history.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - active
+          - cancelled
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100000
+          default: 1
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianAvailabilityResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}/working-hours:
+    put:
+      tags:
+      - Technicians
+      summary: Replace weekly working hours
+      operationId: updateTechnicianWorkingHours
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Administrator only. Same-day non-overlapping intervals; multiple adjacent intervals allowed. Empty list clears schedule. Hours are local to the profile timezone.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechnicianWorkingHoursInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianWorkingHoursResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}/unavailability:
+    post:
+      tags:
+      - Technicians
+      summary: Create an unavailability period
+      operationId: createTechnicianUnavailability
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Administrator only. Local timestamps are start-inclusive and end-exclusive, with end strictly greater than start. Active periods cannot overlap. For all-day blocks use midnight to midnight of the following day.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechnicianUnavailabilityInput'
+      responses:
+        '201':
+          description: Resource created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianUnavailabilityResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}/unavailability/{period}:
+    put:
+      tags:
+      - Technicians
+      summary: Update an unavailability period
+      operationId: updateTechnicianUnavailability
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Administrator only. Cancelled periods and historical periods in an earlier timezone are immutable.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      - name: period
+        in: path
+        required: true
+        description: Unavailability period public ULID
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechnicianUnavailabilityInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianUnavailabilityResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/technicians/{technician}/unavailability/{period}/cancel:
+    post:
+      tags:
+      - Technicians
+      summary: Cancel an unavailability period
+      operationId: cancelTechnicianUnavailability
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Administrator only. Cancellation retains history and removes the active time block.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+      - name: technician
+        in: path
+        required: true
+        description: Technician profile public ULID
+        schema:
+          type: string
+      - name: period
+        in: path
+        required: true
+        description: Unavailability period public ULID
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechnicianUnavailabilityResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Required verified company membership or execution permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company, technician or related resource not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Business rule or workflow conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch for a stateful browser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /companies/{company}/work-orders:
     get:
       tags:
@@ -335,7 +1327,7 @@ paths:
       security:
       - SessionCookie: []
         CompanyOnboardingCsrf: []
-      description: Administrator or dispatcher. Requires an active verified technician membership in this company. Reassignment requires a reason. Work already started cannot be reassigned in this release.
+      description: Administrator or dispatcher. Requires an active verified technician membership with an active technician profile in this company. Reassignment requires a reason. Work already started cannot be reassigned in this release.
       parameters:
       - name: company
         in: path
@@ -513,7 +1505,7 @@ paths:
       operationId: listWorkOrderTechnicians
       security:
       - SessionCookie: []
-      description: Administrator or dispatcher. Returns public membership identifiers and names of active verified technicians.
+      description: Administrator or dispatcher. Returns public membership identifiers and names of active verified technicians with active profiles.
       parameters:
       - name: company
         in: path
@@ -4078,6 +5070,408 @@ components:
         type: string
 
   schemas:
+    TechnicianProfileStatus:
+      type: string
+      enum:
+      - active
+      - inactive
+    TechnicianProfile:
+      type: object
+      required:
+      - id
+      - membership_id
+      - name
+      - email
+      - specialization
+      - skills
+      - work_phone
+      - timezone
+      - status
+      - membership_eligible
+      - assignable
+      - has_working_hours
+      - can_manage
+      - deactivated_at
+      - deactivation_reason
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          maxLength: 26
+          minLength: 26
+        membership_id:
+          type: string
+          maxLength: 26
+          minLength: 26
+        name:
+          type: string
+        email:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+          format: email
+          description: Only company administrator or this technician.
+        specialization:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        skills:
+          type: array
+          maxItems: 20
+          uniqueItems: true
+          items:
+            type: string
+            maxLength: 80
+            minLength: 1
+        work_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        timezone:
+          type: string
+          maxLength: 64
+          description: IANA timezone such as Europe/Berlin.
+        status:
+          $ref: '#/components/schemas/TechnicianProfileStatus'
+        membership_eligible:
+          type: boolean
+        assignable:
+          type: boolean
+        has_working_hours:
+          type: boolean
+        can_manage:
+          type: boolean
+        deactivated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        deactivation_reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        created_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    TechnicianProfileInput:
+      type: object
+      required:
+      - skills
+      - timezone
+      properties:
+        specialization:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        skills:
+          type: array
+          maxItems: 20
+          uniqueItems: true
+          items:
+            type: string
+            maxLength: 80
+            minLength: 1
+        work_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        timezone:
+          type: string
+          maxLength: 64
+          description: IANA timezone such as Europe/Berlin.
+    TechnicianProfileCreateInput:
+      type: object
+      required:
+      - membership_id
+      - skills
+      - timezone
+      properties:
+        membership_id:
+          type: string
+          maxLength: 26
+          minLength: 26
+        specialization:
+          type:
+          - string
+          - 'null'
+          maxLength: 120
+        skills:
+          type: array
+          maxItems: 20
+          uniqueItems: true
+          items:
+            type: string
+            maxLength: 80
+            minLength: 1
+        work_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 50
+        timezone:
+          type: string
+          maxLength: 64
+          description: IANA timezone such as Europe/Berlin.
+    TechnicianProfileResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/TechnicianProfile'
+    TechnicianProfileListResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            type: object
+            required:
+            - items
+            - pagination
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechnicianProfile'
+              pagination:
+                $ref: '#/components/schemas/CompanyPageMetadata'
+    TechnicianEligibleMember:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      properties:
+        id:
+          type: string
+          maxLength: 26
+          minLength: 26
+        name:
+          type: string
+        email:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+          format: email
+    TechnicianEligibleMemberListResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            type: object
+            required:
+            - items
+            - pagination
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechnicianEligibleMember'
+              pagination:
+                $ref: '#/components/schemas/CompanyPageMetadata'
+    TechnicianDeactivationInput:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          maxLength: 2000
+          minLength: 1
+    TechnicianWorkingHour:
+      type: object
+      required:
+      - weekday
+      - starts_at
+      - ends_at
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+          description: 'ISO weekday: Monday=1, Sunday=7.'
+        starts_at:
+          type: string
+          pattern: ^(?:[01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local wall-clock time, HH:mm.
+        ends_at:
+          type: string
+          pattern: ^(?:[01][0-9]|2[0-3]):[0-5][0-9]$
+          description: Local wall-clock time, HH:mm.
+    TechnicianWorkingHoursInput:
+      type: object
+      required:
+      - working_hours
+      properties:
+        working_hours:
+          type: array
+          maxItems: 28
+          items:
+            $ref: '#/components/schemas/TechnicianWorkingHour'
+    TechnicianWorkingHoursResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            type: object
+            required:
+            - timezone
+            - working_hours
+            properties:
+              timezone:
+                type: string
+                maxLength: 64
+                description: IANA timezone such as Europe/Berlin.
+              working_hours:
+                type: array
+                maxItems: 28
+                items:
+                  $ref: '#/components/schemas/TechnicianWorkingHour'
+    TechnicianUnavailabilityInput:
+      type: object
+      required:
+      - kind
+      - starts_at
+      - ends_at
+      properties:
+        kind:
+          type: string
+          enum:
+          - leave
+          - training
+          - unavailable
+        starts_at:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Local minute timestamp without timezone offset; interpreted in profile timezone.
+        ends_at:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Local minute timestamp without timezone offset; interpreted in profile timezone.
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+    TechnicianUnavailabilityPeriod:
+      type: object
+      required:
+      - kind
+      - starts_at
+      - ends_at
+      - reason
+      - id
+      - timezone
+      - status
+      - cancelled_at
+      - created_at
+      - updated_at
+      properties:
+        kind:
+          type: string
+          enum:
+          - leave
+          - training
+          - unavailable
+        starts_at:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Local minute timestamp without timezone offset; interpreted in profile timezone.
+        ends_at:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$
+          description: Local minute timestamp without timezone offset; interpreted in profile timezone.
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        id:
+          type: string
+          maxLength: 26
+          minLength: 26
+        timezone:
+          type: string
+          maxLength: 64
+          description: IANA timezone such as Europe/Berlin.
+        status:
+          type: string
+          enum:
+          - active
+          - cancelled
+        cancelled_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    TechnicianUnavailabilityResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/TechnicianUnavailabilityPeriod'
+    TechnicianAvailabilityResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            type: object
+            required:
+            - timezone
+            - working_hours
+            - unavailability
+            properties:
+              timezone:
+                type: string
+                maxLength: 64
+                description: IANA timezone such as Europe/Berlin.
+              working_hours:
+                type: array
+                maxItems: 28
+                items:
+                  $ref: '#/components/schemas/TechnicianWorkingHour'
+              unavailability:
+                type: object
+                required:
+                - items
+                - pagination
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TechnicianUnavailabilityPeriod'
+                  pagination:
+                    $ref: '#/components/schemas/CompanyPageMetadata'
     WorkOrderStatus:
       type: string
       enum:

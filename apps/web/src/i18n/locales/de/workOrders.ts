@@ -57,7 +57,9 @@ export const deWorkOrders = {
   reassign: 'Neu zuweisen',
   selectTechnician: 'Techniker auswählen',
   searchTechnician: 'Techniker suchen',
-  noTechnicians: 'Keine verfügbaren Techniker gefunden.',
+  noTechnicians:
+    'Keine geeigneten Techniker gefunden. Für neue Zuweisungen ist ein aktives Technikerprofil erforderlich.',
+  technicianDirectory: 'Techniker',
   selectedTechnician: 'Ausgewählter Techniker',
   reason: 'Begründung',
   reasonOptional: 'Begründung (optional)',
