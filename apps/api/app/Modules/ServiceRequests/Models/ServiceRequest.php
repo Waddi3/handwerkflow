@@ -8,6 +8,7 @@ use App\Modules\Companies\Models\Company;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Models\CustomerAddress;
 use App\Modules\ServiceRequests\Enums\ServiceRequestStatus;
+use App\Modules\WorkOrders\Models\WorkOrder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -65,6 +66,12 @@ class ServiceRequest extends Model
     public function customerAddress(): BelongsTo
     {
         return $this->belongsTo(CustomerAddress::class);
+    }
+
+    /** @return HasMany<WorkOrder, $this> */
+    public function workOrders(): HasMany
+    {
+        return $this->hasMany(WorkOrder::class);
     }
 
     /** @return HasMany<ServiceRequestStatusEvent, $this> */
