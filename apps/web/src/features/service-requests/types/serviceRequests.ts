@@ -13,7 +13,8 @@ export const requestStatuses = [
 ] as const
 export type RequestStatus = (typeof requestStatuses)[number]
 export type RequestSource = 'internal' | 'public'
-export type RequestAction = 'review' | 'accept' | 'reject' | 'hold' | 'resume' | 'cancel'
+export type RequestAction =
+  'review' | 'accept' | 'reject' | 'hold' | 'resume' | 'cancel' | 'resolve' | 'close'
 
 export interface RequestInput {
   subject: string

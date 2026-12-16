@@ -25,6 +25,13 @@ import {
   schedulingReady,
 } from '@/features/scheduling/types/appointments'
 
+import { useReportCopy } from '@/features/work-reports/hooks/useReportCopy'
+import {
+  canReportOrder,
+  newReportPath,
+  orderReportsPath,
+} from '@/features/work-reports/types/workReports'
+
 import { workOrderApi } from '../api/workOrderApi'
 import { TechnicianAssignment } from '../components/TechnicianAssignment'
 import { WorkOrderBadge } from '../components/WorkOrderUi'
@@ -106,6 +113,7 @@ function OrderDetail({
   const manager = canManageWorkOrders(workspace)
   const action = useAuthAction()
   const { pending, failure } = action
+  const reportCopy = useReportCopy()
   const schedulingCopy = useSchedulingCopy()
   const path = workOrderPath(companyId, record.id)
 
@@ -198,6 +206,27 @@ function OrderDetail({
               to={newAppointmentPath(companyId, record.id)}
             >
               {schedulingCopy.newAppointment}
+            </Link>
+          )}
+        </div>
+      </section>
+      <section className="management-surface report-order-panel">
+        <header className="management-section-header">
+          <h2>{reportCopy.reports}</h2>
+        </header>
+        <div className="management-actions">
+          <Link
+            className="auth-button auth-button--secondary"
+            to={orderReportsPath(companyId, record.id)}
+          >
+            {reportCopy.viewReports}
+          </Link>
+          {canReportOrder(workspace, record) && (
+            <Link
+              className="auth-button auth-button--primary"
+              to={newReportPath(companyId, record.id)}
+            >
+              {reportCopy.create}
             </Link>
           )}
         </div>

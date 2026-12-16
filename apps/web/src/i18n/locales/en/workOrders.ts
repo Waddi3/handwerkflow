@@ -38,6 +38,7 @@ export const enWorkOrders: typeof deWorkOrders = {
     cancel: 'Cancel work order',
   },
   events: {
+    complete: 'Completed via report',
     create: 'Created',
     assign: 'Technician assigned',
     reassign: 'Technician reassigned',
@@ -71,8 +72,7 @@ export const enWorkOrders: typeof deWorkOrders = {
   selectAction: 'Choose an action',
   confirm: 'Confirm',
   noActions: 'No status actions available.',
-  reportPending:
-    'Completion requires a work report. It will be available once work reports are implemented.',
+  reportPending: 'An approved final work report is required to complete this work order.',
   history: 'History',
   actor: 'Employee ID',
   previousTechnician: 'Previous assignment',

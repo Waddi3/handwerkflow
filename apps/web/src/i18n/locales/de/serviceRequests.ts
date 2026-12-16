@@ -44,6 +44,8 @@ export const deServiceRequests = {
     reject: 'Ablehnen',
     hold: 'Pausieren',
     resume: 'Fortsetzen',
+    resolve: 'Anfrage lösen',
+    close: 'Anfrage schließen',
     cancel: 'Anfrage stornieren',
   },
   workflow: 'Bearbeitung',

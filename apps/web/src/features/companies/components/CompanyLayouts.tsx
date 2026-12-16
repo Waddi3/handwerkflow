@@ -8,6 +8,7 @@ import {
   UsersRound,
   Wrench,
   CalendarDays,
+  FileText,
 } from 'lucide-react'
 import { useCallback } from 'react'
 import { Navigate, Outlet, useParams } from 'react-router'
@@ -33,6 +34,9 @@ import {
 
 import { useSchedulingCopy } from '@/features/scheduling/hooks/useSchedulingCopy'
 import { calendarPath } from '@/features/scheduling/types/appointments'
+
+import { useReportCopy } from '@/features/work-reports/hooks/useReportCopy'
+import { reportsPath } from '@/features/work-reports/types/workReports'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
@@ -85,6 +89,7 @@ export function WorkspaceLayout() {
 }
 
 function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
+  const reportCopy = useReportCopy()
   const schedulingCopy = useSchedulingCopy()
   const technicianCopy = useTechnicianCopy()
   const workOrderCopy = useWorkOrderCopy()
@@ -113,6 +118,15 @@ function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
               ? schedulingCopy.calendar
               : schedulingCopy.myCalendar,
             icon: CalendarDays,
+          },
+        ]
+      : []),
+    ...(canViewWorkOrders(workspace)
+      ? [
+          {
+            to: reportsPath(workspace.company.id),
+            label: canManageWorkOrders(workspace) ? reportCopy.reports : reportCopy.myReports,
+            icon: FileText,
           },
         ]
       : []),

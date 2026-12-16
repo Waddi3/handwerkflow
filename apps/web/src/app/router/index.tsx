@@ -48,6 +48,10 @@ import { AppointmentAccessGate } from '@/features/scheduling/components/Appointm
 import CalendarPage from '@/features/scheduling/pages/CalendarPage'
 import AppointmentFormPage from '@/features/scheduling/pages/AppointmentFormPage'
 import AppointmentDetailPage from '@/features/scheduling/pages/AppointmentDetailPage'
+import { ReportAccessGate } from '@/features/work-reports/components/ReportAccessGate'
+import ReportListPage from '@/features/work-reports/pages/ReportListPage'
+import ReportDetailPage from '@/features/work-reports/pages/ReportDetailPage'
+import ReportFormPage from '@/features/work-reports/pages/ReportFormPage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -120,6 +124,20 @@ export const router = createBrowserRouter([
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
               { path: 'members', element: <WorkspaceTeamPage /> },
               { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
+              {
+                element: <ReportAccessGate />,
+                children: [
+                  { path: 'work-reports', element: <ReportListPage /> },
+                  { path: 'work-reports/:reportId', element: <ReportDetailPage /> },
+                ],
+              },
+              {
+                element: <ReportAccessGate writerOnly />,
+                children: [
+                  { path: 'work-reports/new', element: <ReportFormPage /> },
+                  { path: 'work-reports/:reportId/edit', element: <ReportFormPage /> },
+                ],
+              },
               {
                 element: <AppointmentAccessGate />,
                 children: [

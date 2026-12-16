@@ -14,7 +14,7 @@ export const workOrderStatuses = [
 ] as const
 export type WorkOrderStatus = (typeof workOrderStatuses)[number]
 export type WorkOrderAction = 'start' | 'hold' | 'resume' | 'cancel'
-export type WorkOrderEventAction = 'create' | 'assign' | 'reassign' | WorkOrderAction
+export type WorkOrderEventAction = 'create' | 'assign' | 'reassign' | WorkOrderAction | 'complete'
 
 export interface Technician {
   id: string
