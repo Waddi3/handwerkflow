@@ -36,6 +36,7 @@ export const deWorkOrders = {
     cancel: 'Arbeitsauftrag stornieren',
   },
   events: {
+    complete: 'Durch Bericht abgeschlossen',
     create: 'Erstellt',
     assign: 'Techniker zugewiesen',
     reassign: 'Techniker neu zugewiesen',
@@ -69,8 +70,7 @@ export const deWorkOrders = {
   selectAction: 'Aktion auswählen',
   confirm: 'Bestätigen',
   noActions: 'Keine Statusaktionen verfügbar.',
-  reportPending:
-    'Der Abschluss setzt einen Arbeitsbericht voraus. Die Funktion wird mit den Arbeitsberichten verfügbar.',
+  reportPending: 'Zum Abschluss des Arbeitsauftrags muss ein Abschlussbericht genehmigt werden.',
   history: 'Verlauf',
   actor: 'Mitarbeiter-ID',
   previousTechnician: 'Vorherige Zuordnung',

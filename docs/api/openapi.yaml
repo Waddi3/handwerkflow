@@ -12,6 +12,8 @@ servers:
     description: Local development server
 
 tags:
+  - name: Work Reports
+    description: Technician work reporting and management review
   - name: Scheduling
     description: Company-scoped appointments and calendar management
   - name: Technicians
@@ -30,6 +32,436 @@ tags:
     description: Account authentication, verification and recovery
 
 paths:
+  /companies/{company}/work-reports:
+    get:
+      tags:
+      - Work Reports
+      summary: List work reports
+      operationId: listWorkReports
+      security:
+      - SessionCookie: []
+      description: Company administrators and dispatchers see company reports. Technicians see only their own reports. Supports search and filters; paginated at 20.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/WorkReportStatus'
+      - name: scope
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - all
+          - mine
+      - name: work_order_id
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 26
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100000
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkReportListResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company role or permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or record not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Workflow conflict or stale version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    post:
+      tags:
+      - Work Reports
+      summary: Create a draft report
+      operationId: createWorkReport
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Only the assigned technician may report an in-progress work order. One open report per order; approved progress reports allow further visits. Time entries are actual manual durations, not appointments; dates cannot be in the future. Total minutes computed by server.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkReportCreateInput'
+      responses:
+        '201':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkReportResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company role or permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or record not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Workflow conflict or stale version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/work-reports/{report}:
+    get:
+      tags:
+      - Work Reports
+      summary: Get report with revision history
+      operationId: getWorkReport
+      security:
+      - SessionCookie: []
+      description: Company-scoped record and revision history, available to managers or the author. Never public.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      - name: report
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkReportResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company role or permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or record not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Workflow conflict or stale version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    put:
+      tags:
+      - Work Reports
+      summary: Update a draft or returned report
+      operationId: updateWorkReport
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Only the author may edit while the assigned work order is in progress. Version protects against concurrent overwrite. Identity, review fields and totals cannot be supplied by the client.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      - name: report
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkReportUpdateInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkReportResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company role or permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or record not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Workflow conflict or stale version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/work-reports/{report}/transitions/{action}:
+    post:
+      tags:
+      - Work Reports
+      summary: Submit, return, approve or void a report
+      operationId: transitionWorkReport
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Author submits a report with recorded actual minutes. A separate manager may approve or request changes, with a required reason for returns. Managers may void open reports with a reason. Approved progress reports do not complete an order; final completion approval atomically completes it and is blocked by current/future appointments. Approved and voided reports are immutable.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      - name: report
+        in: path
+        required: true
+        schema:
+          type: string
+          maxLength: 26
+          minLength: 26
+      - name: action
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - submit
+          - request_changes
+          - approve
+          - void
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkReportTransitionInput'
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkReportResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified company role or permission missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or record not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Workflow conflict or stale version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '419':
+          description: CSRF token mismatch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Unexpected application error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /companies/{company}/appointments:
     get:
       tags:
@@ -1856,7 +2288,7 @@ paths:
       security:
       - SessionCookie: []
         CompanyOnboardingCsrf: []
-      description: 'Start requires an assigned technician and advances the accepted parent to in progress. Hold and resume: administrator, dispatcher or assigned technician. Hold and cancel require a reason. Cancel is management only. Parent hold blocks start and resume. Completion is not available until required reports are implemented.'
+      description: 'Start requires an assigned technician and advances the accepted parent to in progress. Hold and resume: administrator, dispatcher or assigned technician. Hold and cancel require a reason. Cancel is management only. Parent hold blocks start and resume. Completion is performed exclusively by final work report approval; cancellation requires no open work reports or current or future appointments.'
       parameters:
       - name: company
         in: path
@@ -2309,7 +2741,7 @@ paths:
       security:
       - SessionCookie: []
         CompanyOnboardingCsrf: []
-      description: Review, accept, reject, hold, resume or cancel. Reject, hold and cancel require a reason. Accept requires a linked active customer and service location. The first authorized work order start advances the request to in progress. Hold requires no running work orders; cancel requires no non-cancelled work orders. Resolution and closure remain deferred until work reports are implemented.
+      description: Review, accept, reject, hold, resume or cancel. Reject, hold and cancel require a reason. Accept requires a linked active customer and service location. The first authorized work order start advances the request to in progress. Hold requires no running work orders; cancel requires no non-cancelled work orders. Resolve requires at least one completed work order and no unfinished work orders. Close requires a resolved request.
       parameters:
       - name: company
         in: path
@@ -2336,6 +2768,8 @@ paths:
           - hold
           - resume
           - cancel
+          - resolve
+          - close
       requestBody:
         required: false
         content:
@@ -5515,6 +5949,394 @@ components:
         type: string
 
   schemas:
+    WorkReportStatus:
+      type: string
+      enum:
+      - draft
+      - submitted
+      - changes_requested
+      - approved
+      - voided
+    WorkReportOutcome:
+      type: string
+      enum:
+      - progress
+      - completed
+    WorkReportTimeEntry:
+      type: object
+      required:
+      - date
+      - kind
+      - minutes
+      properties:
+        date:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - labor
+          - travel
+        minutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+        description:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+    WorkReportMaterial:
+      type: object
+      required:
+      - description
+      - quantity
+      - unit
+      properties:
+        description:
+          type: string
+          maxLength: 200
+        quantity:
+          type: string
+          pattern: ^(?:0|[1-9][0-9]{0,5})(?:\.[0-9]{1,3})?$
+          description: Positive decimal string, up to three fractional digits.
+        unit:
+          type: string
+          maxLength: 20
+    WorkReportCreateInput:
+      type: object
+      required:
+      - work_order_id
+      - outcome
+      - summary
+      - time_entries
+      - materials
+      properties:
+        work_order_id:
+          type: string
+          maxLength: 26
+          minLength: 26
+        outcome:
+          $ref: '#/components/schemas/WorkReportOutcome'
+        summary:
+          type: string
+          maxLength: 5000
+          minLength: 1
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        time_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportTimeEntry'
+          maxItems: 100
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportMaterial'
+          maxItems: 100
+    WorkReportUpdateInput:
+      type: object
+      required:
+      - version
+      - outcome
+      - summary
+      - time_entries
+      - materials
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          maximum: 2147483646
+        outcome:
+          $ref: '#/components/schemas/WorkReportOutcome'
+        summary:
+          type: string
+          maxLength: 5000
+          minLength: 1
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        time_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportTimeEntry'
+          maxItems: 100
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportMaterial'
+          maxItems: 100
+    WorkReportTransitionInput:
+      type: object
+      required:
+      - version
+      properties:
+        version:
+          type: integer
+          minimum: 1
+          maximum: 2147483646
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+          description: Required for request_changes or void.
+    WorkReportSnapshot:
+      type: object
+      required:
+      - version
+      - status
+      - outcome
+      - summary
+      - notes
+      - time_entries
+      - materials
+      - total_minutes
+      - submitted_at
+      - reviewed_at
+      - review_reason
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/WorkReportStatus'
+        outcome:
+          $ref: '#/components/schemas/WorkReportOutcome'
+        summary:
+          type: string
+          maxLength: 5000
+          minLength: 1
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        time_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportTimeEntry'
+          maxItems: 100
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportMaterial'
+          maxItems: 100
+        total_minutes:
+          type: integer
+          minimum: 0
+          maximum: 144000
+        submitted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        reviewed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        review_reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+    WorkReportEvent:
+      type: object
+      required:
+      - action
+      - previous
+      - current
+      - reason
+      - actor_name
+      - created_at
+      properties:
+        action:
+          type: string
+          enum:
+          - create
+          - update
+          - submit
+          - request_changes
+          - approve
+          - void
+        previous:
+          oneOf:
+          - $ref: '#/components/schemas/WorkReportSnapshot'
+          - type: 'null'
+        current:
+          $ref: '#/components/schemas/WorkReportSnapshot'
+        reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        actor_name:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    WorkReportRecord:
+      type: object
+      required:
+      - id
+      - version
+      - status
+      - outcome
+      - summary
+      - notes
+      - time_entries
+      - materials
+      - total_minutes
+      - submitted_at
+      - reviewed_at
+      - review_reason
+      - work_order_id
+      - work_order_title
+      - work_order_status
+      - service_request_id
+      - membership_id
+      - technician_name
+      - reviewer_name
+      - created_at
+      - updated_at
+      - available_actions
+      properties:
+        id:
+          type: string
+          maxLength: 26
+        version:
+          type: integer
+          minimum: 1
+        status:
+          $ref: '#/components/schemas/WorkReportStatus'
+        outcome:
+          $ref: '#/components/schemas/WorkReportOutcome'
+        summary:
+          type: string
+          maxLength: 5000
+          minLength: 1
+        notes:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        time_entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportTimeEntry'
+          maxItems: 100
+        materials:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportMaterial'
+          maxItems: 100
+        total_minutes:
+          type: integer
+          minimum: 0
+          maximum: 144000
+        submitted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        reviewed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        review_reason:
+          type:
+          - string
+          - 'null'
+          maxLength: 2000
+        work_order_id:
+          type:
+          - string
+          - 'null'
+          maxLength: 26
+        work_order_title:
+          type:
+          - string
+          - 'null'
+          maxLength: 200
+        work_order_status:
+          oneOf:
+          - $ref: '#/components/schemas/WorkOrderStatus'
+          - type: 'null'
+        service_request_id:
+          type:
+          - string
+          - 'null'
+          maxLength: 26
+        membership_id:
+          type:
+          - string
+          - 'null'
+          maxLength: 26
+        technician_name:
+          type: string
+        reviewer_name:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        available_actions:
+          type: array
+          items:
+            type: string
+            enum:
+            - update
+            - submit
+            - request_changes
+            - approve
+            - void
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkReportEvent'
+    WorkReportResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            $ref: '#/components/schemas/WorkReportRecord'
+    WorkReportListResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        properties:
+          data:
+            type: object
+            required:
+            - items
+            - pagination
+            properties:
+              items:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkReportRecord'
+              pagination:
+                $ref: '#/components/schemas/CompanyPageMetadata'
     AppointmentStatus:
       type: string
       enum:
@@ -6312,6 +7134,7 @@ components:
           - hold
           - resume
           - cancel
+          - complete
         from_status:
           type:
           - string
@@ -6722,6 +7545,8 @@ components:
           - hold
           - resume
           - cancel
+          - resolve
+          - close
         from_status:
           type:
           - string
@@ -6890,6 +7715,8 @@ components:
             - hold
             - resume
             - cancel
+            - resolve
+            - close
     ServiceRequestDetails:
       type: object
       required:
@@ -7022,6 +7849,8 @@ components:
             - hold
             - resume
             - cancel
+            - resolve
+            - close
         history:
           type: array
           items:

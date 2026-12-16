@@ -139,8 +139,8 @@ class ServiceRequestManagementTest extends TestCase
         $this->postJson($path.'/transitions/resume')->assertOk()->assertJsonPath('data.status', 'accepted')
             ->assertJsonPath('data.held_from_status', null)->assertJsonCount(5, 'data.history');
         $this->postJson($path.'/transitions/resume')->assertStatus(409);
-        $this->postJson($path.'/transitions/resolve')->assertNotFound();
-        $this->postJson($path.'/transitions/close')->assertNotFound();
+        $this->postJson($path.'/transitions/resolve')->assertStatus(409);
+        $this->postJson($path.'/transitions/close')->assertStatus(409);
         $this->putJson($path, $this->internalInput($company))->assertStatus(409);
     }
 

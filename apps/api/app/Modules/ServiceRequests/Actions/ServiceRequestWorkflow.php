@@ -25,13 +25,14 @@ final class ServiceRequestWorkflow
                 'reject', 'hold', 'cancel',
             ],
             Status::Accepted, Status::InProgress => [
+                ...($record->status === Status::InProgress && self::canResolve($record) ? ['resolve'] : []),
                 ...(! self::hasRunningWork($record) ? ['hold'] : []),
                 ...(! self::hasNonCancelledWork($record) ? ['cancel'] : []),
             ],
             Status::OnHold => in_array($record->held_from_status, [Status::UnderReview, Status::Accepted, Status::InProgress], true)
                 ? ['resume', ...(! self::hasNonCancelledWork($record) ? ['cancel'] : [])]
                 : [],
-            // Resolution and closure require the subsequent work-report integration.
+            Status::Resolved => ['close'],
             default => [],
         };
     }
@@ -52,6 +53,18 @@ final class ServiceRequestWorkflow
         }
 
         return $record->workOrders()->where('status', '!=', WorkOrderStatus::Cancelled->value)->exists();
+    }
+
+    private static function canResolve(ServiceRequest $record): bool
+    {
+        $completed = array_key_exists('has_completed_work_orders', $record->getAttributes())
+            ? (bool) $record->getAttribute('has_completed_work_orders')
+            : $record->workOrders()->where('status', WorkOrderStatus::Completed->value)->exists();
+        $unfinished = array_key_exists('has_unfinished_work_orders', $record->getAttributes())
+            ? (bool) $record->getAttribute('has_unfinished_work_orders')
+            : $record->workOrders()->whereNotIn('status', [WorkOrderStatus::Completed->value, WorkOrderStatus::Cancelled->value])->exists();
+
+        return $completed && ! $unfinished;
     }
 
     // Caller holds the company lock; the first authorized start advances the parent.
@@ -89,6 +102,8 @@ final class ServiceRequestWorkflow
             'hold' => Status::OnHold,
             'resume' => $record->held_from_status,
             'cancel' => Status::Cancelled,
+            'resolve' => Status::Resolved,
+            'close' => Status::Closed,
             default => null,
         };
 

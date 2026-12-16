@@ -157,7 +157,7 @@ class WorkOrderManagementTest extends TestCase
         $this->actingAs($manager, 'sanctum')->postJson($requestPath.'/transitions/resume')->assertOk()->assertJsonPath('data.status', 'in_progress');
         $this->actingAs($user, 'sanctum')->postJson($path.'/transitions/resume')->assertOk()->assertJsonPath('data.status', 'in_progress');
         $this->postJson($path.'/transitions/complete')->assertNotFound();
-        $this->actingAs($manager, 'sanctum')->postJson($requestPath.'/transitions/resolve')->assertNotFound();
+        $this->actingAs($manager, 'sanctum')->postJson($requestPath.'/transitions/resolve')->assertStatus(409);
     }
 
     public function test_reassignment_requires_reason_and_removes_previous_technician_access(): void

@@ -45,6 +45,8 @@ export const enServiceRequests: typeof deServiceRequests = {
     reject: 'Reject',
     hold: 'Put on hold',
     resume: 'Resume',
+    resolve: 'Resolve request',
+    close: 'Close request',
     cancel: 'Cancel request',
   },
   workflow: 'Workflow',

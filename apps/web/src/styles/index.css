@@ -8,6 +8,7 @@
 @import './work-orders.css';
 @import './technicians.css';
 @import './scheduling.css';
+@import './work-reports.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

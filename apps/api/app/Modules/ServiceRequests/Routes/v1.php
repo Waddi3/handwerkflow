@@ -18,7 +18,7 @@ Route::middleware(['auth:sanctum', PreventCompanyResponseCaching::class])
         Route::put('/{serviceRequest}', [ServiceRequestController::class, 'update'])
             ->middleware('throttle:30,1,service-request-write')->name('update');
         Route::post('/{serviceRequest}/transitions/{action}', [ServiceRequestController::class, 'transition'])
-            ->whereIn('action', ['review', 'accept', 'reject', 'hold', 'resume', 'cancel'])
+            ->whereIn('action', ['review', 'accept', 'reject', 'hold', 'resume', 'cancel', 'resolve', 'close'])
             ->middleware('throttle:30,1,service-request-write')->name('transition');
     });
 

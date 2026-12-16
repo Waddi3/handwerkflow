@@ -19,12 +19,13 @@
 - Company onboarding and workspaces completed.
 - Team Management backend and frontend completed.
 - Customer Management backend and frontend completed.
-- Service Requests backend and frontend completed (resolution and closure pending work orders and reports).
-- Work Orders backend and frontend implemented (completion requires the Work Reports feature).
+- Service Requests backend and frontend implemented, including resolution and closure.
+- Work Orders backend and frontend implemented, including completion via approved final work report.
 - Technician Profiles & Availability backend and frontend implemented.
 - Appointment Scheduling & Calendar backend and frontend implemented.
-- Next feature: Work Reports.
-- Current branch: feat/appointment-scheduling.
+- Work Reports backend and frontend implemented.
+- Next: Validate Work Reports end to end before the next feature.
+- Current branch: feat/work-reports.
 
 ## Permanent Requirements
 
