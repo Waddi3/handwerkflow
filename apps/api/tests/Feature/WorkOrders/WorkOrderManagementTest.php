@@ -13,6 +13,7 @@ use App\Modules\Companies\Models\CompanyMembership;
 use App\Modules\Companies\Models\CompanyMembershipRole;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Models\CustomerAddress;
+use App\Modules\Technicians\Models\TechnicianProfile;
 use App\Modules\WorkOrders\Models\WorkOrder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -309,6 +310,16 @@ class WorkOrderManagementTest extends TestCase
     {
         $record = new CompanyMembershipRole;
         $record->forceFill(['company_membership_id' => $membership->getKey(), 'role' => $role])->save();
+
+        // Work order tests now represent configured technician profiles.
+        if ($role === CompanyRole::Technician) {
+            $profile = new TechnicianProfile;
+            $profile->forceFill([
+                'company_id' => $membership->company_id,
+                'company_membership_id' => $membership->getKey(),
+                'created_by' => $membership->user_id,
+            ])->save();
+        }
     }
 
     private function request(Company $company, bool $accept = true): string
