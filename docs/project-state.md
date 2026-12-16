@@ -19,7 +19,8 @@
 - Company onboarding and workspaces completed.
 - Team Management backend and frontend completed.
 - Customer Management backend and frontend completed.
-- Current feature: Service Requests.
+- Service Requests backend and frontend completed (resolution and closure pending work orders and reports).
+- Next feature: Work Orders.
 - Current branch: feat/service-requests.
 
 ## Permanent Requirements

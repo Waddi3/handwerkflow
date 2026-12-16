@@ -325,7 +325,7 @@ Customers must not access:
 | Route                 | Responsibility         |
 | --------------------- | ---------------------- |
 | /request/:companySlug | Submit service request |
-| /track/:token         | Track service request  |
+| /track#token=...         | Track service request  |
 
 Public customer operations must use
 dedicated endpoints and response resources.
