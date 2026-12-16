@@ -1,16 +1,23 @@
-import { Building2, ClipboardList, UserRound, UsersRound } from 'lucide-react'
+import { Building2, ClipboardCheck, ClipboardList, UserRound, UsersRound } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router'
 
 import { useCustomerCopy } from '@/features/customers/hooks/useCustomerCopy'
 import { canManageCustomers, customersPath } from '@/features/customers/types/customers'
 import { useRequestCopy } from '@/features/service-requests/hooks/useRequestCopy'
 import { canManageRequests, requestsPath } from '@/features/service-requests/types/serviceRequests'
+import { useWorkOrderCopy } from '@/features/work-orders/hooks/useWorkOrderCopy'
+import {
+  canManageWorkOrders,
+  canViewWorkOrders,
+  workOrdersPath,
+} from '@/features/work-orders/types/workOrders'
 
 import { PageHeader, RoleBadges } from '../components/CompanyUi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import type { Workspace } from '../types/companies'
 
 export default function WorkspaceOverviewPage() {
+  const workOrderCopy = useWorkOrderCopy()
   const requestCopy = useRequestCopy()
   const customerCopy = useCustomerCopy()
   const copy = useCompanyCopy()
@@ -26,9 +33,18 @@ export default function WorkspaceOverviewPage() {
           <h2>{workspace.company.name}</h2>
           <RoleBadges roles={workspace.roles} />
         </div>
-        {canManageRequests(workspace) && (
+        {canViewWorkOrders(workspace) && (
           <Link
             className="auth-button auth-button--primary"
+            to={workOrdersPath(workspace.company.id)}
+          >
+            <ClipboardCheck aria-hidden="true" size={18} />
+            {canManageWorkOrders(workspace) ? workOrderCopy.workOrders : workOrderCopy.myOrders}
+          </Link>
+        )}
+        {canManageRequests(workspace) && (
+          <Link
+            className="auth-button auth-button--secondary"
             to={requestsPath(workspace.company.id)}
           >
             <ClipboardList aria-hidden="true" size={18} />

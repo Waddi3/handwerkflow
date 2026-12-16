@@ -36,6 +36,10 @@ import RequestDetailPage from '@/features/service-requests/pages/RequestDetailPa
 import RequestFormPage from '@/features/service-requests/pages/RequestFormPage'
 import RequestListPage from '@/features/service-requests/pages/RequestListPage'
 import TrackingPage from '@/features/service-requests/pages/TrackingPage'
+import { WorkOrderAccessGate } from '@/features/work-orders/components/WorkOrderAccessGate'
+import WorkOrderDetailPage from '@/features/work-orders/pages/WorkOrderDetailPage'
+import WorkOrderFormPage from '@/features/work-orders/pages/WorkOrderFormPage'
+import WorkOrderListPage from '@/features/work-orders/pages/WorkOrderListPage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -108,6 +112,20 @@ export const router = createBrowserRouter([
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
               { path: 'members', element: <WorkspaceTeamPage /> },
               { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
+              {
+                element: <WorkOrderAccessGate />,
+                children: [
+                  { path: 'work-orders', element: <WorkOrderListPage /> },
+                  { path: 'work-orders/:orderId', element: <WorkOrderDetailPage /> },
+                  {
+                    element: <WorkOrderAccessGate managerOnly />,
+                    children: [
+                      { path: 'work-orders/new', element: <WorkOrderFormPage /> },
+                      { path: 'work-orders/:orderId/edit', element: <WorkOrderFormPage /> },
+                    ],
+                  },
+                ],
+              },
               {
                 element: <RequestAccessGate />,
                 children: [

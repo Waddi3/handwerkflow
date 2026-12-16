@@ -11,6 +11,12 @@ import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
 import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 import { customerPath } from '@/features/customers/types/customers'
+import { useWorkOrderCopy } from '@/features/work-orders/hooks/useWorkOrderCopy'
+import {
+  eligibleParent,
+  newWorkOrderPath,
+  requestWorkOrdersPath,
+} from '@/features/work-orders/types/workOrders'
 
 import { serviceRequestApi } from '../api/serviceRequestApi'
 import { ContactDetails, RequestBadge, RequestDate, RequestTextArea } from '../components/RequestUi'
@@ -83,6 +89,7 @@ function RequestDetail({
   onUpdated: () => void
 }) {
   const copy = useRequestCopy()
+  const orderCopy = useWorkOrderCopy()
   const path = requestPath(companyId, record.id)
   return (
     <>
@@ -132,6 +139,29 @@ function RequestDetail({
           onUpdated={onUpdated}
         />
       </div>
+      {['accepted', 'in_progress', 'on_hold', 'resolved', 'closed', 'cancelled'].includes(
+        record.status,
+      ) && (
+        <section className="management-surface work-order-parent-filter">
+          <h2>{orderCopy.workOrders}</h2>
+          <div className="management-actions">
+            <Link
+              className="auth-button auth-button--secondary"
+              to={requestWorkOrdersPath(companyId, record.id)}
+            >
+              {orderCopy.viewOrders}
+            </Link>
+            {eligibleParent(record.status) && (
+              <Link
+                className="auth-button auth-button--primary"
+                to={newWorkOrderPath(companyId, record.id)}
+              >
+                {orderCopy.create}
+              </Link>
+            )}
+          </div>
+        </section>
+      )}
       <section className="management-surface request-history">
         <header className="management-section-header">
           <h2>{copy.history}</h2>

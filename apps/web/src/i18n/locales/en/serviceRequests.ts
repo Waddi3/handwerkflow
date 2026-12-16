@@ -39,6 +39,7 @@ export const enServiceRequests: typeof deServiceRequests = {
   },
   actions: {
     create: 'Created',
+    start_work: 'Work started',
     review: 'Review',
     accept: 'Accept',
     reject: 'Reject',

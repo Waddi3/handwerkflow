@@ -1,5 +1,6 @@
 import {
   Building2,
+  ClipboardCheck,
   ClipboardList,
   LayoutDashboard,
   Mail,
@@ -14,6 +15,12 @@ import { useCustomerCopy } from '@/features/customers/hooks/useCustomerCopy'
 import { canManageCustomers, customersPath } from '@/features/customers/types/customers'
 import { useRequestCopy } from '@/features/service-requests/hooks/useRequestCopy'
 import { canManageRequests, requestsPath } from '@/features/service-requests/types/serviceRequests'
+import { useWorkOrderCopy } from '@/features/work-orders/hooks/useWorkOrderCopy'
+import {
+  canManageWorkOrders,
+  canViewWorkOrders,
+  workOrdersPath,
+} from '@/features/work-orders/types/workOrders'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
@@ -66,12 +73,24 @@ export function WorkspaceLayout() {
 }
 
 function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
+  const workOrderCopy = useWorkOrderCopy()
   const requestCopy = useRequestCopy()
   const customerCopy = useCustomerCopy()
   const copy = useCompanyCopy()
   const base = `/app/workspaces/${encodeURIComponent(workspace.company.id)}`
   const nav = [
     { to: base, label: copy.overview, icon: LayoutDashboard, end: true },
+    ...(canViewWorkOrders(workspace)
+      ? [
+          {
+            to: workOrdersPath(workspace.company.id),
+            label: canManageWorkOrders(workspace)
+              ? workOrderCopy.workOrders
+              : workOrderCopy.myOrders,
+            icon: ClipboardCheck,
+          },
+        ]
+      : []),
     ...(canManageRequests(workspace)
       ? [
           {
