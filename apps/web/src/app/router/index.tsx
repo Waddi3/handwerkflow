@@ -29,12 +29,26 @@ import CustomerDetailPage from '@/features/customers/pages/CustomerDetailPage'
 import CustomerFormPage from '@/features/customers/pages/CustomerFormPage'
 import CustomerListPage from '@/features/customers/pages/CustomerListPage'
 import HomePage from '@/features/public-portal/pages/HomePage'
+import { PublicRequestLayout } from '@/features/service-requests/components/PublicRequestLayout'
+import { RequestAccessGate } from '@/features/service-requests/components/RequestAccessGate'
+import PublicRequestPage from '@/features/service-requests/pages/PublicRequestPage'
+import RequestDetailPage from '@/features/service-requests/pages/RequestDetailPage'
+import RequestFormPage from '@/features/service-requests/pages/RequestFormPage'
+import RequestListPage from '@/features/service-requests/pages/RequestListPage'
+import TrackingPage from '@/features/service-requests/pages/TrackingPage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
   {
     path: '/',
     element: <HomePage />,
+  },
+  {
+    element: <PublicRequestLayout />,
+    children: [
+      { path: '/request/:companySlug', element: <PublicRequestPage /> },
+      { path: '/track', element: <TrackingPage /> },
+    ],
   },
   {
     element: <AuthLayout />,
@@ -94,6 +108,15 @@ export const router = createBrowserRouter([
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
               { path: 'members', element: <WorkspaceTeamPage /> },
               { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
+              {
+                element: <RequestAccessGate />,
+                children: [
+                  { path: 'service-requests', element: <RequestListPage /> },
+                  { path: 'service-requests/new', element: <RequestFormPage /> },
+                  { path: 'service-requests/:requestId', element: <RequestDetailPage /> },
+                  { path: 'service-requests/:requestId/edit', element: <RequestFormPage /> },
+                ],
+              },
               {
                 element: <CustomerAccessGate />,
                 children: [

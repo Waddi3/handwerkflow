@@ -1,10 +1,19 @@
-import { Building2, LayoutDashboard, Mail, UserRound, UsersRound } from 'lucide-react'
+import {
+  Building2,
+  ClipboardList,
+  LayoutDashboard,
+  Mail,
+  UserRound,
+  UsersRound,
+} from 'lucide-react'
 import { useCallback } from 'react'
 import { Navigate, Outlet, useParams } from 'react-router'
 
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useCustomerCopy } from '@/features/customers/hooks/useCustomerCopy'
 import { canManageCustomers, customersPath } from '@/features/customers/types/customers'
+import { useRequestCopy } from '@/features/service-requests/hooks/useRequestCopy'
+import { canManageRequests, requestsPath } from '@/features/service-requests/types/serviceRequests'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
@@ -57,11 +66,21 @@ export function WorkspaceLayout() {
 }
 
 function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
+  const requestCopy = useRequestCopy()
   const customerCopy = useCustomerCopy()
   const copy = useCompanyCopy()
   const base = `/app/workspaces/${encodeURIComponent(workspace.company.id)}`
   const nav = [
     { to: base, label: copy.overview, icon: LayoutDashboard, end: true },
+    ...(canManageRequests(workspace)
+      ? [
+          {
+            to: requestsPath(workspace.company.id),
+            label: requestCopy.requests,
+            icon: ClipboardList,
+          },
+        ]
+      : []),
     ...(canManageCustomers(workspace)
       ? [
           {
