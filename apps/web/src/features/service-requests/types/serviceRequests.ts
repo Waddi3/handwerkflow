@@ -102,6 +102,12 @@ export interface PublicTracking {
   status: RequestStatus
   created_at: string | null
   timeline: { status: RequestStatus; created_at: string | null }[]
+  appointments?: {
+    status: 'scheduled' | 'cancelled'
+    starts_at: string
+    ends_at: string
+    timezone: string
+  }[]
 }
 
 export function canManageRequests(workspace: Workspace): boolean {

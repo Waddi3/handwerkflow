@@ -44,6 +44,10 @@ import { TechnicianAccessGate } from '@/features/technicians/components/Technici
 import TechnicianDetailPage from '@/features/technicians/pages/TechnicianDetailPage'
 import TechnicianFormPage from '@/features/technicians/pages/TechnicianFormPage'
 import TechnicianListPage from '@/features/technicians/pages/TechnicianListPage'
+import { AppointmentAccessGate } from '@/features/scheduling/components/AppointmentAccessGate'
+import CalendarPage from '@/features/scheduling/pages/CalendarPage'
+import AppointmentFormPage from '@/features/scheduling/pages/AppointmentFormPage'
+import AppointmentDetailPage from '@/features/scheduling/pages/AppointmentDetailPage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -116,6 +120,20 @@ export const router = createBrowserRouter([
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
               { path: 'members', element: <WorkspaceTeamPage /> },
               { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
+              {
+                element: <AppointmentAccessGate />,
+                children: [
+                  { path: 'calendar', element: <CalendarPage /> },
+                  { path: 'calendar/:appointmentId', element: <AppointmentDetailPage /> },
+                ],
+              },
+              {
+                element: <AppointmentAccessGate managerOnly />,
+                children: [
+                  { path: 'calendar/new', element: <AppointmentFormPage /> },
+                  { path: 'calendar/:appointmentId/reschedule', element: <AppointmentFormPage /> },
+                ],
+              },
               {
                 element: <TechnicianAccessGate mode="directory" />,
                 children: [{ path: 'technicians', element: <TechnicianListPage /> }],

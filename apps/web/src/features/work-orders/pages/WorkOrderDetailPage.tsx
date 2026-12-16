@@ -18,6 +18,13 @@ import {
 } from '@/features/service-requests/components/RequestUi'
 import { requestPath } from '@/features/service-requests/types/serviceRequests'
 
+import { useSchedulingCopy } from '@/features/scheduling/hooks/useSchedulingCopy'
+import {
+  newAppointmentPath,
+  orderCalendarPath,
+  schedulingReady,
+} from '@/features/scheduling/types/appointments'
+
 import { workOrderApi } from '../api/workOrderApi'
 import { TechnicianAssignment } from '../components/TechnicianAssignment'
 import { WorkOrderBadge } from '../components/WorkOrderUi'
@@ -99,6 +106,7 @@ function OrderDetail({
   const manager = canManageWorkOrders(workspace)
   const action = useAuthAction()
   const { pending, failure } = action
+  const schedulingCopy = useSchedulingCopy()
   const path = workOrderPath(companyId, record.id)
 
   return (
@@ -173,6 +181,27 @@ function OrderDetail({
           )}
         </div>
       </div>
+      <section className="management-surface">
+        <header className="management-section-header">
+          <h2>{schedulingCopy.appointments}</h2>
+        </header>
+        <div className="management-actions">
+          <Link
+            className="auth-button auth-button--secondary"
+            to={orderCalendarPath(companyId, record.id)}
+          >
+            {schedulingCopy.viewAppointments}
+          </Link>
+          {manager && schedulingReady(record) && (
+            <Link
+              className="auth-button auth-button--primary"
+              to={newAppointmentPath(companyId, record.id)}
+            >
+              {schedulingCopy.newAppointment}
+            </Link>
+          )}
+        </div>
+      </section>
       <section className="management-surface request-history">
         <header className="management-section-header">
           <h2>{copy.history}</h2>
