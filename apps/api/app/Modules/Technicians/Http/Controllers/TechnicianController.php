@@ -8,6 +8,7 @@ use App\Modules\Companies\Enums\CompanyRole;
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
 use App\Modules\Companies\Support\CompanyAccess;
+use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\Technicians\Enums\TechnicianStatus;
 use App\Modules\Technicians\Http\Resources\TechnicianProfileResource;
 use App\Modules\Technicians\Models\TechnicianProfile;
@@ -155,6 +156,7 @@ class TechnicianController
             $fields = TechnicianInput::profile($request);
 
             if ($record->timezone !== $fields['timezone']) {
+                SchedulingGuard::ensureTimezoneFree($record);
                 abort_if($record->workingHours()->exists() || $record->unavailability()->whereNull('cancelled_at')
                     ->where('ends_at', '>', now($record->timezone)->format('Y-m-d H:i:s'))->exists(),
                     409, 'Clear working hours and cancel current or future unavailability periods before changing the timezone.');
@@ -179,7 +181,6 @@ class TechnicianController
             $membership = $record->membership;
             abort_unless($membership instanceof CompanyMembership, 409);
 
-            // The Scheduling module must extend this guard to active appointments.
             WorkOrderAccess::ensureNoOpenAssignments($membership);
 
             $record->forceFill([

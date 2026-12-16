@@ -6,6 +6,7 @@ namespace App\Modules\Technicians\Http\Controllers;
 
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Support\CompanyAccess;
+use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\Technicians\Http\Resources\TechnicianPeriodResource;
 use App\Modules\Technicians\Models\TechnicianProfile;
 use App\Modules\Technicians\Models\TechnicianUnavailabilityPeriod;
@@ -75,6 +76,7 @@ class TechnicianAvailabilityController
         $data = DB::transaction(function () use ($request, $company, $technician): array {
             $record = $this->lockRecord($request, $company, $technician);
             $windows = TechnicianInput::hours($request);
+            SchedulingGuard::ensureHoursCompatible($record, $windows);
             $record->workingHours()->delete();
 
             foreach ($windows as $window) {
@@ -101,6 +103,7 @@ class TechnicianAvailabilityController
             $record = $this->lockRecord($request, $company, $technician);
             $data = TechnicianInput::period($request);
             $this->noOverlap($record, $data['starts_at'], $data['ends_at']);
+            SchedulingGuard::ensurePeriodCompatible($record, $data['starts_at'], $data['ends_at']);
 
             $period = new TechnicianUnavailabilityPeriod;
             $period->forceFill([
@@ -126,6 +129,7 @@ class TechnicianAvailabilityController
             abort_unless($entry->timezone === $record->timezone, 409, 'Historical periods in an earlier timezone cannot be edited.');
             $data = TechnicianInput::period($request);
             $this->noOverlap($record, $data['starts_at'], $data['ends_at'], $entry);
+            SchedulingGuard::ensurePeriodCompatible($record, $data['starts_at'], $data['ends_at']);
             $entry->forceFill($data)->save();
 
             return new TechnicianPeriodResource($entry->refresh(), true);

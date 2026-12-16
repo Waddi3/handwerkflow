@@ -9,6 +9,7 @@ use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
 use App\Modules\Companies\Models\CompanyMembershipRole;
 use App\Modules\Companies\Support\CompanyAccess;
+use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\ServiceRequests\Enums\ServiceRequestStatus;
 use App\Modules\Technicians\Support\TechnicianAccess;
 use App\Modules\WorkOrders\Enums\WorkOrderStatus;
@@ -99,6 +100,7 @@ final class WorkOrderAccess
 
     public static function ensureNoOpenAssignments(CompanyMembership $membership): void
     {
+        SchedulingGuard::ensureMembershipFree($membership);
         abort_if(WorkOrder::query()
             ->where('company_id', $membership->company_id)
             ->where('assigned_membership_id', $membership->getKey())

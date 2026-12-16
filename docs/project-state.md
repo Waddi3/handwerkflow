@@ -22,8 +22,8 @@
 - Service Requests backend and frontend completed (resolution and closure pending work orders and reports).
 - Work Orders backend and frontend implemented (completion requires the Work Reports feature).
 - Technician Profiles & Availability backend and frontend implemented.
-- Next feature: Appointment Scheduling & Calendar.
-- Current branch: feat/technician-profiles.
+- Current feature: Appointment Scheduling & Calendar (backend).
+- Current branch: feat/appointment-scheduling.
 
 ## Permanent Requirements
 
