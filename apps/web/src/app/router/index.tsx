@@ -40,6 +40,10 @@ import { WorkOrderAccessGate } from '@/features/work-orders/components/WorkOrder
 import WorkOrderDetailPage from '@/features/work-orders/pages/WorkOrderDetailPage'
 import WorkOrderFormPage from '@/features/work-orders/pages/WorkOrderFormPage'
 import WorkOrderListPage from '@/features/work-orders/pages/WorkOrderListPage'
+import { TechnicianAccessGate } from '@/features/technicians/components/TechnicianAccessGate'
+import TechnicianDetailPage from '@/features/technicians/pages/TechnicianDetailPage'
+import TechnicianFormPage from '@/features/technicians/pages/TechnicianFormPage'
+import TechnicianListPage from '@/features/technicians/pages/TechnicianListPage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -112,6 +116,27 @@ export const router = createBrowserRouter([
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
               { path: 'members', element: <WorkspaceTeamPage /> },
               { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
+              {
+                element: <TechnicianAccessGate mode="directory" />,
+                children: [{ path: 'technicians', element: <TechnicianListPage /> }],
+              },
+              {
+                element: <TechnicianAccessGate mode="manage" />,
+                children: [
+                  { path: 'technicians/new', element: <TechnicianFormPage /> },
+                  { path: 'technicians/:technicianId/edit', element: <TechnicianFormPage /> },
+                ],
+              },
+              {
+                element: <TechnicianAccessGate mode="own" />,
+                children: [{ path: 'technicians/me', element: <TechnicianDetailPage own /> }],
+              },
+              {
+                element: <TechnicianAccessGate mode="view" />,
+                children: [
+                  { path: 'technicians/:technicianId', element: <TechnicianDetailPage /> },
+                ],
+              },
               {
                 element: <WorkOrderAccessGate />,
                 children: [

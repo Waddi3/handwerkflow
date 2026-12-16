@@ -2,6 +2,8 @@ import { Search } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
 
+import { Link } from 'react-router'
+
 import { AuthButton, AuthField } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import type { useAuthAction } from '@/features/auth/hooks/useAuthAction'
@@ -116,7 +118,17 @@ export function TechnicianAssignment({
                       ))}
                     </select>
                   </label>
-                  {available.length === 0 && <p className="request-muted">{copy.noTechnicians}</p>}
+                  {available.length === 0 && (
+                    <div>
+                      <p className="request-muted">{copy.noTechnicians}</p>
+                      <Link
+                        className="management-link"
+                        to={`/app/workspaces/${encodeURIComponent(companyId)}/technicians`}
+                      >
+                        {copy.technicianDirectory}
+                      </Link>
+                    </div>
+                  )}
                   <Pagination metadata={pagination} setPage={setPage} />
                 </>
               )

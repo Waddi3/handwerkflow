@@ -1,4 +1,11 @@
-import { Building2, ClipboardCheck, ClipboardList, UserRound, UsersRound } from 'lucide-react'
+import {
+  Building2,
+  ClipboardCheck,
+  ClipboardList,
+  UserRound,
+  UsersRound,
+  Wrench,
+} from 'lucide-react'
 import { Link, useOutletContext } from 'react-router'
 
 import { useCustomerCopy } from '@/features/customers/hooks/useCustomerCopy'
@@ -12,11 +19,19 @@ import {
   workOrdersPath,
 } from '@/features/work-orders/types/workOrders'
 
+import { useTechnicianCopy } from '@/features/technicians/hooks/useTechnicianCopy'
+import {
+  canViewTechnicians,
+  canViewOwnProfile,
+  techniciansPath,
+} from '@/features/technicians/types/technicians'
+
 import { PageHeader, RoleBadges } from '../components/CompanyUi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import type { Workspace } from '../types/companies'
 
 export default function WorkspaceOverviewPage() {
+  const technicianCopy = useTechnicianCopy()
   const workOrderCopy = useWorkOrderCopy()
   const requestCopy = useRequestCopy()
   const customerCopy = useCustomerCopy()
@@ -40,6 +55,24 @@ export default function WorkspaceOverviewPage() {
           >
             <ClipboardCheck aria-hidden="true" size={18} />
             {canManageWorkOrders(workspace) ? workOrderCopy.workOrders : workOrderCopy.myOrders}
+          </Link>
+        )}
+        {canViewTechnicians(workspace) && (
+          <Link
+            className="auth-button auth-button--secondary"
+            to={techniciansPath(workspace.company.id)}
+          >
+            <Wrench aria-hidden="true" size={18} />
+            {technicianCopy.technicians}
+          </Link>
+        )}
+        {canViewOwnProfile(workspace) && (
+          <Link
+            className="auth-button auth-button--secondary"
+            to={techniciansPath(workspace.company.id) + '/me'}
+          >
+            <Wrench aria-hidden="true" size={18} />
+            {technicianCopy.myProfile}
           </Link>
         )}
         {canManageRequests(workspace) && (

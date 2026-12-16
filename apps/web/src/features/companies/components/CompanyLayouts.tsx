@@ -6,6 +6,7 @@ import {
   Mail,
   UserRound,
   UsersRound,
+  Wrench,
 } from 'lucide-react'
 import { useCallback } from 'react'
 import { Navigate, Outlet, useParams } from 'react-router'
@@ -21,6 +22,13 @@ import {
   canViewWorkOrders,
   workOrdersPath,
 } from '@/features/work-orders/types/workOrders'
+
+import { useTechnicianCopy } from '@/features/technicians/hooks/useTechnicianCopy'
+import {
+  canViewTechnicians,
+  canViewOwnProfile,
+  techniciansPath,
+} from '@/features/technicians/types/technicians'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
@@ -73,6 +81,7 @@ export function WorkspaceLayout() {
 }
 
 function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
+  const technicianCopy = useTechnicianCopy()
   const workOrderCopy = useWorkOrderCopy()
   const requestCopy = useRequestCopy()
   const customerCopy = useCustomerCopy()
@@ -88,6 +97,24 @@ function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
               ? workOrderCopy.workOrders
               : workOrderCopy.myOrders,
             icon: ClipboardCheck,
+          },
+        ]
+      : []),
+    ...(canViewTechnicians(workspace)
+      ? [
+          {
+            to: techniciansPath(workspace.company.id),
+            label: technicianCopy.technicians,
+            icon: Wrench,
+          },
+        ]
+      : []),
+    ...(!canViewTechnicians(workspace) && canViewOwnProfile(workspace)
+      ? [
+          {
+            to: techniciansPath(workspace.company.id) + '/me',
+            label: technicianCopy.myProfile,
+            icon: Wrench,
           },
         ]
       : []),

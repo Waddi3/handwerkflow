@@ -59,7 +59,9 @@ export const enWorkOrders: typeof deWorkOrders = {
   reassign: 'Reassign technician',
   selectTechnician: 'Select technician',
   searchTechnician: 'Search technicians',
-  noTechnicians: 'No eligible technicians found.',
+  noTechnicians:
+    'No eligible technicians found. An active technician profile is required for new assignments.',
+  technicianDirectory: 'Technicians',
   selectedTechnician: 'Selected technician',
   reason: 'Reason',
   reasonOptional: 'Reason (optional)',

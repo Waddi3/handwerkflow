@@ -1,0 +1,163 @@
+.technician-section {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
+}
+.technician-section > .technician-section {
+  padding: 0;
+}
+.technician-section h2,
+.technician-section h3,
+.technician-section p {
+  margin: 0;
+}
+.technician-form-stack {
+  display: grid;
+  gap: 1rem;
+  max-width: 62rem;
+}
+.technician-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.technician-detail-grid > :only-child {
+  grid-column: 1 / -1;
+}
+.technician-table {
+  min-width: 53rem;
+}
+.technician-skills {
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+.technician-info {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr);
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+.technician-info dt,
+.technician-week dt {
+  color: var(--color-text-secondary);
+}
+.technician-info dd,
+.technician-week dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.technician-hours {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+.technician-hour-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.3fr) repeat(2, minmax(6rem, 1fr)) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+.technician-week {
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.technician-week > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+.technician-period-filters,
+.technician-date-fields {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: end;
+}
+.technician-period-filters > .auth-field,
+.technician-period-filters > .request-select-label,
+.technician-date-fields > .auth-field {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+.technician-editor {
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+.technician-periods {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+}
+.technician-periods > li {
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 1rem 0 0;
+}
+.technician-periods > li > div:first-child {
+  min-width: 0;
+  flex: 1 1 15rem;
+  overflow-wrap: anywhere;
+}
+.technician-periods p {
+  margin-top: 0.5rem;
+}
+.technician-reason {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+  .technician-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .technician-hour-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .technician-hour-row > label:first-child,
+  .technician-hour-row > button {
+    grid-column: 1 / -1;
+  }
+  .technician-info {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+  .technician-info dd {
+    margin-bottom: 0.5rem;
+  }
+  .technician-period-filters,
+  .technician-date-fields {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .technician-period-filters > .auth-field,
+  .technician-period-filters > .request-select-label,
+  .technician-date-fields > .auth-field {
+    flex-basis: auto;
+  }
+}
+.technician-section > .technician-editor {
+  padding: 1rem;
+}
+.technician-filters {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+}
+@media (max-width: 900px) {
+  .technician-filters {
+    grid-template-columns: 1fr;
+  }
+}
