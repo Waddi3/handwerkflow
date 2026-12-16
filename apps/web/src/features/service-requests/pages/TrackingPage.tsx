@@ -13,6 +13,8 @@ import { LoadingPanel } from '@/features/companies/components/CompanyUi'
 import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
 import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
 
+import { PublicAppointments } from '@/features/scheduling/components/AppointmentUi'
+
 import { serviceRequestApi } from '../api/serviceRequestApi'
 import { CompanyContact, RequestBadge, RequestDate } from '../components/RequestUi'
 import { useRequestCopy } from '../hooks/useRequestCopy'
@@ -100,6 +102,7 @@ function TrackingDetails({ token }: { token: string }) {
         <RefreshCw size={17} aria-hidden="true" />
         {copy.refresh}
       </AuthButton>
+      <PublicAppointments items={data.appointments ?? []} />
       <h2>{copy.history}</h2>
       <ol className="request-timeline">
         {[...data.timeline].reverse().map((entry, index) => (

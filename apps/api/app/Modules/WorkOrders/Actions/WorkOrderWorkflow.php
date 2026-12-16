@@ -6,6 +6,7 @@ namespace App\Modules\WorkOrders\Actions;
 
 use App\Models\User;
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\ServiceRequests\Actions\ServiceRequestWorkflow;
 use App\Modules\ServiceRequests\Models\ServiceRequest;
 use App\Modules\WorkOrders\Enums\WorkOrderStatus as Status;
@@ -51,6 +52,7 @@ final class WorkOrderWorkflow
     {
         $from = $record->status;
         $previous = $record->assigned_membership_id;
+        SchedulingGuard::ensureOrderFree($record);
         abort_if((string) $previous === (string) $technician->getKey(), 409, 'This technician is already assigned.');
         $record->forceFill([
             'assigned_membership_id' => $technician->getKey(),
@@ -82,6 +84,10 @@ final class WorkOrderWorkflow
             default => null,
         };
         abort_unless($to instanceof Status, 409);
+
+        if ($action === 'cancel') {
+            SchedulingGuard::ensureOrderFree($record);
+        }
 
         $record->forceFill([
             'status' => $to,

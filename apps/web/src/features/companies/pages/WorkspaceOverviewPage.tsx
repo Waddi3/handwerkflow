@@ -5,6 +5,7 @@ import {
   UserRound,
   UsersRound,
   Wrench,
+  CalendarDays,
 } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router'
 
@@ -26,11 +27,15 @@ import {
   techniciansPath,
 } from '@/features/technicians/types/technicians'
 
+import { useSchedulingCopy } from '@/features/scheduling/hooks/useSchedulingCopy'
+import { calendarPath } from '@/features/scheduling/types/appointments'
+
 import { PageHeader, RoleBadges } from '../components/CompanyUi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import type { Workspace } from '../types/companies'
 
 export default function WorkspaceOverviewPage() {
+  const schedulingCopy = useSchedulingCopy()
   const technicianCopy = useTechnicianCopy()
   const workOrderCopy = useWorkOrderCopy()
   const requestCopy = useRequestCopy()
@@ -55,6 +60,15 @@ export default function WorkspaceOverviewPage() {
           >
             <ClipboardCheck aria-hidden="true" size={18} />
             {canManageWorkOrders(workspace) ? workOrderCopy.workOrders : workOrderCopy.myOrders}
+          </Link>
+        )}
+        {canViewWorkOrders(workspace) && (
+          <Link
+            className="auth-button auth-button--secondary"
+            to={calendarPath(workspace.company.id)}
+          >
+            <CalendarDays aria-hidden="true" size={18} />
+            {canManageWorkOrders(workspace) ? schedulingCopy.calendar : schedulingCopy.myCalendar}
           </Link>
         )}
         {canViewTechnicians(workspace) && (
