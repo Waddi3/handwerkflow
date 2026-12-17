@@ -43,6 +43,8 @@ import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import { useRemoteResource } from '../hooks/useRemoteResource'
 import type { Workspace } from '../types/companies'
 import { RemotePanel } from './CompanyUi'
+import { NotificationBell } from '@/features/notifications/components/NotificationBell'
+import { NotificationProvider } from '@/features/notifications/context/NotificationProvider'
 import { ManagementShell } from './ManagementShell'
 
 export function VerifiedManagementGate() {
@@ -92,6 +94,7 @@ export function WorkspaceLayout() {
 }
 
 function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
+  const { session } = useAuth()
   const reportCopy = useReportCopy()
   const schedulingCopy = useSchedulingCopy()
   const technicianCopy = useTechnicianCopy()
@@ -176,9 +179,25 @@ function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
         ]
       : []),
   ]
+  if (!canViewWorkOrders(workspace)) {
+    return (
+      <ManagementShell context={workspace.company.name} nav={nav}>
+        <Outlet context={workspace} />
+      </ManagementShell>
+    )
+  }
   return (
-    <ManagementShell context={workspace.company.name} nav={nav}>
-      <Outlet context={workspace} />
-    </ManagementShell>
+    <NotificationProvider
+      key={JSON.stringify([session.user?.id, workspace.company.id, workspace.membership_id])}
+      companyId={workspace.company.id}
+    >
+      <ManagementShell
+        context={workspace.company.name}
+        nav={nav}
+        headerAction={<NotificationBell companyId={workspace.company.id} />}
+      >
+        <Outlet context={workspace} />
+      </ManagementShell>
+    </NotificationProvider>
   )
 }

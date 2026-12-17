@@ -1,0 +1,179 @@
+.notification-topbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.notification-bell:hover,
+.notification-bell[aria-current='page'] {
+  color: var(--color-accent);
+  background: var(--color-surface-muted);
+  border-color: var(--color-accent);
+}
+
+.notification-count {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.3rem;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.6875rem;
+  font-weight: var(--font-weight-bold);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+
+.notification-toolbar,
+.notification-toolbar-actions,
+.notification-filters,
+.notification-item-actions,
+.notification-item-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.notification-toolbar {
+  justify-content: space-between;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.notification-toolbar-actions .auth-button,
+.notification-item-actions .auth-button {
+  width: auto;
+  min-height: 2.75rem;
+  gap: var(--space-2);
+}
+
+.notification-filters {
+  padding: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+}
+
+.notification-filters button {
+  min-height: 2.5rem;
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+}
+
+.notification-filters button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.notification-filters button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.notification-unread-label,
+.notification-item-body time {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body-sm);
+}
+
+.notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notification-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  border-inline-start: 3px solid transparent;
+}
+
+.notification-row--unread {
+  border-inline-start-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 4%, var(--color-surface));
+}
+
+.notification-item-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-accent);
+}
+
+.notification-item-body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-item-heading strong {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-semibold);
+}
+
+.notification-item-actions {
+  justify-content: flex-end;
+}
+
+.notification-inbox .management-loading,
+.notification-inbox .management-state {
+  margin: var(--space-4);
+}
+
+@media (max-width: 800px) {
+  .notification-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .notification-item-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 540px) {
+  .notification-toolbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .notification-item-actions {
+    grid-column: 1 / -1;
+  }
+  .notification-item-actions .auth-button {
+    flex: 1 1 auto;
+  }
+}

@@ -23,10 +23,12 @@ export function ManagementShell({
   context,
   nav,
   children,
+  headerAction,
 }: {
   context: string
   nav: ManagementNavItem[]
   children: ReactNode
+  headerAction?: ReactNode
 }) {
   const copy = useCompanyCopy()
   const { session, logout } = useAuth()
@@ -75,7 +77,10 @@ export function ManagementShell({
       <div className="management-main">
         <header className="management-topbar">
           <span className="management-current-user">{session.user?.full_name}</span>
-          <PreferencesControls />
+          <div className="notification-topbar-controls">
+            {headerAction}
+            <PreferencesControls />
+          </div>
         </header>
         <main className="management-content">
           {failure && <AuthAlert>{companyErrorMessage(failure, copy)}</AuthAlert>}

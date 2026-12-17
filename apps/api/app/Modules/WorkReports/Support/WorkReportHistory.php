@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\WorkReports\Support;
 
 use App\Models\User;
+use App\Modules\Notifications\Support\NotificationRecorder;
 use App\Modules\WorkReports\Models\WorkReport;
 use App\Modules\WorkReports\Models\WorkReportEvent;
 
@@ -41,5 +42,7 @@ final class WorkReportHistory
             'current' => self::snapshot($record),
             'reason' => $reason,
         ])->save();
+
+        NotificationRecorder::report($record, $actor, $action, (int) $event->getKey());
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Scheduling\Support;
 
 use App\Models\User;
+use App\Modules\Notifications\Support\NotificationRecorder;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentEvent;
 
@@ -38,5 +39,7 @@ final class AppointmentHistory
             'current' => self::snapshot($record),
             'reason' => $reason,
         ])->save();
+
+        NotificationRecorder::appointment($record, $actor, $action, (int) $event->getKey());
     }
 }

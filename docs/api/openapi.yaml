@@ -12,6 +12,8 @@ servers:
     description: Local development server
 
 tags:
+  - name: Notifications
+    description: Personal tenant-scoped notification inbox
   - name: Dashboard
     description: Role-scoped operational dashboards and action queues
   - name: Work Reports
@@ -34,6 +36,219 @@ tags:
     description: Account authentication, verification and recovery
 
 paths:
+  /companies/{company}/notifications:
+    get:
+      tags:
+      - Notifications
+      summary: List personal workspace notifications
+      operationId: listWorkspaceNotifications
+      security:
+      - SessionCookie: []
+      description: Returns only notifications for the current membership and still accessible targets, newest first. Historical
+        notifications contain no customer contacts, private notes, tracking credentials or internal IDs. The unread count is
+        independent of the status filter.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema: &notificationPath001
+          type: string
+          minLength: 26
+          maxLength: 26
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - all
+          - unread
+          default: all
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100000
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceNotificationPageResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified operational role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or notification not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Invalid pagination or filter
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/notifications/unread-count:
+    get:
+      tags:
+      - Notifications
+      summary: Get unread notification count
+      operationId: countUnreadWorkspaceNotifications
+      security:
+      - SessionCookie: []
+      description: Personal visible unread notifications for the current workspace.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema: *notificationPath001
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceNotificationCountResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified operational role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or notification not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/notifications/read-all:
+    post:
+      tags:
+      - Notifications
+      summary: Mark visible workspace notifications as read
+      operationId: readAllWorkspaceNotifications
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Marks only the current membership’s currently visible notifications; new notifications may arrive later.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema: *notificationPath001
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceNotificationCountResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified operational role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or notification not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/notifications/{notification}/read:
+    post:
+      tags:
+      - Notifications
+      summary: Mark one notification as read
+      operationId: readWorkspaceNotification
+      security:
+      - SessionCookie: []
+        CompanyOnboardingCsrf: []
+      description: Idempotent. Notification must belong to the authenticated membership and remain accessible.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema: *notificationPath001
+      - name: notification
+        in: path
+        required: true
+        schema: *notificationPath001
+      responses:
+        '200':
+          description: Request completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceNotificationCountResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified operational role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company or notification not accessible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /platform/dashboard:
     get:
       tags:
@@ -6051,6 +6266,117 @@ components:
         type: string
 
   schemas:
+    WorkspaceNotificationType:
+      type: string
+      enum:
+      - request_received
+      - order_assigned
+      - order_cancelled
+      - appointment_scheduled
+      - appointment_rescheduled
+      - appointment_cancelled
+      - report_submitted
+      - report_changes_requested
+      - report_approved
+      - report_voided
+    WorkspaceNotificationItem:
+      type: object
+      required:
+      - id
+      - type
+      - target_kind
+      - target_id
+      - created_at
+      - read_at
+      properties:
+        id: &notificationSchema001
+          type: string
+          minLength: 26
+          maxLength: 26
+        type:
+          $ref: '#/components/schemas/WorkspaceNotificationType'
+        target_kind:
+          type: string
+          enum:
+          - service_request
+          - work_order
+          - appointment
+          - work_report
+        target_id: *notificationSchema001
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+    WorkspaceNotificationCount:
+      type: object
+      required:
+      - unread_count
+      properties:
+        unread_count:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    WorkspaceNotificationPage:
+      type: object
+      required:
+      - items
+      - unread_count
+      - pagination
+      properties:
+        items:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/WorkspaceNotificationItem'
+        unread_count:
+          type: integer
+          minimum: 0
+        pagination:
+          type: object
+          required:
+          - current_page
+          - last_page
+          - per_page
+          - total
+          properties:
+            current_page:
+              type: integer
+              minimum: 1
+            last_page:
+              type: integer
+              minimum: 1
+            per_page:
+              type: integer
+              minimum: 20
+              maximum: 20
+            total:
+              type: integer
+              minimum: 0
+          additionalProperties: false
+      additionalProperties: false
+    WorkspaceNotificationCountResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        required:
+        - data
+        properties:
+          data:
+            $ref: '#/components/schemas/WorkspaceNotificationCount'
+    WorkspaceNotificationPageResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        required:
+        - data
+        properties:
+          data:
+            $ref: '#/components/schemas/WorkspaceNotificationPage'
     DashboardCompanyItem:
       type: object
       required:
