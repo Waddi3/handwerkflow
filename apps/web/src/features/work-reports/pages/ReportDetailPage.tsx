@@ -11,6 +11,7 @@ import type { Workspace } from '@/features/companies/types/companies'
 import { RequestDate, RequestTextArea } from '@/features/service-requests/components/RequestUi'
 import { requestPath } from '@/features/service-requests/types/serviceRequests'
 import { workOrderPath } from '@/features/work-orders/types/workOrders'
+import { ReportAttachments } from '../components/ReportAttachments'
 import { reportApi } from '../api/reportApi'
 import { ReportBadge, ReportContent, ReportError } from '../components/ReportUi'
 import { useReportCopy } from '../hooks/useReportCopy'
@@ -89,6 +90,9 @@ function ReportDetail({
   const copy = useReportCopy()
   const companyId = workspace.company.id
   const manager = canReviewReports(workspace)
+  const attachmentAction = useAuthAction()
+  const reviewAction = useAuthAction()
+  const busy = attachmentAction.pending || reviewAction.pending
   const actions = record.available_actions.filter(
     (action): action is ReportTransition => action !== 'update',
   )
@@ -100,11 +104,11 @@ function ReportDetail({
         actions={
           <>
             <ReportBadge status={record.status} />
-            <AuthButton type="button" variant="secondary" onClick={onRefresh}>
+            <AuthButton type="button" variant="secondary" onClick={onRefresh} disabled={busy}>
               <RefreshCw size={17} aria-hidden="true" />
               {copy.refresh}
             </AuthButton>
-            {canWriteReports(workspace) && record.available_actions.includes('update') && (
+            {!busy && canWriteReports(workspace) && record.available_actions.includes('update') && (
               <Link
                 className="auth-button auth-button--primary"
                 to={reportPath(companyId, record.id) + '/edit'}
@@ -172,12 +176,24 @@ function ReportDetail({
               record={record}
               actions={actions}
               onUpdated={onUpdated}
+              action={reviewAction}
+              disabled={attachmentAction.pending}
             />
           ) : (
             <p className="request-muted">{copy.readOnly}</p>
           )}
         </section>
       </div>
+      <ReportAttachments
+        companyId={companyId}
+        reportId={record.id}
+        version={record.version}
+        canEdit={canWriteReports(workspace) && record.available_actions.includes('update')}
+        action={attachmentAction}
+        disabled={reviewAction.pending}
+        onUpdated={onUpdated}
+        onRefresh={onRefresh}
+      />
       <section className="management-surface report-history request-history">
         <header className="management-section-header">
           <h2>{copy.history}</h2>
@@ -229,15 +245,19 @@ function ReviewForm({
   record,
   actions,
   onUpdated,
+  action,
+  disabled,
 }: {
   companyId: string
   record: WorkReport
   actions: ReportTransition[]
   onUpdated: () => void
+  action: ReturnType<typeof useAuthAction>
+  disabled: boolean
 }) {
   const copy = useReportCopy()
   const [selected, setSelected] = useState<ReportTransition | ''>('')
-  const { pending, failure, run, showValidationErrors } = useAuthAction()
+  const { pending, failure, run, showValidationErrors } = action
   const noTime = selected === 'submit' && record.total_minutes <= 0
   const required = selected !== '' && requiresReviewReason(selected)
   const hint =
@@ -254,7 +274,7 @@ function ReviewForm({
             : ''
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!selected || !actions.includes(selected) || noTime) return
+    if (disabled || pending || !selected || !actions.includes(selected) || noTime) return
     const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim()
     if (required && !reason) {
       showValidationErrors({ reason: [copy.invalidField] })
@@ -275,7 +295,7 @@ function ReviewForm({
         {copy.selectAction}
         <select
           value={selected}
-          disabled={pending}
+          disabled={pending || disabled}
           onChange={(event) =>
             setSelected(actions.find((action) => action === event.target.value) ?? '')
           }
@@ -297,14 +317,14 @@ function ReviewForm({
               name="reason"
               label={required ? copy.reason : copy.optionalReason}
               required={required}
-              disabled={pending}
+              disabled={pending || disabled}
               maxLength={2000}
               rows={3}
               error={reportFieldError(failure, 'reason', copy.invalidField)}
             />
           )}
           {noTime && <AuthAlert>{copy.timeRequired}</AuthAlert>}
-          <AuthButton type="submit" pending={pending} disabled={noTime}>
+          <AuthButton type="submit" pending={pending} disabled={noTime || disabled}>
             {copy.confirm}: {copy.actions[selected]}
           </AuthButton>
         </>

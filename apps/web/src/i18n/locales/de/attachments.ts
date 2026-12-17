@@ -1,0 +1,30 @@
+export const deAttachments = {
+  title: 'Anhänge',
+  description:
+    'Private Nachweise zum Arbeitsbericht. Nur berechtigte Unternehmensmitglieder haben Zugriff.',
+  empty: 'Noch keine Anhänge.',
+  category: 'Kategorie',
+  categories: {
+    before: 'Vor der Arbeit',
+    after: 'Nach der Arbeit',
+    document: 'Dokument',
+    other: 'Sonstiges',
+  },
+  file: 'Datei',
+  upload: 'Anhang hochladen',
+  download: 'Herunterladen',
+  remove: 'Entfernen',
+  confirmRemove: 'Diesen Anhang aus dem Bericht entfernen?',
+  cancel: 'Abbrechen',
+  confirm: 'Entfernen bestätigen',
+  count: 'Dateien',
+  limit: 'Maximale Dateigröße',
+  full: 'Die maximale Anzahl von Anhängen wurde erreicht.',
+  invalidFile:
+    'Wählen Sie eine JPEG-, PNG-, WebP- oder PDF-Datei in zulässiger Größe. Vorher- und Nachher-Fotos müssen Bilder sein.',
+  readOnly: 'Anhänge sind mit Ihrer aktuellen Rolle oder dem Berichtsstatus schreibgeschützt.',
+  stale: 'Der Bericht wurde geändert. Aktualisieren Sie den Bericht vor einer Änderung.',
+  refresh: 'Anhänge aktualisieren',
+  refreshReport: 'Bericht aktualisieren',
+  version: 'Hinzugefügt in Version',
+}

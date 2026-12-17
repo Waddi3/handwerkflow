@@ -1,0 +1,25 @@
+export const enAttachments = {
+  title: 'Attachments',
+  description:
+    'Private work report evidence. Only authorized company members can access these files.',
+  empty: 'No attachments yet.',
+  category: 'Category',
+  categories: { before: 'Before work', after: 'After work', document: 'Document', other: 'Other' },
+  file: 'File',
+  upload: 'Upload attachment',
+  download: 'Download',
+  remove: 'Remove',
+  confirmRemove: 'Remove this attachment from the report?',
+  cancel: 'Cancel',
+  confirm: 'Confirm removal',
+  count: 'files',
+  limit: 'Maximum file size',
+  full: 'The attachment limit has been reached.',
+  invalidFile:
+    'Choose a JPEG, PNG, WebP or PDF file of an allowed size. Before and after photos must be images.',
+  readOnly: 'Attachments are read-only for your current role or report status.',
+  stale: 'The report has changed. Refresh the report before making changes.',
+  refresh: 'Refresh attachments',
+  refreshReport: 'Refresh report',
+  version: 'Added in version',
+}

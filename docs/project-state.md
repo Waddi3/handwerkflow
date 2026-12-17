@@ -29,7 +29,8 @@
 - Operational Dashboard manual validation completed.
 - Notifications backend and frontend implemented.
 - Notifications manual end-to-end validation completed.
-- Current feature: Work Report Attachments (backend).
+- Work Report Attachments backend and frontend implemented.
+- Work Report Attachments manual end-to-end validation completed.
 - Current branch: feat/file-attachments.
 
 ## Permanent Requirements

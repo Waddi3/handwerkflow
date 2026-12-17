@@ -9,6 +9,7 @@ import type { Workspace } from '@/features/companies/types/companies'
 import { workOrderApi } from '@/features/work-orders/api/workOrderApi'
 import type { WorkOrderDetails } from '@/features/work-orders/types/workOrders'
 import { deWorkReports as copy } from '@/i18n/locales/de/workReports'
+import { attachmentApi } from '../api/attachmentApi'
 import { reportApi } from '../api/reportApi'
 import { ReportAccessGate } from '../components/ReportAccessGate'
 import type { WorkReport } from '../types/workReports'
@@ -16,6 +17,9 @@ import ReportDetailPage from './ReportDetailPage'
 import ReportFormPage from './ReportFormPage'
 import ReportListPage from './ReportListPage'
 
+vi.mock('../api/attachmentApi', () => ({
+  attachmentApi: { list: vi.fn(), upload: vi.fn(), remove: vi.fn(), download: vi.fn() },
+}))
 vi.mock('../api/reportApi', () => ({
   reportApi: { list: vi.fn(), get: vi.fn(), create: vi.fn(), update: vi.fn(), transition: vi.fn() },
 }))
@@ -125,6 +129,13 @@ function renderPage(path: string, context: Workspace) {
 beforeEach(() => {
   localStorage.clear()
   vi.resetAllMocks()
+  vi.mocked(attachmentApi.list).mockResolvedValue({
+    items: [],
+    report_version: 2,
+    editable: false,
+    max_files: 10,
+    max_file_bytes: 10485760,
+  })
   vi.mocked(reportApi.list).mockResolvedValue({ items: [report], pagination })
   vi.mocked(reportApi.get).mockResolvedValue(report)
   vi.mocked(reportApi.create).mockResolvedValue(report)

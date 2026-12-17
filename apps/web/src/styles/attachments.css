@@ -1,0 +1,86 @@
+.report-attachments {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+  margin-top: 1rem;
+  min-width: 0;
+}
+.report-attachments .management-section-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.attachment-list {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+.attachment-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.8rem;
+}
+.attachment-list > li + li {
+  border-top: 1px solid var(--color-border);
+}
+.attachment-file {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.attachment-file > svg {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+.attachment-file-details {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.attachment-file-details span {
+  color: var(--color-text-secondary);
+  font-size: 0.85rem;
+}
+.attachment-confirm,
+.attachment-notice {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.8rem;
+  border-radius: 0.5rem;
+  background: var(--color-surface-muted);
+}
+.attachment-upload {
+  border-top: 1px solid var(--color-border);
+  padding-top: 1rem;
+}
+.attachment-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1rem;
+}
+.attachment-fields input[type='file'] {
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .attachment-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report-attachments .management-section-header {
+    flex-wrap: wrap;
+  }
+  .attachment-list > li .management-actions {
+    flex-wrap: wrap;
+  }
+}
