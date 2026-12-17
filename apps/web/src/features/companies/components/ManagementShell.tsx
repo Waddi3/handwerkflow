@@ -1,13 +1,15 @@
-import { LayoutGrid, LogOut, UserRound } from 'lucide-react'
+import { LayoutGrid, LogOut, Menu, UserRound, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 
 import { AuthAlert } from '@/features/auth/components/AuthControls'
 import { PreferencesControls } from '@/features/auth/components/PreferencesControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAuthAction } from '@/features/auth/hooks/useAuthAction'
 import { BrandLink } from '@/shared/components/ui/BrandLink'
+import { MobileAppDownload } from '@/shared/components/ui/MobileAppDownload'
 
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import { companyErrorMessage } from '../utils/companyErrors'
@@ -33,46 +35,79 @@ export function ManagementShell({
   const copy = useCompanyCopy()
   const { session, logout } = useAuth()
   const { pending, failure, run } = useAuthAction()
+  const location = useLocation()
+  const menuId = useId()
+  const menuButton = useRef<HTMLButtonElement>(null)
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const menuOpen = openKey === location.key
+
+  function closeMenu() {
+    setOpenKey(null)
+    if (menuOpen) menuButton.current?.focus()
+  }
 
   return (
     <div className="management-shell">
-      <aside className="management-sidebar">
+      <aside
+        className="management-sidebar"
+        onKeyDown={(event) => {
+          if (menuOpen && event.key === 'Escape') {
+            event.preventDefault()
+            closeMenu()
+          }
+        }}
+      >
         <div className="management-brand">
           <BrandLink />
-        </div>
-        <div className="management-context">
-          <span>{context}</span>
-        </div>
-        {nav.length > 0 && (
-          <nav className="management-nav" aria-label={context}>
-            {nav.map(({ to, label, icon: Icon, end }) => (
-              <NavLink key={to} to={to} end={end ?? false}>
-                <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-        )}
-        <nav className="management-nav management-account-nav" aria-label={copy.account}>
-          <Link to="/app">
-            <LayoutGrid size={19} strokeWidth={1.75} aria-hidden="true" />
-            {copy.workspaces}
-          </Link>
-          <Link to="/app/profile">
-            <UserRound size={19} strokeWidth={1.75} aria-hidden="true" />
-            {copy.signInMethods}
-          </Link>
           <button
+            ref={menuButton}
+            className="management-menu-toggle"
             type="button"
-            disabled={pending}
-            onClick={() => {
-              void run(logout)
-            }}
+            aria-controls={menuId}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? copy.closeNavigation : copy.openNavigation}
+            onClick={() => setOpenKey(menuOpen ? null : location.key)}
           >
-            <LogOut size={19} strokeWidth={1.75} aria-hidden="true" />
-            {copy.logout}
+            {menuOpen ? <X size={23} aria-hidden="true" /> : <Menu size={23} aria-hidden="true" />}
           </button>
-        </nav>
+        </div>
+        <div id={menuId} className="management-sidebar-links" data-menu-open={menuOpen}>
+          <div className="management-context">
+            <span>{context}</span>
+          </div>
+          {nav.length > 0 && (
+            <nav className="management-nav" aria-label={context}>
+              {nav.map(({ to, label, icon: Icon, end }) => (
+                <NavLink key={to} to={to} end={end ?? false} onClick={closeMenu}>
+                  <Icon size={19} strokeWidth={1.75} aria-hidden="true" />
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+          )}
+          <nav className="management-nav management-account-nav" aria-label={copy.account}>
+            <Link to="/app" onClick={closeMenu}>
+              <LayoutGrid size={19} strokeWidth={1.75} aria-hidden="true" />
+              {copy.workspaces}
+            </Link>
+            <Link to="/app/profile" onClick={closeMenu}>
+              <UserRound size={19} strokeWidth={1.75} aria-hidden="true" />
+              {copy.signInMethods}
+            </Link>
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => {
+                closeMenu()
+                void run(logout)
+              }}
+            >
+              <LogOut size={19} strokeWidth={1.75} aria-hidden="true" />
+              {copy.logout}
+            </button>
+          </nav>
+          <MobileAppDownload />
+        </div>
       </aside>
       <div className="management-main">
         <header className="management-topbar">

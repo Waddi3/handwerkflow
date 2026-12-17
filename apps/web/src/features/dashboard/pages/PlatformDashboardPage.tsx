@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { Badge, PageHeader, RemotePanel } from '@/features/companies/components/CompanyUi'
 import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
 import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { getApiHealth } from '@/shared/lib/api/health'
 
 import { dashboardApi } from '../api/dashboardApi'
 import { DashboardTimestamp, MetricGrid, QueuePanel, QueueRow } from '../components/DashboardUi'
@@ -18,6 +19,10 @@ export default function PlatformDashboardPage() {
   const { session } = useAuth()
   const load = useCallback((signal: AbortSignal) => dashboardApi.platform(signal), [])
   const { resource, reload } = useRemoteResource(session.user?.id ?? '', load)
+  const { resource: health, reload: reloadHealth } = useRemoteResource(
+    session.user?.id ?? '',
+    getApiHealth,
+  )
   return (
     <>
       <PageHeader
@@ -41,6 +46,37 @@ export default function PlatformDashboardPage() {
           </>
         }
       />
+      <section className="management-surface platform-health">
+        <header className="management-section-header">
+          <h2>{copy.apiHealth}</h2>
+          <AuthButton
+            type="button"
+            variant="secondary"
+            disabled={health.status === 'loading'}
+            onClick={reloadHealth}
+          >
+            <RefreshCw size={17} aria-hidden="true" />
+            {copy.refreshHealth}
+          </AuthButton>
+        </header>
+        <div role="status">
+          <Badge
+            tone={
+              health.status === 'ready'
+                ? 'success'
+                : health.status === 'error'
+                  ? 'warning'
+                  : 'neutral'
+            }
+          >
+            {health.status === 'ready'
+              ? copy.healthConnected
+              : health.status === 'loading'
+                ? copy.healthChecking
+                : copy.healthUnavailable}
+          </Badge>
+        </div>
+      </section>
       <RemotePanel resource={resource} retry={reload}>
         {(data) => (
           <>

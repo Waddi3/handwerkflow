@@ -31,13 +31,17 @@
 - Notifications manual end-to-end validation completed.
 - Work Report Attachments backend and frontend implemented.
 - Work Report Attachments manual end-to-end validation completed.
-- Current branch: feat/file-attachments.
+- Web release readiness batch: route-level code splitting, router loading/recovery states, bilingual landing and 404 pages, compact mobile navigation, and a centralized Coming Soon download entry implemented; local quality checks and manual validation pending.
+- Responsive hardening: localized card layouts for all current management tables and report-entry tables, container-width calendar reflow, detail panels and filters; local browser validation pending.
+- Next: Validate responsive hardening before merging web release readiness; then complete company and personal settings and remaining release requirements.
+- Current branch: feat/web-release-readiness.
 
 ## Permanent Requirements
 
 - Commercial-ready multi-tenant SaaS.
 - German and English languages.
 - Responsive design and light/dark/system themes.
+- Responsive release gate: verify at 320, 390, 768, 1024 and desktop widths; desktop browser zoom 125%, 150% and 200%; English/German and light/dark/system themes. Verify all list and detail tables, calendar, filters, forms, navigation, and long real-world text. No letter-by-letter column wrapping, clipped controls, page-level horizontal overflow, or hidden data/actions. Component layout must respond to its available width, not only the viewport.
 - Independent mobile application.
 - Download App button on the public website.
 - Secure role-based access and tenant isolation.

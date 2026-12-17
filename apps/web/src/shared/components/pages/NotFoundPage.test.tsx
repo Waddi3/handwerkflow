@@ -1,22 +1,34 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { PreferencesProvider } from '@/app/providers/PreferencesProvider'
 
 import NotFoundPage from './NotFoundPage'
 
 function renderNotFoundPage() {
   return render(
-    <MemoryRouter initialEntries={['/unknown-page']}>
-      <Routes>
-        <Route path="/" element={<h1>Home Page</h1>} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </MemoryRouter>,
+    <PreferencesProvider>
+      <MemoryRouter initialEntries={['/unknown-page']}>
+        <Routes>
+          <Route path="/" element={<h1>Home Page</h1>} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </MemoryRouter>
+    </PreferencesProvider>,
   )
 }
 
 describe('NotFoundPage', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('displays the not found message in English', () => {
+    localStorage.setItem('handwerkflow.locale', 'en')
+    renderNotFoundPage()
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  })
+
   it('displays the not found message', () => {
     renderNotFoundPage()
 

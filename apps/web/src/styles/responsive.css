@@ -1,0 +1,432 @@
+/*
+ * Reflow according to the space available to the component, including
+ * desktop zoom and the sidebar. Keep the semantic HTML table and the same
+ * interactive elements; never hide data to make a row fit.
+ */
+.management-content {
+  container: management-content / inline-size;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.management-content > *,
+.management-detail-grid > *,
+.report-detail-grid > *,
+.appointment-detail-grid > *,
+.technician-detail-grid > *,
+.management-table-wrap,
+.responsive-cell-value,
+.management-company-name > span:last-child {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.management-table-wrap {
+  container: management-list-table / inline-size;
+  overflow-x: auto;
+  position: relative;
+}
+
+.management-entry-table-wrap {
+  container-name: management-entry-table;
+}
+
+/* Safe desktop/fallback widths. Narrow containers switch to cards below. */
+.management-table {
+  min-width: 58rem;
+  table-layout: auto;
+}
+
+.management-table.report-entry-table {
+  min-width: 39rem;
+}
+
+.management-table th {
+  overflow-wrap: normal;
+  word-break: normal;
+  white-space: normal;
+}
+
+.management-table td {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.responsive-cell-label {
+  display: none;
+}
+
+.responsive-cell-value {
+  overflow-wrap: anywhere;
+}
+
+.management-badge {
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+  word-break: normal;
+}
+
+.management-table .management-company-name small {
+  max-width: 100%;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.calendar-board {
+  container: calendar-board / inline-size;
+  min-width: 0;
+}
+
+.calendar-day-month {
+  display: none;
+}
+
+/* Details are visible in day/agenda and in the narrow week/month layout. */
+.calendar-event-details {
+  display: grid;
+  gap: 0.3rem;
+  font-size: var(--font-size-caption);
+  color: var(--color-text-secondary);
+}
+
+.calendar-board--week .calendar-event-details,
+.calendar-board--month .calendar-event-details {
+  display: none;
+}
+
+/* The board uses its actual width, not just the viewport breakpoint. */
+@container calendar-board (max-width: 58rem) {
+  .calendar-day-grid--columns {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendar-weekdays {
+    display: none;
+  }
+
+  .calendar-day,
+  .calendar-board--week .calendar-day {
+    min-height: 0;
+  }
+
+  .calendar-board--month .calendar-day-weekday,
+  .calendar-day-month {
+    display: inline;
+  }
+
+  .calendar-board--week .calendar-event-details,
+  .calendar-board--month .calendar-event-details {
+    display: grid;
+  }
+
+  .calendar-board--week .calendar-event .calendar-cancelled,
+  .calendar-board--month .calendar-event .calendar-cancelled {
+    display: none;
+  }
+
+  .calendar-day-button,
+  .calendar-day-add {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/* Forms, filter bars and detail panels must also reflow when a sidebar,
+ * zoom, or a narrow parent leaves less space than the viewport suggests. */
+@container management-content (max-width: 58rem) {
+  .management-detail-grid,
+  .report-detail-grid,
+  .appointment-detail-grid,
+  .technician-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .customer-filters,
+  .team-filters,
+  .work-order-filters:not(.work-order-filters--dual),
+  .work-order-parent-picker,
+  .report-filters,
+  .technician-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-row-controls,
+  .report-editor .management-form fieldset.report-material-row,
+  .technician-hour-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .technician-hour-row > label:first-child,
+  .technician-hour-row > button {
+    grid-column: 1 / -1;
+  }
+
+  .customer-filter-actions,
+  .team-filter-actions {
+    flex-wrap: wrap;
+  }
+
+  .customer-filter-actions .auth-button,
+  .team-filter-actions .auth-button {
+    flex: 1 1 auto;
+    white-space: normal;
+  }
+}
+
+@container management-content (max-width: 36rem) {
+  .customer-filters,
+  .team-filters,
+  .work-order-filters:not(.work-order-filters--dual),
+  .work-order-parent-picker,
+  .report-filters,
+  .technician-filters,
+  .management-form-grid,
+  .management-address-grid,
+  .management-city-grid,
+  .management-facts dl,
+  .report-facts,
+  .appointment-details dl,
+  .appointment-time-fields,
+  .technician-info,
+  .technician-week > div,
+  .technician-hour-row,
+  .report-row-controls,
+  .report-editor .management-form fieldset.report-material-row,
+  .invitation-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .management-facts dl,
+  .report-facts,
+  .appointment-details dl,
+  .technician-info {
+    gap: 0.45rem;
+  }
+
+  .management-facts dd:not(:last-child),
+  .report-facts dd:not(:last-child),
+  .appointment-details dd:not(:last-child),
+  .technician-info dd:not(:last-child) {
+    margin-block-end: 0.65rem;
+  }
+
+  .customer-address-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .customer-address-row > .management-badge,
+  .customer-address-actions {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .calendar-inline-form {
+    flex-wrap: wrap;
+  }
+
+  .calendar-inline-form .auth-field {
+    flex: 1 1 100%;
+  }
+
+  .calendar-inline-form .auth-button {
+    min-height: 2.75rem;
+  }
+
+  .management-actions > .auth-button,
+  .management-page-header .management-actions {
+    width: 100%;
+  }
+}
+
+@container management-list-table (max-width: 58rem) {
+  .management-table,
+  .management-table.report-entry-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* Keep the semantic column headers available to assistive technology. */
+  .management-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .management-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .management-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .management-table tbody td,
+  .management-table tbody td:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.6rem 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .management-table tbody td + td {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .responsive-cell-label {
+    display: block;
+    font-size: var(--font-size-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .responsive-cell-value {
+    min-width: 0;
+    max-width: 100%;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .management-table .management-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    max-width: 100%;
+  }
+
+  .management-table .management-company-name {
+    min-height: 2.75rem;
+  }
+
+  .management-table .management-company-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+@container management-entry-table (max-width: 39rem) {
+  .management-table,
+  .management-table.report-entry-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  /* Keep the semantic column headers available to assistive technology. */
+  .management-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .management-table tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+  }
+
+  .management-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+
+  .management-table tbody td,
+  .management-table tbody td:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.6rem 0;
+    border: 0;
+    text-align: start;
+  }
+
+  .management-table tbody td + td {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .responsive-cell-label {
+    display: block;
+    font-size: var(--font-size-body-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .responsive-cell-value {
+    min-width: 0;
+    max-width: 100%;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .management-table .management-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    max-width: 100%;
+  }
+
+  .management-table .management-company-name {
+    min-height: 2.75rem;
+  }
+
+  .management-table .management-company-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+/* Use the intermediate tablet space for two readable fields per row. */
+@container management-list-table (min-width: 36rem) and (max-width: 58rem) {
+  .management-table tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+
+  .management-table tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+}

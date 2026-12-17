@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { AuthAlert } from '@/features/auth/components/AuthControls'
 import { Badge } from '@/features/companies/components/CompanyUi'
 import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
@@ -54,23 +55,35 @@ export function ReportContent({ record }: { record: ReportSnapshot }) {
         {copy.timeEntries} · <ReportDuration minutes={record.total_minutes} />
       </h3>
       {record.time_entries.length ? (
-        <div className="management-table-wrap">
-          <table className="management-table report-entry-table">
-            <thead>
-              <tr>
-                <th scope="col">{copy.timeDate}</th>
-                <th scope="col">{copy.timeKind}</th>
-                <th scope="col">{copy.minutes}</th>
-                <th scope="col">{copy.description}</th>
+        <div className="management-table-wrap management-entry-table-wrap">
+          <table role="table" className="management-table report-entry-table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  {copy.timeDate}
+                </th>
+                <th role="columnheader" scope="col">
+                  {copy.timeKind}
+                </th>
+                <th role="columnheader" scope="col">
+                  {copy.minutes}
+                </th>
+                <th role="columnheader" scope="col">
+                  {copy.description}
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {record.time_entries.map((entry, index) => (
-                <tr key={index}>
-                  <td>{entry.date}</td>
-                  <td>{copy.timeKinds[entry.kind]}</td>
-                  <td>{entry.minutes}</td>
-                  <td className="request-prewrap">{entry.description || '—'}</td>
+                <tr role="row" key={index}>
+                  <ResponsiveCell label={copy.timeDate}>{entry.date}</ResponsiveCell>
+                  <ResponsiveCell label={copy.timeKind}>
+                    {copy.timeKinds[entry.kind]}
+                  </ResponsiveCell>
+                  <ResponsiveCell label={copy.minutes}>{entry.minutes}</ResponsiveCell>
+                  <ResponsiveCell label={copy.description} className="request-prewrap">
+                    {entry.description || '—'}
+                  </ResponsiveCell>
                 </tr>
               ))}
             </tbody>
@@ -81,21 +94,29 @@ export function ReportContent({ record }: { record: ReportSnapshot }) {
       )}
       <h3>{copy.materials}</h3>
       {record.materials.length ? (
-        <div className="management-table-wrap">
-          <table className="management-table report-entry-table">
-            <thead>
-              <tr>
-                <th scope="col">{copy.materialName}</th>
-                <th scope="col">{copy.quantity}</th>
-                <th scope="col">{copy.unit}</th>
+        <div className="management-table-wrap management-entry-table-wrap">
+          <table role="table" className="management-table report-entry-table">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">
+                  {copy.materialName}
+                </th>
+                <th role="columnheader" scope="col">
+                  {copy.quantity}
+                </th>
+                <th role="columnheader" scope="col">
+                  {copy.unit}
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {record.materials.map((entry, index) => (
-                <tr key={index}>
-                  <td className="request-prewrap">{entry.description}</td>
-                  <td>{entry.quantity}</td>
-                  <td>{entry.unit}</td>
+                <tr role="row" key={index}>
+                  <ResponsiveCell label={copy.materialName} className="request-prewrap">
+                    {entry.description}
+                  </ResponsiveCell>
+                  <ResponsiveCell label={copy.quantity}>{entry.quantity}</ResponsiveCell>
+                  <ResponsiveCell label={copy.unit}>{entry.unit}</ResponsiveCell>
                 </tr>
               ))}
             </tbody>

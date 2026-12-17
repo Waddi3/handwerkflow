@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { ClipboardCheck, Plus, Search } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -154,23 +155,35 @@ function OrderDirectory({ workspace, requestId }: { workspace: Workspace; reques
             <>
               {items.length > 0 ? (
                 <div className="management-table-wrap">
-                  <table className="management-table work-order-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{copy.workOrder}</th>
-                        <th scope="col">{copy.customer}</th>
-                        <th scope="col">{copy.technician}</th>
-                        <th scope="col">{copy.status}</th>
-                        <th scope="col">{copy.createdAt}</th>
-                        <th scope="col">{copy.view}</th>
+                  <table role="table" className="management-table work-order-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">
+                          {copy.workOrder}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.customer}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.technician}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.status}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.createdAt}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.view}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((item) => {
                         const path = workOrderPath(companyId, item.id)
                         return (
-                          <tr key={item.id}>
-                            <td>
+                          <tr role="row" key={item.id}>
+                            <ResponsiveCell label={copy.workOrder}>
                               <Link className="management-company-name" to={path}>
                                 <span className="management-company-icon">
                                   <ClipboardCheck size={20} aria-hidden="true" />
@@ -180,20 +193,22 @@ function OrderDirectory({ workspace, requestId }: { workspace: Workspace; reques
                                   <small>{item.reference}</small>
                                 </span>
                               </Link>
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.customer}>
                               {item.contact_name}
                               <br />
                               <span className="request-muted">{item.city}</span>
-                            </td>
-                            <td>{item.assigned_technician?.name ?? copy.unassigned}</td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.technician}>
+                              {item.assigned_technician?.name ?? copy.unassigned}
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.status}>
                               <WorkOrderBadge status={item.status} />
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.createdAt}>
                               <RequestDate value={item.created_at} />
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.view}>
                               <Link
                                 className="management-link"
                                 to={path}
@@ -201,7 +216,7 @@ function OrderDirectory({ workspace, requestId }: { workspace: Workspace; reques
                               >
                                 {copy.view}
                               </Link>
-                            </td>
+                            </ResponsiveCell>
                           </tr>
                         )
                       })}

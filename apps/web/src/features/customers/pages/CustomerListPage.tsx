@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { Building2, Plus, Search, UserRound, UsersRound } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -111,22 +112,30 @@ function CustomerDirectory({ workspace }: { workspace: Workspace }) {
             <>
               {items.length > 0 ? (
                 <div className="management-table-wrap">
-                  <table className="management-table customer-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{copy.customer}</th>
-                        <th scope="col">{copy.contact}</th>
-                        <th scope="col">{copy.status}</th>
-                        <th scope="col">{copy.actions}</th>
+                  <table role="table" className="management-table customer-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">
+                          {copy.customer}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.contact}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.status}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.actions}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((customer) => {
                         const Icon = customer.type === 'business' ? Building2 : UserRound
                         const path = customerPath(companyId, customer.id)
                         return (
-                          <tr key={customer.id}>
-                            <td>
+                          <tr role="row" key={customer.id}>
+                            <ResponsiveCell label={copy.customer}>
                               <Link className="management-company-name" to={path}>
                                 <span className="management-company-icon">
                                   <Icon size={20} aria-hidden="true" strokeWidth={1.75} />
@@ -136,19 +145,19 @@ function CustomerDirectory({ workspace }: { workspace: Workspace }) {
                                   <small>{copy.types[customer.type]}</small>
                                 </span>
                               </Link>
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.contact}>
                               <div className="customer-contact-cell">
                                 <span>{customer.email || '—'}</span>
                                 {customer.phone && <small>{customer.phone}</small>}
                               </div>
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.status}>
                               <Badge tone={customer.status === 'active' ? 'success' : 'neutral'}>
                                 {copy.statuses[customer.status]}
                               </Badge>
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.actions}>
                               <Link
                                 className="management-link"
                                 to={path}
@@ -156,7 +165,7 @@ function CustomerDirectory({ workspace }: { workspace: Workspace }) {
                               >
                                 {copy.view}
                               </Link>
-                            </td>
+                            </ResponsiveCell>
                           </tr>
                         )
                       })}

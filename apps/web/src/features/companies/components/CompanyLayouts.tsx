@@ -47,12 +47,6 @@ import { NotificationBell } from '@/features/notifications/components/Notificati
 import { NotificationProvider } from '@/features/notifications/context/NotificationProvider'
 import { ManagementShell } from './ManagementShell'
 
-export function VerifiedManagementGate() {
-  const { session } = useAuth()
-  if (session.status !== 'authenticated') return null
-  return session.user.email_verified ? <Outlet /> : <Navigate to="/verify-email" replace />
-}
-
 export function PlatformLayout() {
   const copy = useCompanyCopy()
   const { session } = useAuth()

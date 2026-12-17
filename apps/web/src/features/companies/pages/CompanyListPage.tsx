@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { Plus, Building2 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
@@ -34,19 +35,27 @@ export default function CompanyListPage() {
             <>
               {items.length ? (
                 <div className="management-table-wrap">
-                  <table className="management-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{copy.companyName}</th>
-                        <th scope="col">{copy.contact}</th>
-                        <th scope="col">{copy.status}</th>
-                        <th scope="col">{copy.actions}</th>
+                  <table role="table" className="management-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">
+                          {copy.companyName}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.contact}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.status}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.actions}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((company) => (
-                        <tr key={company.id}>
-                          <td>
+                        <tr role="row" key={company.id}>
+                          <ResponsiveCell label={copy.companyName}>
                             <Link
                               className="management-company-name"
                               to={`/platform/companies/${encodeURIComponent(company.id)}`}
@@ -61,21 +70,21 @@ export default function CompanyListPage() {
                                 </small>
                               </span>
                             </Link>
-                          </td>
-                          <td>{company.email}</td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.contact}>{company.email}</ResponsiveCell>
+                          <ResponsiveCell label={copy.status}>
                             <Badge tone={company.status === 'active' ? 'success' : 'warning'}>
                               {copy[company.status]}
                             </Badge>
-                          </td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.actions}>
                             <Link
                               className="management-link"
                               to={`/platform/companies/${encodeURIComponent(company.id)}`}
                             >
                               {copy.view}
                             </Link>
-                          </td>
+                          </ResponsiveCell>
                         </tr>
                       ))}
                     </tbody>

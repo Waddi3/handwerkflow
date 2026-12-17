@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { FileText, Plus, Search, RefreshCw } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -149,21 +150,33 @@ function Directory({ workspace, orderId }: { workspace: Workspace; orderId: stri
             <>
               {items.length ? (
                 <div className="management-table-wrap">
-                  <table className="management-table report-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{copy.workOrder}</th>
-                        <th scope="col">{copy.technician}</th>
-                        <th scope="col">{copy.outcome}</th>
-                        <th scope="col">{copy.total}</th>
-                        <th scope="col">{copy.status}</th>
-                        <th scope="col">{copy.createdAt}</th>
+                  <table role="table" className="management-table report-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">
+                          {copy.workOrder}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.technician}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.outcome}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.total}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.status}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.createdAt}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((item) => (
-                        <tr key={item.id}>
-                          <td>
+                        <tr role="row" key={item.id}>
+                          <ResponsiveCell label={copy.workOrder}>
                             <Link
                               className="management-company-name"
                               to={reportPath(companyId, item.id)}
@@ -176,18 +189,22 @@ function Directory({ workspace, orderId }: { workspace: Workspace; orderId: stri
                                 <small>{item.summary}</small>
                               </span>
                             </Link>
-                          </td>
-                          <td>{item.technician_name}</td>
-                          <td>{copy.outcomes[item.outcome]}</td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.technician}>
+                            {item.technician_name}
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.outcome}>
+                            {copy.outcomes[item.outcome]}
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.total}>
                             <ReportDuration minutes={item.total_minutes} />
-                          </td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.status}>
                             <ReportBadge status={item.status} />
-                          </td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.createdAt}>
                             <RequestDate value={item.created_at} />
-                          </td>
+                          </ResponsiveCell>
                         </tr>
                       ))}
                     </tbody>

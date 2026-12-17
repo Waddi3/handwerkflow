@@ -87,6 +87,11 @@ export function CalendarGrid({
                         ...(view === 'month' ? {} : { month: 'short' }),
                       })}
                     </span>
+                    {view === 'month' && (
+                      <span className="calendar-day-month">
+                        {displayDate(day, locale, { month: 'short' })}
+                      </span>
+                    )}
                   </button>
                 )}
                 {manager && (
@@ -112,14 +117,12 @@ export function CalendarGrid({
                         </span>
                         <strong>{appointment.work_order_title}</strong>
                         <span>{appointment.technician_name}</span>
-                        {!compact && (
-                          <>
-                            <span>
-                              {appointment.contact_name} · {appointment.city}
-                            </span>
-                            <AppointmentBadge status={appointment.status} />
-                          </>
-                        )}
+                        <div className="calendar-event-details">
+                          <span>
+                            {appointment.contact_name} · {appointment.city}
+                          </span>
+                          <AppointmentBadge status={appointment.status} />
+                        </div>
                         {compact && appointment.status === 'cancelled' && (
                           <span className="calendar-cancelled">{copy.statuses.cancelled}</span>
                         )}
