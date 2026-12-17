@@ -12,6 +12,8 @@ servers:
     description: Local development server
 
 tags:
+  - name: Dashboard
+    description: Role-scoped operational dashboards and action queues
   - name: Work Reports
     description: Technician work reporting and management review
   - name: Scheduling
@@ -32,6 +34,106 @@ tags:
     description: Account authentication, verification and recovery
 
 paths:
+  /platform/dashboard:
+    get:
+      tags:
+      - Dashboard
+      summary: Get platform overview
+      operationId: getPlatformDashboard
+      security:
+      - SessionCookie: []
+      description: Verified platform administrators only. Company status totals, verified administrator readiness and up to
+        five recent companies. Does not expose company operational records.
+      responses:
+        '200':
+          description: Dashboard snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformDashboardResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified authorized role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /companies/{company}/dashboard:
+    get:
+      tags:
+      - Dashboard
+      summary: Get workspace operational overview
+      operationId: getWorkspaceDashboard
+      security:
+      - SessionCookie: []
+      description: Active verified company administrators and dispatchers receive company metrics; technicians receive only
+        their own assignments, reports and scoped appointments. Users with both roles may select a scope. Metrics count all
+        matching records; each queue returns at most five records. Read-only, live database snapshots.
+      parameters:
+      - name: company
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 26
+          maxLength: 26
+      - name: scope
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - company
+          - mine
+        description: Defaults to company for company administrators and dispatchers; mine for technician-only memberships.
+      responses:
+        '200':
+          description: Dashboard snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceDashboardResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Verified authorized role required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Company unavailable or active membership missing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Invalid scope
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /companies/{company}/work-reports:
     get:
       tags:
@@ -5949,6 +6051,418 @@ components:
         type: string
 
   schemas:
+    DashboardCompanyItem:
+      type: object
+      required:
+      - id
+      - name
+      - status
+      properties:
+        id:
+          type: string
+          minLength: 26
+          maxLength: 26
+        name:
+          type: string
+        status:
+          type: string
+          enum:
+          - active
+          - suspended
+      additionalProperties: false
+    DashboardRequestItem:
+      type: object
+      required:
+      - id
+      - subject
+      - status
+      - created_at
+      properties:
+        id:
+          type: string
+          minLength: 26
+          maxLength: 26
+        subject:
+          type: string
+        status:
+          $ref: '#/components/schemas/ServiceRequestStatus'
+        created_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+    DashboardWorkOrderItem:
+      type: object
+      required:
+      - id
+      - title
+      - status
+      - created_at
+      properties:
+        id:
+          type: string
+          minLength: 26
+          maxLength: 26
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/WorkOrderStatus'
+        created_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+    DashboardReportItem:
+      type: object
+      required:
+      - id
+      - work_order_id
+      - work_order_title
+      - technician_name
+      - status
+      - updated_at
+      properties:
+        id:
+          type: string
+          minLength: 26
+          maxLength: 26
+        work_order_id:
+          type:
+          - string
+          - 'null'
+          minLength: 26
+          maxLength: 26
+        work_order_title:
+          type:
+          - string
+          - 'null'
+        technician_name:
+          type: string
+        status:
+          $ref: '#/components/schemas/WorkReportStatus'
+        updated_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      additionalProperties: false
+    DashboardAppointmentItem:
+      type: object
+      required:
+      - id
+      - work_order_id
+      - work_order_title
+      - technician_name
+      - starts_at
+      - ends_at
+      - timezone
+      properties:
+        id:
+          type: string
+          minLength: 26
+          maxLength: 26
+        work_order_id:
+          type:
+          - string
+          - 'null'
+          minLength: 26
+          maxLength: 26
+        work_order_title:
+          type:
+          - string
+          - 'null'
+        technician_name:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+      additionalProperties: false
+    PlatformDashboardData:
+      type: object
+      required:
+      - generated_at
+      - companies
+      - recent_companies
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        companies:
+          type: object
+          required:
+          - total
+          - active
+          - suspended
+          - active_without_verified_admin
+          properties:
+            total:
+              type: integer
+              minimum: 0
+            active:
+              type: integer
+              minimum: 0
+            suspended:
+              type: integer
+              minimum: 0
+            active_without_verified_admin:
+              type: integer
+              minimum: 0
+              description: Active companies with no active membership having a company administrator role and a verified user.
+                Not an invitation delivery status.
+          additionalProperties: false
+        recent_companies:
+          type: array
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/DashboardCompanyItem'
+      additionalProperties: false
+    CompanyDashboardData:
+      type: object
+      required:
+      - generated_at
+      - appointment_window_ends_at
+      - scope
+      - metrics
+      - queues
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        appointment_window_ends_at:
+          type: string
+          format: date-time
+          description: Exclusive upper bound of a rolling seven-day UTC window. Scheduled appointments overlapping [generated_at,
+            appointment_window_ends_at) are included.
+        scope:
+          type: string
+          const: company
+        metrics:
+          type: object
+          required:
+          - customers_active
+          - requests_new
+          - requests_under_review
+          - requests_open
+          - requests_resolved
+          - work_orders_unassigned
+          - work_orders_active
+          - work_orders_on_hold
+          - work_orders_completed
+          - appointments_next_7_days
+          - reports_submitted
+          - reports_changes_requested
+          - technicians_assignable
+          properties:
+            customers_active:
+              type: integer
+              minimum: 0
+            requests_new:
+              type: integer
+              minimum: 0
+            requests_under_review:
+              type: integer
+              minimum: 0
+            requests_open:
+              type: integer
+              minimum: 0
+              description: New, under review, accepted, in progress or on hold; excludes resolved, closed, rejected and cancelled.
+            requests_resolved:
+              type: integer
+              minimum: 0
+            work_orders_unassigned:
+              type: integer
+              minimum: 0
+            work_orders_active:
+              type: integer
+              minimum: 0
+              description: Unassigned, assigned, in progress or on hold; excludes completed and cancelled.
+            work_orders_on_hold:
+              type: integer
+              minimum: 0
+            work_orders_completed:
+              type: integer
+              minimum: 0
+            appointments_next_7_days:
+              type: integer
+              minimum: 0
+            reports_submitted:
+              type: integer
+              minimum: 0
+            reports_changes_requested:
+              type: integer
+              minimum: 0
+            technicians_assignable:
+              type: integer
+              minimum: 0
+              description: Members with an active technician profile, active membership, technician role and a verified user.
+                Not a real-time free-time indicator.
+          additionalProperties: false
+        queues:
+          type: object
+          required:
+          - requests_to_review
+          - requests_to_close
+          - unassigned_work_orders
+          - submitted_reports
+          - upcoming_appointments
+          properties:
+            requests_to_review:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardRequestItem'
+            requests_to_close:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardRequestItem'
+            unassigned_work_orders:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardWorkOrderItem'
+            submitted_reports:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardReportItem'
+            upcoming_appointments:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardAppointmentItem'
+          additionalProperties: false
+        team:
+          type: object
+          required:
+          - active_memberships
+          - inactive_memberships
+          - pending_invitations
+          properties:
+            active_memberships:
+              type: integer
+              minimum: 0
+            inactive_memberships:
+              type: integer
+              minimum: 0
+            pending_invitations:
+              type: integer
+              minimum: 0
+          additionalProperties: false
+          description: Only present for company administrators. Pending invitations are unaccepted, unrevoked, and unexpired.
+      additionalProperties: false
+    PersonalDashboardData:
+      type: object
+      required:
+      - generated_at
+      - appointment_window_ends_at
+      - scope
+      - metrics
+      - queues
+      properties:
+        generated_at:
+          type: string
+          format: date-time
+        appointment_window_ends_at:
+          type: string
+          format: date-time
+          description: Exclusive upper bound of a rolling seven-day UTC window. Scheduled appointments overlapping [generated_at,
+            appointment_window_ends_at) are included.
+        scope:
+          type: string
+          const: mine
+        metrics:
+          type: object
+          required:
+          - work_orders_assigned
+          - work_orders_in_progress
+          - work_orders_on_hold
+          - work_orders_completed
+          - appointments_next_7_days
+          - reports_draft
+          - reports_changes_requested
+          - reports_submitted
+          - reports_approved
+          properties:
+            work_orders_assigned:
+              type: integer
+              minimum: 0
+            work_orders_in_progress:
+              type: integer
+              minimum: 0
+            work_orders_on_hold:
+              type: integer
+              minimum: 0
+            work_orders_completed:
+              type: integer
+              minimum: 0
+            appointments_next_7_days:
+              type: integer
+              minimum: 0
+            reports_draft:
+              type: integer
+              minimum: 0
+            reports_changes_requested:
+              type: integer
+              minimum: 0
+            reports_submitted:
+              type: integer
+              minimum: 0
+            reports_approved:
+              type: integer
+              minimum: 0
+          additionalProperties: false
+        queues:
+          type: object
+          required:
+          - active_work_orders
+          - reports_to_edit
+          - upcoming_appointments
+          properties:
+            active_work_orders:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardWorkOrderItem'
+            reports_to_edit:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardReportItem'
+            upcoming_appointments:
+              type: array
+              maxItems: 5
+              items:
+                $ref: '#/components/schemas/DashboardAppointmentItem'
+          additionalProperties: false
+      additionalProperties: false
+    PlatformDashboardResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        required:
+        - data
+        properties:
+          data:
+            $ref: '#/components/schemas/PlatformDashboardData'
+    WorkspaceDashboardResponse:
+      allOf:
+      - $ref: '#/components/schemas/SuccessResponse'
+      - type: object
+        required:
+        - data
+        properties:
+          data:
+            oneOf:
+            - $ref: '#/components/schemas/CompanyDashboardData'
+            - $ref: '#/components/schemas/PersonalDashboardData'
     WorkReportStatus:
       type: string
       enum:
