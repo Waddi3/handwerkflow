@@ -59,7 +59,10 @@ export function PlatformLayout() {
   return (
     <ManagementShell
       context={copy.platform}
-      nav={[{ to: '/platform/companies', label: copy.companies, icon: Building2 }]}
+      nav={[
+        { to: '/platform/dashboard', label: copy.overview, icon: LayoutDashboard, end: true },
+        { to: '/platform/companies', label: copy.companies, icon: Building2 },
+      ]}
     >
       <Outlet />
     </ManagementShell>

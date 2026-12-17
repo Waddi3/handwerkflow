@@ -25,7 +25,8 @@
 - Appointment Scheduling & Calendar backend and frontend implemented.
 - Work Reports backend and frontend implemented.
 - Work Reports manual end-to-end validation completed.
-- Current feature: Operational Dashboard (backend).
+- Operational Dashboard backend and frontend implemented.
+- Operational Dashboard manual validation completed.
 - Current branch: feat/operational-dashboard.
 
 ## Permanent Requirements

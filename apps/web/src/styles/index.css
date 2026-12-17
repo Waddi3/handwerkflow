@@ -9,6 +9,7 @@
 @import './technicians.css';
 @import './scheduling.css';
 @import './work-reports.css';
+@import './dashboard.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
