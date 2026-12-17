@@ -28,8 +28,10 @@
 - Operational Dashboard backend and frontend implemented.
 - Operational Dashboard manual validation completed.
 - Notifications backend and frontend implemented.
-- Next: Validate workspace notifications end to end.
-- Current branch: feat/notifications.
+- Notifications manual end-to-end validation completed.
+- Work Report Attachments backend and frontend implemented.
+- Work Report Attachments manual end-to-end validation completed.
+- Current branch: feat/file-attachments.
 
 ## Permanent Requirements
 

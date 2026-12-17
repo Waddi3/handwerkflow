@@ -11,6 +11,7 @@
 @import './work-reports.css';
 @import './dashboard.css';
 @import './notifications.css';
+@import './attachments.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

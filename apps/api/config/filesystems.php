@@ -30,6 +30,13 @@ return [
 
     'disks' => [
 
+        'work_report_attachments' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/work-report-attachments'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
