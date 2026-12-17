@@ -7,6 +7,7 @@ namespace App\Modules\ServiceRequests\Actions;
 use App\Models\User;
 use App\Modules\Customers\Models\Customer;
 use App\Modules\Customers\Models\CustomerAddress;
+use App\Modules\Notifications\Support\NotificationRecorder;
 use App\Modules\ServiceRequests\Enums\ServiceRequestStatus as Status;
 use App\Modules\ServiceRequests\Models\ServiceRequest;
 use App\Modules\ServiceRequests\Models\ServiceRequestStatusEvent;
@@ -155,5 +156,9 @@ final class ServiceRequestWorkflow
             'reason' => $reason,
             'expected_resume_date' => $expectedResumeDate,
         ])->save();
+
+        if ($action === 'create' && $actor === null) {
+            NotificationRecorder::publicRequest($record, (int) $event->getKey());
+        }
     }
 }

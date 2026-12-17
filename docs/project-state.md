@@ -27,7 +27,8 @@
 - Work Reports manual end-to-end validation completed.
 - Operational Dashboard backend and frontend implemented.
 - Operational Dashboard manual validation completed.
-- Current branch: feat/operational-dashboard.
+- Current feature: Notifications (backend).
+- Current branch: feat/notifications.
 
 ## Permanent Requirements
 

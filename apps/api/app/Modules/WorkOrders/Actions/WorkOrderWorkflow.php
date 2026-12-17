@@ -6,6 +6,7 @@ namespace App\Modules\WorkOrders\Actions;
 
 use App\Models\User;
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Notifications\Support\NotificationRecorder;
 use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\ServiceRequests\Actions\ServiceRequestWorkflow;
 use App\Modules\ServiceRequests\Models\ServiceRequest;
@@ -150,5 +151,7 @@ final class WorkOrderWorkflow
             'previous_membership_id' => $previousMembership,
             'assigned_membership_id' => $record->assigned_membership_id,
         ])->save();
+
+        NotificationRecorder::order($record, $actor, $action, (int) $event->getKey());
     }
 }
