@@ -42,6 +42,8 @@ export const deCompanies = {
   enterWorkspace: 'Arbeitsbereich öffnen',
   workspaces: 'Arbeitsbereiche',
   overview: 'Übersicht',
+  openNavigation: 'Navigation öffnen',
+  closeNavigation: 'Navigation schließen',
   workspaceOverview: 'Arbeitsbereich',
   workspaceOverviewDescription: 'Ihre aktiven Rollen in diesem Unternehmen.',
   account: 'Mein Konto',

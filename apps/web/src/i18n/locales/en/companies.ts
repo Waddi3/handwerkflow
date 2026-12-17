@@ -44,6 +44,8 @@ export const enCompanies: typeof deCompanies = {
   enterWorkspace: 'Open workspace',
   workspaces: 'Workspaces',
   overview: 'Overview',
+  openNavigation: 'Open navigation',
+  closeNavigation: 'Close navigation',
   workspaceOverview: 'Workspace',
   workspaceOverviewDescription: 'Your active roles in this company.',
   account: 'My account',

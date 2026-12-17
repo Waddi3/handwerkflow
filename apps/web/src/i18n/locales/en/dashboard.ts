@@ -1,5 +1,10 @@
 export const enDashboard = {
   platformTitle: 'Platform overview',
+  apiHealth: 'API connection',
+  refreshHealth: 'Check connection',
+  healthConnected: 'API connected',
+  healthChecking: 'Checking connection…',
+  healthUnavailable: 'API health could not be verified',
   companyTitle: 'Company overview',
   personalTitle: 'My overview',
   companyScope: 'Company',

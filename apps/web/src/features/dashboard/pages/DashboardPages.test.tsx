@@ -9,11 +9,14 @@ import type { AuthUser } from '@/features/auth/types/auth'
 import type { Workspace } from '@/features/companies/types/companies'
 import { deCompanies as common } from '@/i18n/locales/de/companies'
 import { deDashboard as copy } from '@/i18n/locales/de/dashboard'
+import { getApiHealth } from '@/shared/lib/api/health'
 
 import { dashboardApi } from '../api/dashboardApi'
 import type { CompanyDashboard, PersonalDashboard, PlatformDashboard } from '../types/dashboard'
 import PlatformDashboardPage from './PlatformDashboardPage'
 import WorkspaceDashboardPage from './WorkspaceDashboardPage'
+
+vi.mock('@/shared/lib/api/health', () => ({ getApiHealth: vi.fn() }))
 
 vi.mock('../api/dashboardApi', () => ({ dashboardApi: { platform: vi.fn(), workspace: vi.fn() } }))
 
@@ -166,6 +169,10 @@ beforeEach(() => {
   localStorage.clear()
   vi.resetAllMocks()
   vi.mocked(dashboardApi.platform).mockResolvedValue(platform)
+  vi.mocked(getApiHealth).mockResolvedValue({
+    status: 'healthy',
+    checks: { application: 'up', database: 'up' },
+  })
   vi.mocked(dashboardApi.workspace).mockImplementation(async (_id, scope) =>
     scope === 'company' ? company : personal,
   )
@@ -187,6 +194,16 @@ describe('operational dashboards', () => {
     )
     expect(screen.queryByText(copy.activeCustomers)).not.toBeInTheDocument()
     expect(dashboardApi.workspace).not.toHaveBeenCalled()
+  })
+
+  it('shows the actual API health on the platform dashboard and retries independently', async () => {
+    vi.mocked(getApiHealth).mockRejectedValueOnce(new Error('Network error'))
+    renderPage('/platform/dashboard')
+    expect(await screen.findByText(copy.healthUnavailable)).toBeVisible()
+    expect(await screen.findByText('Nordwerk Service')).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: copy.refreshHealth }))
+    expect(await screen.findByText(copy.healthConnected)).toBeVisible()
+    expect(dashboardApi.platform).toHaveBeenCalledTimes(1)
   })
 
   it('handles the empty platform and refreshes the snapshot', async () => {

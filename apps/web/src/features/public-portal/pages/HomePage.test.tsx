@@ -1,78 +1,73 @@
 import { render, screen } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
 
+import { PreferencesProvider } from '@/app/providers/PreferencesProvider'
+import { dePublicPortal } from '@/i18n/locales/de/publicPortal'
+import { enPublicPortal } from '@/i18n/locales/en/publicPortal'
 import { env } from '@/shared/config/env'
-import { getApiHealth } from '@/shared/lib/api/health'
 
 import HomePage from './HomePage'
 
-vi.mock('@/shared/lib/api/health', () => ({
-  getApiHealth: vi.fn(),
-}))
+function mount() {
+  render(
+    <PreferencesProvider>
+      <MemoryRouter>
+        <HomePage />
+      </MemoryRouter>
+    </PreferencesProvider>,
+  )
+}
 
-const mockedGetApiHealth = vi.mocked(getApiHealth)
-
-describe('HomePage', () => {
+describe('public landing page', () => {
   beforeEach(() => {
-    mockedGetApiHealth.mockReset()
+    localStorage.clear()
   })
 
-  it('renders the application heading and description', () => {
-    mockedGetApiHealth.mockImplementation(() => new Promise(() => {}))
-
-    render(<HomePage />)
-
-    expect(
-      screen.getByRole('heading', {
-        name: env.appName,
-      }),
-    ).toBeInTheDocument()
-
-    expect(screen.getByText('Field Service Management für Handwerksbetriebe')).toBeInTheDocument()
+  it('presents the brand and operational workflow in German by default', () => {
+    mount()
+    expect(screen.getAllByRole('link', { name: env.appName }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: dePublicPortal.heading })).toBeVisible()
+    for (const step of dePublicPortal.steps) {
+      expect(screen.getByRole('heading', { name: step.title })).toBeVisible()
+    }
   })
 
-  it('displays the checking state while the request is pending', () => {
-    mockedGetApiHealth.mockImplementation(() => new Promise(() => {}))
-
-    render(<HomePage />)
-
-    expect(screen.getByRole('status')).toHaveTextContent('Verbindung wird geprüft …')
+  it('links to registration, sign-in and account-free request tracking', () => {
+    mount()
+    expect(screen.getByRole('link', { name: dePublicPortal.register })).toHaveAttribute(
+      'href',
+      '/register',
+    )
+    for (const link of screen.getAllByRole('link', { name: dePublicPortal.signIn })) {
+      expect(link).toHaveAttribute('href', '/login')
+    }
+    for (const link of screen.getAllByRole('link', { name: dePublicPortal.track })) {
+      expect(link).toHaveAttribute('href', '/track')
+    }
   })
 
-  it('displays the connected state when the API is healthy', async () => {
-    mockedGetApiHealth.mockResolvedValue({
-      status: 'healthy',
-      checks: {
-        application: 'up',
-        database: 'up',
-      },
-    })
-
-    render(<HomePage />)
-
-    expect(await screen.findByText('API verbunden')).toBeInTheDocument()
+  it('provides an honest coming-soon application entry without an unavailable download URL', () => {
+    mount()
+    expect(screen.getByRole('button', { name: 'App herunterladen' })).toBeDisabled()
+    expect(screen.getByText('Bald verfügbar')).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'App herunterladen' })).not.toBeInTheDocument()
   })
 
-  it('displays the unavailable state when the API request fails', async () => {
-    mockedGetApiHealth.mockRejectedValue(new Error('Network error'))
-
-    render(<HomePage />)
-
-    expect(await screen.findByText('API nicht erreichbar')).toBeInTheDocument()
+  it('switches the complete landing page and application entry to English', async () => {
+    mount()
+    await userEvent.selectOptions(screen.getByLabelText('Sprache'), 'en')
+    expect(screen.getByRole('heading', { name: enPublicPortal.heading })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Download App' })).toBeDisabled()
+    expect(screen.getByText('Coming soon')).toBeVisible()
   })
 
-  it('aborts the pending request when the component unmounts', () => {
-    mockedGetApiHealth.mockImplementation(() => new Promise(() => {}))
-
-    const { unmount } = render(<HomePage />)
-
-    const signal = mockedGetApiHealth.mock.calls[0]?.[0]
-
-    expect(signal).toBeDefined()
-    expect(signal?.aborted).toBe(false)
-
-    unmount()
-
-    expect(signal?.aborted).toBe(true)
+  it('applies the selected appearance on the public landing page', async () => {
+    mount()
+    await userEvent.selectOptions(screen.getByLabelText('Darstellung'), 'dark')
+    expect(document.documentElement).toHaveClass('dark')
+    await userEvent.selectOptions(screen.getByLabelText('Darstellung'), 'light')
+    expect(document.documentElement).not.toHaveClass('dark')
   })
 })

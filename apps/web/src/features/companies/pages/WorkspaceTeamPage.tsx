@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { MailPlus, Search, UserRound, UsersRound } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -111,21 +112,29 @@ function TeamDirectory({ workspace }: { workspace: Workspace }) {
             <>
               {items.length > 0 ? (
                 <div className="management-table-wrap">
-                  <table className="management-table team-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{copy.member}</th>
-                        <th scope="col">{copy.roles}</th>
-                        <th scope="col">{copy.status}</th>
-                        <th scope="col">{copy.actions}</th>
+                  <table role="table" className="management-table team-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">
+                          {copy.member}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.roles}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.status}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.actions}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((member) => {
                         const path = `${base}/members/${encodeURIComponent(member.id)}`
                         return (
-                          <tr key={member.id}>
-                            <td>
+                          <tr role="row" key={member.id}>
+                            <ResponsiveCell label={copy.member}>
                               <Link className="management-company-name" to={path}>
                                 <span className="management-company-icon">
                                   <UserRound size={20} aria-hidden="true" strokeWidth={1.75} />
@@ -138,16 +147,16 @@ function TeamDirectory({ workspace }: { workspace: Workspace }) {
                                   )}
                                 </span>
                               </Link>
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.roles}>
                               <RoleBadges roles={member.roles} />
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.status}>
                               <Badge tone={member.status === 'active' ? 'success' : 'neutral'}>
                                 {copy[member.status]}
                               </Badge>
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.actions}>
                               <Link
                                 className="management-link"
                                 to={path}
@@ -155,7 +164,7 @@ function TeamDirectory({ workspace }: { workspace: Workspace }) {
                               >
                                 {copy.manageMember}
                               </Link>
-                            </td>
+                            </ResponsiveCell>
                           </tr>
                         )
                       })}

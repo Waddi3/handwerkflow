@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { ClipboardList, ExternalLink, Plus, Search } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -124,23 +125,35 @@ function RequestDirectory({ workspace }: { workspace: Workspace }) {
             <>
               {items.length > 0 ? (
                 <div className="management-table-wrap">
-                  <table className="management-table request-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{copy.request}</th>
-                        <th scope="col">{copy.customer}</th>
-                        <th scope="col">{copy.source}</th>
-                        <th scope="col">{copy.status}</th>
-                        <th scope="col">{copy.createdAt}</th>
-                        <th scope="col">{copy.view}</th>
+                  <table role="table" className="management-table request-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">
+                          {copy.request}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.customer}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.source}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.status}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.createdAt}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.view}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((item) => {
                         const path = requestPath(companyId, item.id)
                         return (
-                          <tr key={item.id}>
-                            <td>
+                          <tr role="row" key={item.id}>
+                            <ResponsiveCell label={copy.request}>
                               <Link className="management-company-name" to={path}>
                                 <span className="management-company-icon">
                                   <ClipboardList size={20} aria-hidden="true" />
@@ -150,16 +163,20 @@ function RequestDirectory({ workspace }: { workspace: Workspace }) {
                                   <small>{item.reference}</small>
                                 </span>
                               </Link>
-                            </td>
-                            <td>{item.contact_name}</td>
-                            <td>{copy.sources[item.source]}</td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.customer}>
+                              {item.contact_name}
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.source}>
+                              {copy.sources[item.source]}
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.status}>
                               <RequestBadge status={item.status} />
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.createdAt}>
                               <RequestDate value={item.created_at} />
-                            </td>
-                            <td>
+                            </ResponsiveCell>
+                            <ResponsiveCell label={copy.view}>
                               <Link
                                 className="management-link"
                                 to={path}
@@ -167,7 +184,7 @@ function RequestDirectory({ workspace }: { workspace: Workspace }) {
                               >
                                 {copy.view}
                               </Link>
-                            </td>
+                            </ResponsiveCell>
                           </tr>
                         )
                       })}

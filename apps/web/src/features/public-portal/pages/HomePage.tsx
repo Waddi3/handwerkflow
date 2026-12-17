@@ -1,90 +1,118 @@
-import { useContext, useEffect, useState } from 'react'
+import { ArrowRight, CalendarDays, ClipboardCheck, ClipboardList, FileText } from 'lucide-react'
+import { Link } from 'react-router'
 
-import { PreferencesContext } from '@/app/providers/PreferencesContext'
-import { env } from '@/shared/config/env'
-import { getApiHealth } from '@/shared/lib/api/health'
+import technicianPhoto from '@/assets/auth/service-technician.webp'
+import { PreferencesControls } from '@/features/auth/components/PreferencesControls'
+import { dePublicPortal } from '@/i18n/locales/de/publicPortal'
+import { enPublicPortal } from '@/i18n/locales/en/publicPortal'
+import { BrandLink } from '@/shared/components/ui/BrandLink'
+import { MobileAppDownload } from '@/shared/components/ui/MobileAppDownload'
+import { usePreferences } from '@/shared/hooks/usePreferences'
 
-type ConnectionStatus = 'checking' | 'connected' | 'unavailable'
+const stepIcons = [ClipboardList, CalendarDays, ClipboardCheck]
 
 export default function HomePage() {
-  const preferences = useContext(PreferencesContext)
-  const locale = preferences?.locale ?? 'de'
-  const [status, setStatus] = useState<ConnectionStatus>('checking')
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    getApiHealth(controller.signal)
-      .then(() => {
-        if (!controller.signal.aborted) {
-          setStatus('connected')
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setStatus('unavailable')
-        }
-      })
-
-    return () => controller.abort()
-  }, [])
-
-  const statusLabels: Record<ConnectionStatus, string> =
-    locale === 'en'
-      ? {
-          checking: 'Checking connection …',
-          connected: 'API connected',
-          unavailable: 'API unavailable',
-        }
-      : {
-          checking: 'Verbindung wird geprüft …',
-          connected: 'API verbunden',
-          unavailable: 'API nicht erreichbar',
-        }
+  const { locale } = usePreferences()
+  const copy = locale === 'en' ? enPublicPortal : dePublicPortal
 
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-slate-50 px-6 dark:bg-slate-950">
-      <div className="w-full max-w-xl text-center">
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl dark:text-slate-100">
-          {env.appName}
-        </h1>
-
-        <p className="mt-4 text-base text-slate-600 sm:text-lg dark:text-slate-400">
-          {locale === 'en'
-            ? 'Field service management for trade businesses'
-            : 'Field Service Management für Handwerksbetriebe'}
-        </p>
-
-        <div
-          role="status"
-          className="mt-8 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
-        >
-          <span
-            aria-hidden="true"
-            className={`size-2 rounded-full ${
-              status === 'connected'
-                ? 'bg-emerald-500'
-                : status === 'unavailable'
-                  ? 'bg-red-500'
-                  : 'bg-amber-500'
-            }`}
-          />
-
-          {statusLabels[status]}
+    <div className="landing-page">
+      <header className="landing-header">
+        <div className="landing-header-inner">
+          <BrandLink />
+          <nav className="landing-nav" aria-label={copy.menu}>
+            <Link className="landing-text-link" to="/track">
+              {copy.track}
+            </Link>
+            <PreferencesControls />
+            <Link className="auth-button auth-button--secondary" to="/login">
+              {copy.signIn}
+            </Link>
+          </nav>
         </div>
+      </header>
+      <main className="landing-main">
+        <section className="landing-hero">
+          <div className="landing-hero-copy">
+            <h1>{copy.heading}</h1>
+            <p>{copy.intro}</p>
+            <div className="landing-actions">
+              <Link className="auth-button auth-button--primary" to="/register">
+                {copy.register}
+                <ArrowRight size={19} aria-hidden="true" />
+              </Link>
+              <Link className="auth-button auth-button--secondary" to="/login">
+                {copy.signIn}
+              </Link>
+            </div>
+          </div>
+          <div className="landing-hero-visual">
+            <img
+              src={technicianPhoto}
+              alt={copy.imageAlt}
+              width={1024}
+              height={1536}
+              fetchPriority="high"
+            />
+            <div className="landing-preview">
+              <h2>{copy.preview}</h2>
+              <ol>
+                <li>
+                  <ClipboardList size={20} aria-hidden="true" />
+                  {copy.previewRequest}
+                </li>
+                <li>
+                  <CalendarDays size={20} aria-hidden="true" />
+                  {copy.previewOrder}
+                </li>
+                <li>
+                  <FileText size={20} aria-hidden="true" />
+                  {copy.previewReport}
+                </li>
+              </ol>
+            </div>
+          </div>
+        </section>
 
-        <nav
-          className="mx-auto mt-8 grid max-w-sm gap-3 sm:grid-cols-2"
-          aria-label={locale === 'en' ? 'Account' : 'Konto'}
-        >
-          <a className="auth-button auth-button--primary" href="/login">
-            {locale === 'en' ? 'Sign in' : 'Anmelden'}
-          </a>
-          <a className="auth-button auth-button--secondary" href="/register">
-            {locale === 'en' ? 'Sign up' : 'Registrieren'}
-          </a>
-        </nav>
-      </div>
-    </main>
+        <section className="landing-workflow">
+          <h2>{copy.workflow}</h2>
+          <div className="landing-step-grid">
+            {copy.steps.map((step, index) => {
+              const Icon = stepIcons[index] ?? ClipboardList
+              return (
+                <article className="landing-step" key={step.title}>
+                  <div className="landing-step-icon">
+                    <Icon size={25} aria-hidden="true" />
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </article>
+              )
+            })}
+          </div>
+        </section>
+
+        <div className="landing-secondary-grid">
+          <section className="landing-secondary-card">
+            <h2>{copy.trackingTitle}</h2>
+            <p>{copy.trackingDescription}</p>
+            <div className="landing-actions">
+              <Link className="auth-button auth-button--secondary" to="/track">
+                {copy.track}
+                <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
+          <section className="landing-secondary-card landing-mobile-card">
+            <h2>{copy.mobileTitle}</h2>
+            <p>{copy.mobileDescription}</p>
+            <MobileAppDownload />
+          </section>
+        </div>
+      </main>
+      <footer className="landing-footer">
+        <BrandLink />
+      </footer>
+    </div>
   )
 }

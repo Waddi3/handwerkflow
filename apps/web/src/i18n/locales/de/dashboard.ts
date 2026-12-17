@@ -1,5 +1,10 @@
 export const deDashboard = {
   platformTitle: 'Plattformübersicht',
+  apiHealth: 'API-Verbindung',
+  refreshHealth: 'Verbindung prüfen',
+  healthConnected: 'API verbunden',
+  healthChecking: 'Verbindung wird geprüft…',
+  healthUnavailable: 'API-Status konnte nicht geprüft werden',
   companyTitle: 'Unternehmensübersicht',
   personalTitle: 'Meine Übersicht',
   companyScope: 'Unternehmen',

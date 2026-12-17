@@ -1,3 +1,4 @@
+import { ResponsiveCell } from '@/shared/components/ui/ResponsiveCell'
 import { Plus, Search, Wrench } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -101,20 +102,30 @@ function Directory({ workspace }: { workspace: Workspace }) {
             <>
               {items.length > 0 ? (
                 <div className="management-table-wrap">
-                  <table className="management-table technician-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">{copy.name}</th>
-                        <th scope="col">{copy.specialization}</th>
-                        <th scope="col">{copy.status}</th>
-                        <th scope="col">{copy.hours}</th>
-                        <th scope="col">{copy.view}</th>
+                  <table role="table" className="management-table technician-table">
+                    <thead role="rowgroup">
+                      <tr role="row">
+                        <th role="columnheader" scope="col">
+                          {copy.name}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.specialization}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.status}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.hours}
+                        </th>
+                        <th role="columnheader" scope="col">
+                          {copy.view}
+                        </th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                       {items.map((profile) => (
-                        <tr key={profile.id}>
-                          <td>
+                        <tr role="row" key={profile.id}>
+                          <ResponsiveCell label={copy.name}>
                             <Link
                               className="management-company-name"
                               to={technicianPath(companyId, profile.id)}
@@ -127,8 +138,8 @@ function Directory({ workspace }: { workspace: Workspace }) {
                                 {profile.email && <small>{profile.email}</small>}
                               </span>
                             </Link>
-                          </td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.specialization}>
                             {profile.specialization || '—'}
                             {profile.skills.length > 0 && (
                               <div className="management-roles technician-skills">
@@ -137,12 +148,14 @@ function Directory({ workspace }: { workspace: Workspace }) {
                                 ))}
                               </div>
                             )}
-                          </td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.status}>
                             <TechnicianBadges profile={profile} />
-                          </td>
-                          <td>{profile.has_working_hours ? copy.hoursSet : copy.noHours}</td>
-                          <td>
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.hours}>
+                            {profile.has_working_hours ? copy.hoursSet : copy.noHours}
+                          </ResponsiveCell>
+                          <ResponsiveCell label={copy.view}>
                             <Link
                               className="management-link"
                               to={technicianPath(companyId, profile.id)}
@@ -150,7 +163,7 @@ function Directory({ workspace }: { workspace: Workspace }) {
                             >
                               {copy.view}
                             </Link>
-                          </td>
+                          </ResponsiveCell>
                         </tr>
                       ))}
                     </tbody>
