@@ -15,6 +15,7 @@ final class ModuleRouteRegistry
         require app_path('Modules/Technicians/Routes/v1.php');
         require app_path('Modules/Scheduling/Routes/v1.php');
         require app_path('Modules/WorkReports/Routes/v1.php');
+        require app_path('Modules/WorkReports/Routes/attachments.php');
         require app_path('Modules/Dashboard/Routes/v1.php');
         require app_path('Modules/Notifications/Routes/v1.php');
     }
