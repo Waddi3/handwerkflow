@@ -27,7 +27,8 @@
 - Work Reports manual end-to-end validation completed.
 - Operational Dashboard backend and frontend implemented.
 - Operational Dashboard manual validation completed.
-- Current feature: Notifications (backend).
+- Notifications backend and frontend implemented.
+- Next: Validate workspace notifications end to end.
 - Current branch: feat/notifications.
 
 ## Permanent Requirements

@@ -53,6 +53,7 @@ import ReportListPage from '@/features/work-reports/pages/ReportListPage'
 import ReportDetailPage from '@/features/work-reports/pages/ReportDetailPage'
 import ReportFormPage from '@/features/work-reports/pages/ReportFormPage'
 import PlatformDashboardPage from '@/features/dashboard/pages/PlatformDashboardPage'
+import NotificationsPage from '@/features/notifications/pages/NotificationsPage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -123,6 +124,7 @@ export const router = createBrowserRouter([
             element: <WorkspaceLayout />,
             children: [
               { index: true, element: <WorkspaceOverviewPage /> },
+              { path: 'notifications', element: <NotificationsPage /> },
               { path: 'invitations', element: <WorkspaceInvitationsPage /> },
               { path: 'members', element: <WorkspaceTeamPage /> },
               { path: 'members/:membershipId', element: <WorkspaceMemberPage /> },
