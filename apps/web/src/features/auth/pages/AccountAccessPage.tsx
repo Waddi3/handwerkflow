@@ -35,7 +35,7 @@ export default function AccountAccessPage() {
         </span>
       </div>
       {session.user.is_super_admin && (
-        <Link className="auth-button auth-button--primary" to="/platform/companies">
+        <Link className="auth-button auth-button--primary" to="/platform/dashboard">
           <ShieldCheck aria-hidden="true" size={19} strokeWidth={1.75} />
           {companyCopy.platformEntry}
         </Link>

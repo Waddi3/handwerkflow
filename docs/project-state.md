@@ -24,8 +24,10 @@
 - Technician Profiles & Availability backend and frontend implemented.
 - Appointment Scheduling & Calendar backend and frontend implemented.
 - Work Reports backend and frontend implemented.
-- Next: Validate Work Reports end to end before the next feature.
-- Current branch: feat/work-reports.
+- Work Reports manual end-to-end validation completed.
+- Operational Dashboard backend and frontend implemented.
+- Operational Dashboard manual validation completed.
+- Current branch: feat/operational-dashboard.
 
 ## Permanent Requirements
 
@@ -35,6 +37,7 @@
 - Independent mobile application.
 - Download App button on the public website.
 - Secure role-based access and tenant isolation.
+- Customer release scope: account-free public request submission and private tracking; an authenticated Customer Portal is deferred.
 
 ## Development Workflow
 

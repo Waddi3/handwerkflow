@@ -52,6 +52,7 @@ import { ReportAccessGate } from '@/features/work-reports/components/ReportAcces
 import ReportListPage from '@/features/work-reports/pages/ReportListPage'
 import ReportDetailPage from '@/features/work-reports/pages/ReportDetailPage'
 import ReportFormPage from '@/features/work-reports/pages/ReportFormPage'
+import PlatformDashboardPage from '@/features/dashboard/pages/PlatformDashboardPage'
 import NotFoundPage from '@/shared/components/pages/NotFoundPage'
 
 export const router = createBrowserRouter([
@@ -109,7 +110,8 @@ export const router = createBrowserRouter([
             path: '/platform',
             element: <PlatformLayout />,
             children: [
-              { index: true, element: <Navigate to="/platform/companies" replace /> },
+              { index: true, element: <Navigate to="/platform/dashboard" replace /> },
+              { path: 'dashboard', element: <PlatformDashboardPage /> },
               { path: 'companies', element: <CompanyListPage /> },
               { path: 'companies/new', element: <CreateCompanyPage /> },
               { path: 'companies/:companyId', element: <CompanyDetailPage /> },
