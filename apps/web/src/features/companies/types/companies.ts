@@ -47,6 +47,10 @@ export interface Workspace {
   roles: CompanyRole[]
 }
 
+export interface WorkspaceContext extends Workspace {
+  onCompanyNameChanged?: (name: string) => void
+}
+
 export interface Pagination {
   current_page: number
   last_page: number

@@ -9,11 +9,13 @@ import {
   Wrench,
   CalendarDays,
   FileText,
+  Settings,
 } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { Navigate, Outlet, useParams } from 'react-router'
 
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { useSettingsCopy } from '@/features/settings/hooks/useSettingsCopy'
 import { useCustomerCopy } from '@/features/customers/hooks/useCustomerCopy'
 import { canManageCustomers, customersPath } from '@/features/customers/types/customers'
 import { useRequestCopy } from '@/features/service-requests/hooks/useRequestCopy'
@@ -84,11 +86,23 @@ export function WorkspaceLayout() {
       </ManagementShell>
     )
   }
-  return <AuthorizedWorkspaceLayout workspace={resource.data} />
+  return (
+    <AuthorizedWorkspaceLayout key={`${session.user?.id}:${companyId}`} workspace={resource.data} />
+  )
 }
 
-function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
+function AuthorizedWorkspaceLayout({ workspace: initialWorkspace }: { workspace: Workspace }) {
   const { session } = useAuth()
+  const settingsCopy = useSettingsCopy()
+  const [companyName, setCompanyName] = useState(initialWorkspace.company.name)
+  const workspace = useMemo(
+    () => ({
+      ...initialWorkspace,
+      company: { ...initialWorkspace.company, name: companyName },
+      onCompanyNameChanged: setCompanyName,
+    }),
+    [initialWorkspace, companyName],
+  )
   const reportCopy = useReportCopy()
   const schedulingCopy = useSchedulingCopy()
   const technicianCopy = useTechnicianCopy()
@@ -170,6 +184,7 @@ function AuthorizedWorkspaceLayout({ workspace }: { workspace: Workspace }) {
       ? [
           { to: `${base}/members`, label: copy.team, icon: UsersRound },
           { to: `${base}/invitations`, label: copy.invitations, icon: Mail, end: true },
+          { to: `${base}/settings`, label: settingsCopy.companyTitle, icon: Settings },
         ]
       : []),
   ]

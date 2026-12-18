@@ -8,15 +8,24 @@ import { readField } from '@/features/auth/utils/authForm'
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import type { Company, CompanyProfileInput } from '../types/companies'
+import type { CompanySettingsProfile } from '@/features/settings/types/settings'
 import { companyErrorMessage, fieldError } from '../utils/companyErrors'
 
-export function CompanyForm({ company }: { company?: Company }) {
+export function CompanyForm({
+  company,
+  onSave,
+  returnTo,
+}: {
+  company?: Company | CompanySettingsProfile
+  onSave?: (profile: CompanyProfileInput) => Promise<void>
+  returnTo?: string
+}) {
   const copy = useCompanyCopy()
   const navigate = useNavigate()
   const { pending, failure, run } = useAuthAction()
-  const cancelPath = company
-    ? `/platform/companies/${encodeURIComponent(company.id)}`
-    : '/platform/companies'
+  const cancelPath =
+    returnTo ??
+    (company ? `/platform/companies/${encodeURIComponent(company.id)}` : '/platform/companies')
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -33,6 +42,10 @@ export function CompanyForm({ company }: { company?: Company }) {
     }
 
     void run(async () => {
+      if (onSave) {
+        await onSave(profile)
+        return
+      }
       const result = company
         ? await companyApi.updateCompany(company.id, profile)
         : (

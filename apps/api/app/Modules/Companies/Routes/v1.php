@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Modules\Companies\Http\Controllers\CompanyInvitationController;
 use App\Modules\Companies\Http\Controllers\CompanyMemberController;
+use App\Modules\Companies\Http\Controllers\CompanySettingsController;
 use App\Modules\Companies\Http\Controllers\PlatformCompanyController;
 use App\Modules\Companies\Http\Controllers\WorkspaceController;
 use App\Modules\Companies\Http\Middleware\PreventCompanyResponseCaching;
@@ -50,6 +51,11 @@ Route::middleware(['auth:sanctum', PreventCompanyResponseCaching::class])
                     ->middleware('throttle:10,1')->name('revoke');
             });
         });
+
+        Route::get('/companies/{company}/settings', [CompanySettingsController::class, 'show'])
+            ->name('companies.settings.show');
+        Route::put('/companies/{company}/settings', [CompanySettingsController::class, 'update'])
+            ->middleware('throttle:30,1,company-settings')->name('companies.settings.update');
 
         Route::prefix('companies/{company}/members')->name('companies.members.')
             ->group(function (): void {

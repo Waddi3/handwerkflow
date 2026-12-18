@@ -6,6 +6,7 @@ namespace App\Modules\Companies\Http\Requests;
 
 use App\Models\User;
 use App\Modules\Companies\Support\CompanyAccess;
+use App\Modules\Companies\Support\CompanyProfileInput;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CompanyProfileRequest extends FormRequest
@@ -37,16 +38,7 @@ class CompanyProfileRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        $rules = [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:50'],
-            'street' => ['required', 'string', 'max:255'],
-            'house_number' => ['required', 'string', 'max:20'],
-            'postal_code' => ['required', 'string', 'max:20'],
-            'city' => ['required', 'string', 'max:255'],
-            'country_code' => ['required', 'string', 'regex:/^[A-Z]{2}$/'],
-        ];
+        $rules = CompanyProfileInput::rules();
 
         if ($this->isMethod('POST')) {
             $rules['slug'] = [

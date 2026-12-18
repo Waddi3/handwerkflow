@@ -31,10 +31,11 @@
 - Notifications manual end-to-end validation completed.
 - Work Report Attachments backend and frontend implemented.
 - Work Report Attachments manual end-to-end validation completed.
-- Web release readiness batch: route-level code splitting, router loading/recovery states, bilingual landing and 404 pages, compact mobile navigation, and a centralized Coming Soon download entry implemented; local quality checks and manual validation pending.
-- Responsive hardening: localized card layouts for all current management tables and report-entry tables, container-width calendar reflow, detail panels and filters; local browser validation pending.
-- Next: Validate responsive hardening before merging web release readiness; then complete company and personal settings and remaining release requirements.
-- Current branch: feat/web-release-readiness.
+- Web release readiness batch: route-level code splitting, router loading/recovery states, bilingual landing and 404 pages, compact mobile navigation, and a centralized Coming Soon download entry implemented; local checks passed and merged in PR #20.
+- Responsive hardening: localized card layouts for all current management tables and report-entry tables, container-width calendar reflow, detail panels and filters; local checks (249 frontend tests) and user-reported browser validation completed; merged in PR #20.
+- Company and Personal Settings backend implemented: active company-admin profile editing with stable public slug, verified personal name editing, account-wide German/English and light/dark/system preferences; API migration and local quality checks pending.
+- Next: Validate Settings backend, then implement the bilingual responsive Settings interfaces.
+- Current branch: feat/settings.
 
 ## Permanent Requirements
 

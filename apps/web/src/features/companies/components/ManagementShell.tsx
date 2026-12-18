@@ -1,4 +1,4 @@
-import { LayoutGrid, LogOut, Menu, UserRound, X } from 'lucide-react'
+import { LayoutGrid, LogOut, Menu, Settings, UserRound, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -7,6 +7,7 @@ import { Link, NavLink, useLocation } from 'react-router'
 import { AuthAlert } from '@/features/auth/components/AuthControls'
 import { PreferencesControls } from '@/features/auth/components/PreferencesControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
+import { useSettingsCopy } from '@/features/settings/hooks/useSettingsCopy'
 import { useAuthAction } from '@/features/auth/hooks/useAuthAction'
 import { BrandLink } from '@/shared/components/ui/BrandLink'
 import { MobileAppDownload } from '@/shared/components/ui/MobileAppDownload'
@@ -33,6 +34,7 @@ export function ManagementShell({
   headerAction?: ReactNode
 }) {
   const copy = useCompanyCopy()
+  const settingsCopy = useSettingsCopy()
   const { session, logout } = useAuth()
   const { pending, failure, run } = useAuthAction()
   const location = useLocation()
@@ -89,6 +91,10 @@ export function ManagementShell({
             <Link to="/app" onClick={closeMenu}>
               <LayoutGrid size={19} strokeWidth={1.75} aria-hidden="true" />
               {copy.workspaces}
+            </Link>
+            <Link to="/app/settings" onClick={closeMenu}>
+              <Settings size={19} strokeWidth={1.75} aria-hidden="true" />
+              {settingsCopy.personalTitle}
             </Link>
             <Link to="/app/profile" onClick={closeMenu}>
               <UserRound size={19} strokeWidth={1.75} aria-hidden="true" />

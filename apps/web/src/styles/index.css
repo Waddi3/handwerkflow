@@ -14,6 +14,7 @@
 @import './attachments.css';
 @import './readiness.css';
 @import './responsive.css';
+@import './settings.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
