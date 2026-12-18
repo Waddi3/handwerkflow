@@ -12,6 +12,8 @@ servers:
     description: Local development server
 
 tags:
+  - name: Settings
+    description: Company profile and personal account preferences
   - name: Work report attachments
     description: Private evidence attached to work reports
   - name: Notifications
@@ -38,6 +40,149 @@ tags:
     description: Account authentication, verification and recovery
 
 paths:
+  /companies/{company}/settings:
+    parameters:
+      - name: company
+        in: path
+        required: true
+        description: Company public ULID
+        schema:
+          type: string
+          minLength: 26
+          maxLength: 26
+    get:
+      tags: [Settings]
+      summary: Retrieve the selected company profile as its administrator
+      operationId: getCompanySettings
+      security:
+        - SessionCookie: []
+        - BearerToken: []
+      responses:
+        '200':
+          $ref: '#/components/responses/CompanySettings'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags: [Settings]
+      summary: Replace the selected company contact and address profile
+      description: Requires an active verified company administrator. The public slug, ownership and administrative status cannot be changed here.
+      operationId: updateCompanySettings
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+        - BearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CompanySettingsInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/CompanySettings'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /account/settings:
+    get:
+      tags: [Settings]
+      summary: Retrieve the signed-in verified user's account settings
+      operationId: getPersonalSettings
+      security:
+        - SessionCookie: []
+        - BearerToken: []
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthenticatedUser'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /account/settings/profile:
+    put:
+      tags: [Settings]
+      summary: Update the signed-in user's name
+      description: Changes names only. Email, password, sign-in identities and privileges are not editable here.
+      operationId: updatePersonalProfile
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+        - BearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalProfileInput'
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthenticatedUser'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /account/settings/preferences:
+    put:
+      tags: [Settings]
+      summary: Update the signed-in user's account-wide language and appearance
+      description: Null unsets a preference and permits the device default. The stored values are also returned by auth/me.
+      operationId: updatePersonalPreferences
+      security:
+        - SessionCookie: []
+          CompanyOnboardingCsrf: []
+        - BearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountPreferences'
+      responses:
+        '200':
+          $ref: '#/components/responses/AuthenticatedUser'
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '419':
+          $ref: '#/components/responses/CsrfMismatch'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
   /companies/{company}/work-reports/{report}/attachments:
     get:
       tags:
@@ -6564,6 +6709,110 @@ components:
         type: string
 
   schemas:
+    AccountPreferences:
+      type: object
+      additionalProperties: false
+      required: [locale, theme]
+      properties:
+        locale:
+          type: [string, 'null']
+          enum: [de, en, null]
+          description: Preferred account language, or null to follow device preferences.
+        theme:
+          type: [string, 'null']
+          enum: [light, dark, system, null]
+          description: Preferred account appearance, or null to follow device preferences.
+
+    PersonalProfileInput:
+      type: object
+      additionalProperties: false
+      required: [first_name, last_name]
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: [string, 'null']
+          maxLength: 100
+          description: May be empty or null for accounts without a family name; stored as an empty string.
+
+    CompanySettingsInput:
+      type: object
+      additionalProperties: false
+      required: [name, email, phone, street, house_number, postal_code, city, country_code]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          description: Public company contact email; not the administrator's personal sign-in email.
+        phone:
+          type: [string, 'null']
+          maxLength: 50
+        street:
+          type: string
+          minLength: 1
+          maxLength: 255
+        house_number:
+          type: string
+          minLength: 1
+          maxLength: 20
+        postal_code:
+          type: string
+          minLength: 1
+          maxLength: 20
+        city:
+          type: string
+          minLength: 1
+          maxLength: 255
+        country_code:
+          type: string
+          pattern: ^[A-Za-z]{2}$
+
+    CompanySettingsDetails:
+      type: object
+      required: [id, name, slug, email, phone, street, house_number, postal_code, city, country_code]
+      properties:
+        id:
+          type: string
+          description: Company public ULID
+          minLength: 26
+          maxLength: 26
+        name:
+          type: string
+        slug:
+          type: string
+          description: Stable public service-request URL slug.
+        email:
+          type: string
+          format: email
+        phone:
+          type: [string, 'null']
+        street:
+          type: string
+        house_number:
+          type: string
+        postal_code:
+          type: string
+        city:
+          type: string
+        country_code:
+          type: string
+          pattern: ^[A-Z]{2}$
+
+    CompanySettingsResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessResponse'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/CompanySettingsDetails'
+
     WorkReportAttachmentItem:
       type: object
       required:
@@ -9977,6 +10226,7 @@ components:
         - is_super_admin
         - has_password
         - google_linked
+        - preferences
       properties:
         id:
           type: string
@@ -9998,6 +10248,8 @@ components:
         google_linked:
           type: boolean
           description: Whether the account has a linked Google identity.
+        preferences:
+          $ref: '#/components/schemas/AccountPreferences'
         is_super_admin:
           type: boolean
 
@@ -10160,6 +10412,13 @@ components:
                       const: up
 
   responses:
+    CompanySettings:
+      description: Selected company's editable profile and stable public slug
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CompanySettingsResponse'
+
     InternalServerError:
       description: Unexpected internal application error
       content:

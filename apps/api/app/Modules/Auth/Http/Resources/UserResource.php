@@ -28,6 +28,10 @@ class UserResource extends JsonResource
             'email_verified' => $this->hasVerifiedEmail(),
             'is_super_admin' => $this->isSuperAdmin(),
             'has_password' => $this->password !== null,
+            'preferences' => [
+                'locale' => $this->preferred_locale,
+                'theme' => $this->preferred_theme,
+            ],
             'google_linked' => $this->authIdentities()
                 ->where('provider', AuthProvider::Google->value)
                 ->exists(),

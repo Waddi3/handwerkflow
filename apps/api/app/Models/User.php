@@ -17,6 +17,10 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * @property string|null $preferred_locale
+ * @property string|null $preferred_theme
+ */
 #[Fillable([
     'first_name',
     'last_name',
@@ -34,6 +38,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $attributes = [
         'is_super_admin' => false,
+        'preferred_locale' => null,
+        'preferred_theme' => null,
     ];
 
     /**

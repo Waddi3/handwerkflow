@@ -1,3 +1,5 @@
+import type { AccountPreferences } from '@/features/settings/types/settings'
+
 export interface AuthUser {
   id: string
   first_name: string
@@ -8,6 +10,7 @@ export interface AuthUser {
   is_super_admin: boolean
   has_password: boolean
   google_linked: boolean
+  preferences?: AccountPreferences
 }
 
 export interface LoginInput {

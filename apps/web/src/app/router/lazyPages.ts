@@ -4,6 +4,12 @@ export const AccountAccessPage = lazy(() => import('@/features/auth/pages/Accoun
 export const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'))
 export const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 export const ProfilePage = lazy(() => import('@/features/auth/pages/ProfilePage'))
+export const PersonalSettingsPage = lazy(
+  () => import('@/features/settings/pages/PersonalSettingsPage'),
+)
+export const CompanySettingsPage = lazy(
+  () => import('@/features/settings/pages/CompanySettingsPage'),
+)
 export const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'))
 export const ResetPasswordPage = lazy(() => import('@/features/auth/pages/ResetPasswordPage'))
 export const VerifyEmailPage = lazy(() => import('@/features/auth/pages/VerifyEmailPage'))

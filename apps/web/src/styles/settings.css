@@ -1,0 +1,44 @@
+.settings-personal,
+.settings-company,
+.settings-card,
+.settings-links {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.settings-personal {
+  width: min(100%, 42rem);
+}
+
+.settings-card {
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+
+.settings-card h2 {
+  font-size: var(--font-size-heading-3);
+  font-weight: var(--font-weight-semibold);
+}
+
+.settings-select select {
+  min-height: 2.75rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.settings-links a:last-child {
+  color: var(--color-accent);
+  text-align: center;
+  text-decoration: underline;
+}
+
+.settings-company {
+  max-width: 58rem;
+}
