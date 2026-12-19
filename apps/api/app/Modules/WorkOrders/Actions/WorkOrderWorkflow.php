@@ -6,6 +6,7 @@ namespace App\Modules\WorkOrders\Actions;
 
 use App\Models\User;
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Notifications\Support\NotificationRecorder;
 use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\ServiceRequests\Actions\ServiceRequestWorkflow;
@@ -22,7 +23,7 @@ final class WorkOrderWorkflow
     /** @return list<string> */
     public static function actions(WorkOrder $record, CompanyMembership $membership): array
     {
-        $manager = WorkOrderAccess::manager($membership);
+        $manager = CompanyAccess::manager($membership);
         $assigned = WorkOrderAccess::assigned($membership, $record);
         $ready = WorkOrderAccess::parentReady($record);
 
@@ -67,7 +68,7 @@ final class WorkOrderWorkflow
     public static function transition(WorkOrder $record, CompanyMembership $membership, User $actor, Request $request, string $action): void
     {
         abort_if($action === 'start' && ! WorkOrderAccess::assigned($membership, $record), 403);
-        abort_if($action === 'cancel' && ! WorkOrderAccess::manager($membership), 403);
+        abort_if($action === 'cancel' && ! CompanyAccess::manager($membership), 403);
         abort_unless(in_array($action, self::actions($record, $membership), true), 409, 'This work order transition is not available.');
 
         $request->validate([

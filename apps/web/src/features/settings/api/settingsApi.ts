@@ -1,14 +1,13 @@
 import type { AuthUser } from '@/features/auth/types/auth'
-import type { CompanyProfileInput } from '@/features/companies/types/companies'
+import type {
+  CompanyProfileInput,
+  CompanySettingsProfile,
+} from '@/features/companies/types/companies'
 import { apiClient } from '@/shared/lib/api/client'
 import { initializeCsrf } from '@/shared/lib/api/csrf'
 import type { ApiSuccessResponse } from '@/shared/types/api'
 
-import type {
-  CompanySettingsProfile,
-  PersonalProfileInput,
-  PreferenceInput,
-} from '../types/settings'
+import type { PersonalProfileInput, PreferenceInput } from '../types/settings'
 import { settingsRoutes } from './settingsRoutes'
 
 function companyPath(template: string, companyId: string) {

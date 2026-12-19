@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Notifications\Http\Controllers;
 
 use App\Modules\Companies\Models\Company;
+use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Notifications\Support\NotificationInbox;
-use App\Modules\WorkOrders\Support\WorkOrderAccess;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +18,7 @@ class NotificationController
 {
     public function index(Request $request, Company $company): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $request->validate([
             'status' => ['sometimes', 'required', Rule::in(['all', 'unread'])],
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
@@ -53,7 +53,7 @@ class NotificationController
 
     public function unreadCount(Request $request, Company $company): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
 
         return ApiResponse::success(data: [
             'unread_count' => NotificationInbox::query($actor)->whereNull('read_at')->count(),
@@ -62,7 +62,7 @@ class NotificationController
 
     public function read(Request $request, Company $company, string $notification): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $query = NotificationInbox::query($actor)->where('public_id', $notification);
         abort_unless((clone $query)->exists(), 404);
 
@@ -75,7 +75,7 @@ class NotificationController
 
     public function readAll(Request $request, Company $company): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         NotificationInbox::query($actor)->whereNull('read_at')->update(['read_at' => now('UTC')]);
 
         return ApiResponse::success(data: [

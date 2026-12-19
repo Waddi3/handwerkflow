@@ -4,7 +4,7 @@ import { Link, useOutletContext, useParams } from 'react-router'
 import { AuthAlert } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { PageHeader, RemotePanel } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 
 import { customerApi } from '../api/customerApi'

@@ -26,7 +26,7 @@ class WorkOrderController
 {
     public function index(Request $request, Company $company): JsonResponse
     {
-        $membership = WorkOrderAccess::membership($request, $company);
+        $membership = CompanyAccess::operationalMembership($request, $company);
         $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::enum(WorkOrderStatus::class)],
@@ -70,7 +70,7 @@ class WorkOrderController
 
     public function technicians(Request $request, Company $company): JsonResponse
     {
-        WorkOrderAccess::membership($request, $company, managerOnly: true);
+        CompanyAccess::operationalMembership($request, $company, managerOnly: true);
         $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'page' => ['sometimes', 'integer', 'min:1', 'max:100000'],
@@ -104,7 +104,7 @@ class WorkOrderController
 
     public function show(Request $request, Company $company, string $workOrder): JsonResponse
     {
-        $membership = WorkOrderAccess::membership($request, $company);
+        $membership = CompanyAccess::operationalMembership($request, $company);
 
         return ApiResponse::success(data: $this->detail(WorkOrderAccess::record($company, $membership, $workOrder), $membership));
     }
@@ -112,8 +112,8 @@ class WorkOrderController
     public function store(Request $request, Company $company): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company): WorkOrderResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $membership = WorkOrderAccess::membership($request, $locked, managerOnly: true);
+            $locked = CompanyAccess::lockCompany($company);
+            $membership = CompanyAccess::operationalMembership($request, $locked, managerOnly: true);
             $request->validate(['service_request_id' => ['required', 'string', 'max:26']]);
             $fields = $this->fields($request);
             $parent = ServiceRequestAccess::record($locked, $request->string('service_request_id')->toString(), true);
@@ -153,8 +153,8 @@ class WorkOrderController
     public function update(Request $request, Company $company, string $workOrder): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $workOrder): WorkOrderResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $membership = WorkOrderAccess::membership($request, $locked, managerOnly: true);
+            $locked = CompanyAccess::lockCompany($company);
+            $membership = CompanyAccess::operationalMembership($request, $locked, managerOnly: true);
             $record = WorkOrderAccess::record($locked, $membership, $workOrder, true);
             abort_unless(WorkOrderAccess::editable($record, $membership), 409, 'This work order cannot be edited.');
 
@@ -169,8 +169,8 @@ class WorkOrderController
     public function assign(Request $request, Company $company, string $workOrder): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $workOrder): WorkOrderResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $membership = WorkOrderAccess::membership($request, $locked, managerOnly: true);
+            $locked = CompanyAccess::lockCompany($company);
+            $membership = CompanyAccess::operationalMembership($request, $locked, managerOnly: true);
             $record = WorkOrderAccess::record($locked, $membership, $workOrder, true);
             abort_unless(WorkOrderAccess::assignable($record, $membership), 409, 'This work order cannot be assigned or reassigned.');
 
@@ -194,8 +194,8 @@ class WorkOrderController
     public function transition(Request $request, Company $company, string $workOrder, string $action): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $workOrder, $action): WorkOrderResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $membership = WorkOrderAccess::membership($request, $locked);
+            $locked = CompanyAccess::lockCompany($company);
+            $membership = CompanyAccess::operationalMembership($request, $locked);
             $record = WorkOrderAccess::record($locked, $membership, $workOrder, true);
 
             WorkOrderWorkflow::transition($record, $membership, CompanyAccess::verifiedUser($request), $request, $action);

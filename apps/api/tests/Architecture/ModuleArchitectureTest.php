@@ -27,3 +27,11 @@ arch('shared enums are PHP enums')
 arch('application service providers extend the Laravel service provider')
     ->expect('App\Providers')
     ->toExtend(ServiceProvider::class);
+
+arch('dashboard controller does not depend on work order authorization helpers')
+    ->expect('App\Modules\Dashboard\Http\Controllers\DashboardController')
+    ->not->toUse('App\Modules\WorkOrders\Support\WorkOrderAccess');
+
+arch('notifications do not depend on work order authorization helpers')
+    ->expect('App\Modules\Notifications')
+    ->not->toUse('App\Modules\WorkOrders\Support\WorkOrderAccess');

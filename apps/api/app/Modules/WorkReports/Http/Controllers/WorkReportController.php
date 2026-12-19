@@ -23,7 +23,7 @@ class WorkReportController
 {
     public function index(Request $request, Company $company): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::enum(WorkReportStatus::class)],
@@ -61,7 +61,7 @@ class WorkReportController
 
     public function show(Request $request, Company $company, string $report): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
 
         return ApiResponse::success(data: $this->detail(WorkReportAccess::record($company, $actor, $report), $actor));
     }
@@ -69,9 +69,9 @@ class WorkReportController
     public function store(Request $request, Company $company): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company): WorkReportResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $actor = WorkOrderAccess::membership($request, $locked);
-            abort_unless(WorkOrderAccess::technician($actor), 403);
+            $locked = CompanyAccess::lockCompany($company);
+            $actor = CompanyAccess::operationalMembership($request, $locked);
+            abort_unless(CompanyAccess::technician($actor), 403);
             $request->validate(['work_order_id' => ['required', 'string', 'max:26']]);
             $order = WorkOrderAccess::record($locked, $actor, $request->string('work_order_id')->toString(), true);
             $record = WorkReportWorkflow::create($order, $actor, CompanyAccess::verifiedUser($request), $request);
@@ -85,8 +85,8 @@ class WorkReportController
     public function update(Request $request, Company $company, string $report): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $report): WorkReportResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $actor = WorkOrderAccess::membership($request, $locked);
+            $locked = CompanyAccess::lockCompany($company);
+            $actor = CompanyAccess::operationalMembership($request, $locked);
             $record = WorkReportAccess::record($locked, $actor, $report, true);
             WorkReportWorkflow::update($record, $actor, CompanyAccess::verifiedUser($request), $request);
 
@@ -99,8 +99,8 @@ class WorkReportController
     public function transition(Request $request, Company $company, string $report, string $action): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $report, $action): WorkReportResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $actor = WorkOrderAccess::membership($request, $locked);
+            $locked = CompanyAccess::lockCompany($company);
+            $actor = CompanyAccess::operationalMembership($request, $locked);
             $record = WorkReportAccess::record($locked, $actor, $report, true);
             WorkReportWorkflow::transition($record, $actor, CompanyAccess::verifiedUser($request), $request, $action);
 

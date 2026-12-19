@@ -8,7 +8,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { companyApi } from '../api/companyApi'
 import { Badge, PageHeader, Pagination, RemotePanel } from '../components/CompanyUi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
-import { useRemoteResource } from '../hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 
 export default function CompanyListPage() {
   const copy = useCompanyCopy()

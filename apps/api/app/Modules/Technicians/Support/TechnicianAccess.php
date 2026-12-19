@@ -8,7 +8,6 @@ use App\Modules\Companies\Enums\CompanyRole;
 use App\Modules\Companies\Enums\MembershipStatus;
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
-use App\Modules\Companies\Models\CompanyMembershipRole;
 use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Technicians\Enums\TechnicianStatus;
 use App\Modules\Technicians\Models\TechnicianProfile;
@@ -22,24 +21,19 @@ final class TechnicianAccess
         return CompanyAccess::activeMembership(CompanyAccess::verifiedUser($request), $company)->load('roles');
     }
 
-    public static function hasRole(CompanyMembership $membership, CompanyRole $role): bool
-    {
-        return $membership->roles->contains(static fn (CompanyMembershipRole $record): bool => $record->role === $role);
-    }
-
     public static function administrator(CompanyMembership $membership): bool
     {
-        return self::hasRole($membership, CompanyRole::CompanyAdmin);
+        return CompanyAccess::hasRole($membership, CompanyRole::CompanyAdmin);
     }
 
     public static function directory(CompanyMembership $membership): bool
     {
-        return self::administrator($membership) || self::hasRole($membership, CompanyRole::Dispatcher);
+        return self::administrator($membership) || CompanyAccess::hasRole($membership, CompanyRole::Dispatcher);
     }
 
     public static function own(CompanyMembership $membership, TechnicianProfile $record): bool
     {
-        return self::hasRole($membership, CompanyRole::Technician)
+        return CompanyAccess::hasRole($membership, CompanyRole::Technician)
             && (string) $membership->getKey() === (string) $record->company_membership_id;
     }
 
@@ -47,7 +41,7 @@ final class TechnicianAccess
     {
         return $membership->status === MembershipStatus::Active
             && $membership->user?->hasVerifiedEmail() === true
-            && self::hasRole($membership, CompanyRole::Technician);
+            && CompanyAccess::hasRole($membership, CompanyRole::Technician);
     }
 
     public static function operational(TechnicianProfile $record): bool
@@ -55,11 +49,6 @@ final class TechnicianAccess
         $membership = $record->membership;
 
         return $record->isActive() && $membership instanceof CompanyMembership && self::eligibleMembership($membership);
-    }
-
-    public static function lockCompany(Company $company): Company
-    {
-        return Company::query()->whereKey($company->getKey())->lockForUpdate()->firstOrFail();
     }
 
     /** @return Builder<CompanyMembership> */
@@ -96,7 +85,7 @@ final class TechnicianAccess
 
     public static function record(Company $company, CompanyMembership $actor, string $publicId): TechnicianProfile
     {
-        abort_unless(self::directory($actor) || self::hasRole($actor, CompanyRole::Technician), 403);
+        abort_unless(self::directory($actor) || CompanyAccess::hasRole($actor, CompanyRole::Technician), 403);
         $record = self::query($company)->where('public_id', $publicId)->firstOrFail();
         abort_unless(self::administrator($actor) || self::own($actor, $record)
             || (self::directory($actor) && self::operational($record)), 404);

@@ -6,6 +6,7 @@ import { PreferencesControls } from '@/features/auth/components/PreferencesContr
 import { dePublicPortal } from '@/i18n/locales/de/publicPortal'
 import { enPublicPortal } from '@/i18n/locales/en/publicPortal'
 import { BrandLink } from '@/shared/components/ui/BrandLink'
+import { SkipToContent } from '@/shared/components/ui/SkipToContent'
 import { MobileAppDownload } from '@/shared/components/ui/MobileAppDownload'
 import { usePreferences } from '@/shared/hooks/usePreferences'
 
@@ -17,6 +18,7 @@ export default function HomePage() {
 
   return (
     <div className="landing-page">
+      <SkipToContent />
       <header className="landing-header">
         <div className="landing-header-inner">
           <BrandLink />
@@ -31,7 +33,7 @@ export default function HomePage() {
           </nav>
         </div>
       </header>
-      <main className="landing-main">
+      <main className="landing-main" id="main-content" tabIndex={-1}>
         <section className="landing-hero">
           <div className="landing-hero-copy">
             <h1>{copy.heading}</h1>

@@ -120,11 +120,13 @@ final class CompanyInvitationAction
         $invitation = $issued->invitation;
 
         $url = rtrim((string) config('auth.frontend_url'), '/')
-            .'/invitations/accept?'.http_build_query(['token' => $issued->token]);
+            .'/invitations/accept#'.http_build_query(['token' => $issued->token]);
 
         try {
+            $recipient = User::query()->where('email', $invitation->email)->first();
+
             Mail::to($invitation->email)->send(
-                new CompanyInvitationMail($company->name, $url),
+                new CompanyInvitationMail($company->name, $url, $recipient?->preferred_locale),
             );
 
             $status = InvitationNotificationStatus::Requested;

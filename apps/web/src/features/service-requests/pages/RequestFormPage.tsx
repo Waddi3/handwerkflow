@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAuthAction } from '@/features/auth/hooks/useAuthAction'
 import { PageHeader, RemotePanel } from '@/features/companies/components/CompanyUi'
 import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 
 import { serviceRequestApi } from '../api/serviceRequestApi'

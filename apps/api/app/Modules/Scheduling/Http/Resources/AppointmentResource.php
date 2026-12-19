@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Scheduling\Http\Resources;
 
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Scheduling\Models\Appointment;
 use App\Modules\Scheduling\Models\AppointmentEvent;
 use App\Modules\Scheduling\Support\AppointmentHistory;
@@ -29,7 +30,7 @@ class AppointmentResource extends JsonResource
         $order = $record->workOrder;
         $profile = $record->technician;
         $membership = $profile?->membership;
-        $manager = WorkOrderAccess::manager($this->actor);
+        $manager = CompanyAccess::manager($this->actor);
 
         return [
             'id' => $record->public_id,

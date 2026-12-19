@@ -28,7 +28,7 @@ class AppointmentController
 {
     public function index(Request $request, Company $company): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $request->validate([
             'from' => ['required', 'date_format:Y-m-d'],
             'to' => ['required', 'date_format:Y-m-d', 'after:from'],
@@ -74,7 +74,7 @@ class AppointmentController
 
     public function show(Request $request, Company $company, string $appointment): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $record = AppointmentAccess::record($company, $actor, $appointment);
 
         return ApiResponse::success(data: $this->detail($record, $actor));
@@ -83,8 +83,8 @@ class AppointmentController
     public function store(Request $request, Company $company): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company): AppointmentResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $actor = WorkOrderAccess::membership($request, $locked, managerOnly: true);
+            $locked = CompanyAccess::lockCompany($company);
+            $actor = CompanyAccess::operationalMembership($request, $locked, managerOnly: true);
             $request->validate(['work_order_id' => ['required', 'string', 'max:26']]);
             $order = WorkOrderAccess::record($locked, $actor, $request->string('work_order_id')->toString(), true);
             $profile = SchedulingGuard::profileForOrder($order);
@@ -111,8 +111,8 @@ class AppointmentController
     public function reschedule(Request $request, Company $company, string $appointment): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $appointment): AppointmentResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $actor = WorkOrderAccess::membership($request, $locked, managerOnly: true);
+            $locked = CompanyAccess::lockCompany($company);
+            $actor = CompanyAccess::operationalMembership($request, $locked, managerOnly: true);
             $record = AppointmentAccess::record($locked, $actor, $appointment, true);
             abort_unless($record->isOpen() && (string) $record->getRawOriginal('starts_at') > now('UTC')->format('Y-m-d H:i:s'),
                 409, 'Only future scheduled appointments can be rescheduled.');
@@ -137,8 +137,8 @@ class AppointmentController
     public function cancel(Request $request, Company $company, string $appointment): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $appointment): AppointmentResource {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $actor = WorkOrderAccess::membership($request, $locked, managerOnly: true);
+            $locked = CompanyAccess::lockCompany($company);
+            $actor = CompanyAccess::operationalMembership($request, $locked, managerOnly: true);
             $record = AppointmentAccess::record($locked, $actor, $appointment, true);
             abort_unless($record->isOpen(), 409, 'Only current or future scheduled appointments can be cancelled.');
             $request->validate(['reason' => ['required', 'string', 'max:2000']]);
@@ -162,7 +162,7 @@ class AppointmentController
     private function detail(Appointment $record, CompanyMembership $actor): AppointmentResource
     {
         $record->refresh()->load(['workOrder.serviceRequest', 'technician.membership.user']);
-        if (WorkOrderAccess::manager($actor)) {
+        if (CompanyAccess::manager($actor)) {
             $record->load('events.actor');
         }
 

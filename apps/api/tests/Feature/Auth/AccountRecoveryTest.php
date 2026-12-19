@@ -163,6 +163,28 @@ it('sends password reset notifications to eligible users', function () {
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
+it('keeps new password reset credentials out of the HTTP URL query', function () {
+    $user = User::factory()->create(['email' => 'max+security@example.com']);
+
+    $this->postJson('/api/v1/auth/forgot-password', [
+        'email' => $user->email,
+    ])->assertOk();
+
+    Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user): bool {
+        $url = $notification->toMail($user)->actionUrl;
+        expect($url)->toBeString();
+        expect(parse_url($url, PHP_URL_QUERY))->toBeNull();
+        expect(parse_url($url, PHP_URL_PATH))->toBe('/reset-password');
+        $fragment = parse_url($url, PHP_URL_FRAGMENT);
+        expect($fragment)->toBeString();
+        parse_str($fragment, $fields);
+        expect($fields['email'])->toBe($user->email);
+        expect($fields['token'])->toBe($notification->token);
+
+        return true;
+    });
+});
+
 it('does not reveal whether an email address exists', function () {
     $user = User::factory()->create();
 

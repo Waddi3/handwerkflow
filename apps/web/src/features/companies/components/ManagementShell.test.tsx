@@ -60,6 +60,14 @@ function mount() {
 beforeEach(() => localStorage.clear())
 
 describe('compact management navigation', () => {
+  it('lets keyboard users bypass the management navigation', async () => {
+    mount()
+    await userEvent.tab()
+    expect(screen.getByRole('link', { name: 'Zum Hauptinhalt springen' })).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
   it('opens the menu and restores focus when dismissed with Escape', async () => {
     mount()
     const toggle = screen.getByRole('button', { name: copy.openNavigation })

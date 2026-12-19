@@ -23,7 +23,7 @@ import {
   RemotePanel,
 } from '@/features/companies/components/CompanyUi'
 import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 import { companyErrorMessage } from '@/features/companies/utils/companyErrors'
 import { canViewWorkOrders } from '@/features/work-orders/types/workOrders'

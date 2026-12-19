@@ -65,6 +65,8 @@ class CompanyOnboardingTest extends TestCase
         $id = $response->json('data.company.id');
         $this->assertIsString($id);
 
+        Mail::assertSent(CompanyInvitationMail::class, fn (CompanyInvitationMail $mail): bool => $mail->recipientLocale === null);
+
         $token = $this->sentToken('administrator@example.com');
 
         $this->assertDatabaseHas('company_invitations', [
@@ -83,11 +85,14 @@ class CompanyOnboardingTest extends TestCase
     {
         $admin = $this->platformAdmin();
         $intended = User::factory()->create(['email' => 'administrator@example.com']);
+        $intended->forceFill(['preferred_locale' => 'en'])->save();
         $other = User::factory()->create();
 
         $this->actingAs($admin, 'sanctum')
             ->postJson('/api/v1/platform/companies', $this->companyInput())
             ->assertCreated();
+
+        Mail::assertSent(CompanyInvitationMail::class, fn (CompanyInvitationMail $mail): bool => $mail->recipientLocale === 'en');
 
         $token = $this->sentToken($intended->email);
 
@@ -423,13 +428,14 @@ class CompanyOnboardingTest extends TestCase
                 return false;
             }
 
-            $query = parse_url($mail->acceptanceUrl, PHP_URL_QUERY);
+            $this->assertNull(parse_url($mail->acceptanceUrl, PHP_URL_QUERY));
+            $fragment = parse_url($mail->acceptanceUrl, PHP_URL_FRAGMENT);
 
-            if (! is_string($query)) {
+            if (! is_string($fragment)) {
                 return false;
             }
 
-            parse_str($query, $values);
+            parse_str($fragment, $values);
             $token = $values['token'] ?? null;
 
             return is_string($token);

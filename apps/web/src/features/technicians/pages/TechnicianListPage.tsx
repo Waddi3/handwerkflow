@@ -11,7 +11,7 @@ import {
   Pagination,
   RemotePanel,
 } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 import { field } from '@/features/service-requests/utils/requestForm'
 import { technicianApi } from '../api/technicianApi'

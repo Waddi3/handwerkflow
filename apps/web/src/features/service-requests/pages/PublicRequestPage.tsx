@@ -12,7 +12,7 @@ import {
 import { useAuthAction } from '@/features/auth/hooks/useAuthAction'
 import { LoadingPanel } from '@/features/companies/components/CompanyUi'
 import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 
 import { serviceRequestApi } from '../api/serviceRequestApi'
 import { CompanyContact, RequestTextArea } from '../components/RequestUi'

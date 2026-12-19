@@ -108,7 +108,7 @@ class TechnicianController
     public function me(Request $request, Company $company): JsonResponse
     {
         $actor = TechnicianAccess::membership($request, $company);
-        abort_unless(TechnicianAccess::hasRole($actor, CompanyRole::Technician), 403);
+        abort_unless(CompanyAccess::hasRole($actor, CompanyRole::Technician), 403);
         $record = TechnicianAccess::query($company)->where('company_membership_id', $actor->getKey())->firstOrFail();
 
         return ApiResponse::success(data: new TechnicianProfileResource($record, $actor));
@@ -124,7 +124,7 @@ class TechnicianController
     public function store(Request $request, Company $company): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company): TechnicianProfileResource {
-            $locked = TechnicianAccess::lockCompany($company);
+            $locked = CompanyAccess::lockCompany($company);
             $actor = $this->administrator($request, $locked);
             $request->validate(['membership_id' => ['required', 'string', 'max:26']]);
             $fields = TechnicianInput::profile($request);
@@ -150,7 +150,7 @@ class TechnicianController
     public function update(Request $request, Company $company, string $technician): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $technician): TechnicianProfileResource {
-            $locked = TechnicianAccess::lockCompany($company);
+            $locked = CompanyAccess::lockCompany($company);
             $actor = $this->administrator($request, $locked);
             $record = TechnicianAccess::record($locked, $actor, $technician);
             $fields = TechnicianInput::profile($request);
@@ -173,7 +173,7 @@ class TechnicianController
     public function deactivate(Request $request, Company $company, string $technician): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $technician): TechnicianProfileResource {
-            $locked = TechnicianAccess::lockCompany($company);
+            $locked = CompanyAccess::lockCompany($company);
             $actor = $this->administrator($request, $locked);
             $record = TechnicianAccess::record($locked, $actor, $technician);
             $request->validate(['reason' => ['required', 'string', 'max:2000']]);
@@ -199,7 +199,7 @@ class TechnicianController
     public function reactivate(Request $request, Company $company, string $technician): JsonResponse
     {
         $resource = DB::transaction(function () use ($request, $company, $technician): TechnicianProfileResource {
-            $locked = TechnicianAccess::lockCompany($company);
+            $locked = CompanyAccess::lockCompany($company);
             $actor = $this->administrator($request, $locked);
             $record = TechnicianAccess::record($locked, $actor, $technician);
             $membership = $record->membership;

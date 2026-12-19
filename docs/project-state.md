@@ -5,9 +5,9 @@
 1. Product Planning — Complete
 2. Architecture & Foundation — Complete
 3. Product Design & UX — Complete
-4. Backend Development — In progress
-5. Frontend Development — In progress
-6. Testing & Security — Ongoing
+4. Backend Development — MVP complete; local quality gates passed
+5. Frontend Development — Web MVP complete; local quality gates passed
+6. Testing & Security — Local quality gates passed; CI and deployment acceptance pending
 7. Development Environment & Documentation — Partial
 8. Deployment & Demo — Pending
 9. Mobile Application — Pending
@@ -33,9 +33,18 @@
 - Work Report Attachments manual end-to-end validation completed.
 - Web release readiness batch: route-level code splitting, router loading/recovery states, bilingual landing and 404 pages, compact mobile navigation, and a centralized Coming Soon download entry implemented; local checks passed and merged in PR #20.
 - Responsive hardening: localized card layouts for all current management tables and report-entry tables, container-width calendar reflow, detail panels and filters; local checks (249 frontend tests) and user-reported browser validation completed; merged in PR #20.
-- Company and Personal Settings backend implemented: active company-admin profile editing with stable public slug, verified personal name editing, account-wide German/English and light/dark/system preferences; API migration and local quality checks pending.
-- Next: Validate Settings backend, then implement the bilingual responsive Settings interfaces.
-- Current branch: feat/settings.
+- Company and Personal Settings backend implemented: active company-admin profile editing with stable public slug, verified personal name editing, account-wide German/English and light/dark/system preferences; migration and local quality checks completed.
+- Company and Personal Settings frontend implemented, with account preferences, bilingual responsive pages and Google linking preserved. User-reported manual validation completed; merged in PR #21 (3260673). Baseline: 359 backend and 260 frontend tests passed.
+- Phase 6.1 code review batch: shared remote-resource lifecycle, common operational membership checks and company locking, settings type ownership, optional family name and preference synchronization fixes. Regression tests added; local quality checks passed (366 backend, 266 frontend; Pint, PHPStan, ESLint, TypeScript and build).
+- Phase 6.2 security review batch: global API response security headers (including exceptions), fragment-based invitation and password reset links with legacy query compatibility, private route authentication and immediate role/membership revocation regression tests. Local application quality checks passed (375 backend, 271 frontend; Pint, PHPStan, ESLint, TypeScript and build). Local Composer audit and npm production audit reported no known vulnerabilities; user-reported local authentication and credential-link checks completed. See `docs/development/security-review.md`.
+- Phase 6.3 workflow review: cross-module API integration test and local browser acceptance scenario added; the targeted API integration test passed (1 test, 116 assertions); user-reported browser workflow acceptance completed. See `docs/development/workflow-review.md`.
+- Phase 6.4 performance and accessibility review: localized keyboard skip links, dark control border contrast improvement and CI initial asset budgets implemented. Local quality checks and bundle budgets passed. Detailed browser performance and accessibility acceptance remain pending. See `docs/development/performance-accessibility-review.md`.
+- Phase 6.5 authentication and onboarding review: local SMTP integration, Google OAuth, account linking, password recovery, company invitations and branded bilingual transactional emails. Local verification succeeded, including a previous same-network cross-device test.
+- Final local quality gate: 382 backend tests (3030 assertions), 275 frontend tests (50 test files), Pint (232 files), PHPStan, Prettier, ESLint, TypeScript, production build and bundle budgets passed. Total: 657 automated tests passed.
+- Initial JavaScript bundle reduced from 681.38 kB to 430.78 kB (36.8% reduction).
+- Deployment acceptance pending: public HTTPS authentication links, verification across different networks, Outlook/Hotmail delivery investigation, transactional email visual review and branded verification success page.
+- Next: merge Phase 6 after successful CI, then begin Phase 7 — Documentation, Docker, CI/CD and Live Demo preparation.
+- Current branch: feat/web-mvp-final-review.
 
 ## Permanent Requirements
 

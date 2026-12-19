@@ -44,11 +44,14 @@ The following semantic tokens are defined:
 | Token                | Light   | Dark    |
 | -------------------- | ------- | ------- |
 | color-border         | #E2E8F0 | #273449 |
-| color-border-control | #64748B | #64748B |
+| color-border-control | #64748B | #94A3B8 |
 
 The functional border color provides
 at least 3:1 contrast against the
 tested core application backgrounds.
+
+Phase 6.4 raises the dark functional border minimum from 3.07:1 to 5.71:1
+across the same core backgrounds, providing more contrast headroom.
 
 Decorative borders must not be the only
 visual indicator of an interactive control.
@@ -79,7 +82,7 @@ muted surface colors.
 | Warning           | 4.58:1        | 8.76:1       |
 | Danger            | 5.91:1        | 5.29:1       |
 | Information       | 6.12:1        | 5.75:1       |
-| Functional border | 4.34:1        | 3.07:1       |
+| Functional border | 4.34:1        | 5.71:1       |
 
 All tested combinations satisfy their
 applicable minimum contrast requirements.

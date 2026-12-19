@@ -1,6 +1,8 @@
 import { MailCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+
+import { credentialLinkParams } from '@/shared/lib/credentialLink'
 
 import { AuthAlert, AuthButton, AuthHeading } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
@@ -18,8 +20,8 @@ import {
 import { LoadingPanel } from '../components/CompanyUi'
 
 export default function InvitationAcceptancePage() {
-  const [params] = useSearchParams()
-  const token = params.get('token')
+  const { search, hash } = useLocation()
+  const token = credentialLinkParams(search, hash).get('token')
   return token === null ? <InvitationContent /> : <CaptureInvitation token={token} />
 }
 

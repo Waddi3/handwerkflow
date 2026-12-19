@@ -2,6 +2,7 @@ import { Outlet } from 'react-router'
 
 import technicianPhoto from '@/assets/auth/service-technician.webp'
 import { BrandLink } from '@/shared/components/ui/BrandLink'
+import { SkipToContent } from '@/shared/components/ui/SkipToContent'
 
 import { useAuthCopy } from '../hooks/useAuthCopy'
 
@@ -12,16 +13,17 @@ export function AuthLayout({ variant = 'split' }: { variant?: 'split' | 'focused
 
   return (
     <div className={`auth-layout auth-layout--${variant}`}>
-      <main className="auth-main">
+      <SkipToContent />
+      <div className="auth-main">
         <header className="auth-topbar">
           <BrandLink />
           <PreferencesControls />
         </header>
 
-        <div className="auth-content">
+        <main className="auth-content" id="main-content" tabIndex={-1}>
           <Outlet />
-        </div>
-      </main>
+        </main>
+      </div>
 
       {variant === 'split' && (
         <aside className="auth-visual" aria-label={copy.visualTitle}>

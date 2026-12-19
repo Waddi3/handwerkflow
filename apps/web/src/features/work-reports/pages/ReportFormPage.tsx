@@ -5,7 +5,7 @@ import { Link, Navigate, useOutletContext, useParams, useSearchParams } from 're
 import { AuthAlert, AuthButton, AuthField } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { PageHeader, Pagination, RemotePanel } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 import { field } from '@/features/service-requests/utils/requestForm'
 import { workOrderApi } from '@/features/work-orders/api/workOrderApi'

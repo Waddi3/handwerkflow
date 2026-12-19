@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -44,6 +45,16 @@ describe('production route composition', () => {
     ).toBeVisible()
   })
 
+  it('lets keyboard users bypass the authentication header', async () => {
+    mount('/login')
+    await screen.findByRole('heading', { name: deAuth.loginTitle }, { timeout: 5000 })
+    const skip = await screen.findByRole('link', { name: 'Zum Hauptinhalt springen' })
+    await userEvent.tab()
+    expect(skip).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('main')).toHaveFocus()
+  })
+
   it('keeps the verified-management gate before lazy workspace pages', async () => {
     mount('/app/workspaces/c/work-orders', {
       status: 'authenticated',
@@ -73,6 +84,20 @@ describe('production route composition', () => {
         { timeout: 5000 },
       ),
     ).toBeVisible()
+  })
+
+  it('skips the public header without replacing the tracking fragment', async () => {
+    const previousUrl = window.location.href
+    window.history.replaceState(null, '', '#synthetic-tracking-fragment')
+    try {
+      mount('/track#synthetic-tracking-fragment')
+      const skip = await screen.findByRole('link', { name: 'Zum Hauptinhalt springen' })
+      await userEvent.click(skip)
+      expect(screen.getByRole('main')).toHaveFocus()
+      expect(window.location.hash).toBe('#synthetic-tracking-fragment')
+    } finally {
+      window.history.replaceState(null, '', previousUrl)
+    }
   })
 
   it('catches a failed lazy module and offers explicit recovery without leaking the diagnostic', async () => {

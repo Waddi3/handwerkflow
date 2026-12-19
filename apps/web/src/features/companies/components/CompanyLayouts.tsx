@@ -42,7 +42,7 @@ import { reportsPath } from '@/features/work-reports/types/workReports'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
-import { useRemoteResource } from '../hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '../types/companies'
 import { RemotePanel } from './CompanyUi'
 import { NotificationBell } from '@/features/notifications/components/NotificationBell'

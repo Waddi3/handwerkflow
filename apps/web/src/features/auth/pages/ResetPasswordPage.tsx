@@ -1,6 +1,8 @@
 import { KeyRound } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
+
+import { credentialLinkParams } from '@/shared/lib/credentialLink'
 
 import { authApi } from '../api/authApi'
 import {
@@ -18,7 +20,8 @@ export default function ResetPasswordPage() {
   const copy = useAuthCopy()
   const { pending, failure, run, showValidationErrors } = useAuthAction()
   const navigate = useNavigate()
-  const [params] = useSearchParams()
+  const { search, hash } = useLocation()
+  const params = credentialLinkParams(search, hash)
   const token = params.get('token') || ''
   const email = params.get('email') || ''
 
