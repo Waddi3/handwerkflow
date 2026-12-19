@@ -147,6 +147,28 @@ class CompanySettingsTest extends TestCase
         $this->putJson($this->path($company), $this->profile())->assertNotFound();
     }
 
+    public function test_role_and_membership_revocation_take_effect_without_a_new_login(): void
+    {
+        $company = Company::factory()->create(['name' => 'Original GmbH']);
+        $other = Company::factory()->create();
+        $admin = User::factory()->create();
+        $this->grant($admin, $company, CompanyRole::CompanyAdmin);
+        $this->grant($admin, $other, CompanyRole::CompanyAdmin);
+        $membership = $admin->memberships()->where('company_id', $company->getKey())->firstOrFail();
+
+        $this->actingAs($admin, 'sanctum')->getJson($this->path($company))->assertOk();
+        // Simulate a committed change by another administrator while the session stays active.
+        $membership->roles()->update(['role' => CompanyRole::Dispatcher->value]);
+        $this->getJson($this->path($company))->assertForbidden();
+        $this->putJson($this->path($company), $this->profile())->assertForbidden();
+
+        $membership->forceFill(['status' => MembershipStatus::Inactive])->save();
+        $this->getJson($this->path($company))->assertNotFound();
+        $this->putJson($this->path($company), $this->profile())->assertNotFound();
+        $this->getJson($this->path($other))->assertOk();
+        $this->assertSame('Original GmbH', $company->refresh()->name);
+    }
+
     private function path(Company $company): string
     {
         return '/api/v1/companies/'.$company->public_id.'/settings';

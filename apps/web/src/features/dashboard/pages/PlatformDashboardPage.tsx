@@ -6,7 +6,7 @@ import { AuthButton } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { Badge, PageHeader, RemotePanel } from '@/features/companies/components/CompanyUi'
 import { useCompanyCopy } from '@/features/companies/hooks/useCompanyCopy'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import { getApiHealth } from '@/shared/lib/api/health'
 
 import { dashboardApi } from '../api/dashboardApi'

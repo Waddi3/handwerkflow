@@ -7,8 +7,7 @@ import { readField } from '@/features/auth/utils/authForm'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
-import type { Company, CompanyProfileInput } from '../types/companies'
-import type { CompanySettingsProfile } from '@/features/settings/types/settings'
+import type { CompanyProfileInput, CompanySettingsProfile } from '../types/companies'
 import { companyErrorMessage, fieldError } from '../utils/companyErrors'
 
 export function CompanyForm({
@@ -16,7 +15,7 @@ export function CompanyForm({
   onSave,
   returnTo,
 }: {
-  company?: Company | CompanySettingsProfile
+  company?: CompanySettingsProfile
   onSave?: (profile: CompanyProfileInput) => Promise<void>
   returnTo?: string
 }) {

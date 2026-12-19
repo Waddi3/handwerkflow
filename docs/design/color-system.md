@@ -98,7 +98,7 @@ These concepts must remain separate.
 | color-text-secondary | #475569 | #CBD5E1 |
 | color-text-muted     | #59697E | #94A3B8 |
 | color-border         | #E2E8F0 | #273449 |
-| color-border-control | #64748B | #64748B |
+| color-border-control | #64748B | #94A3B8 |
 
 ## 5. Semantic Status Colors
 

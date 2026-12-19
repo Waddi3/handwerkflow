@@ -50,7 +50,7 @@ function context(overrides: Partial<AuthContextValue> = {}): AuthContextValue {
 }
 
 function renderPage(path: string, element: ReactNode, auth = context()) {
-  const routePath = path.split('?')[0] || '/'
+  const routePath = path.split(/[?#]/)[0] || '/'
 
   return render(
     <PreferencesProvider>
@@ -165,6 +165,29 @@ describe('authentication pages', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Der Link ist ungültig oder abgelaufen.')
     expect(screen.queryByRole('button', { name: 'Passwort zurücksetzen' })).not.toBeInTheDocument()
+  })
+
+  it.each(['?', '#'])('resets a password using a %s credential link', async (separator) => {
+    const token = 'a'.repeat(64)
+    const email = 'max+security@example.com'
+    const password = 'NewSecurePassword123!'
+    const params = new URLSearchParams({ token, email })
+    renderPage(`/reset-password${separator}${params.toString()}`, <ResetPasswordPage />)
+
+    expect(screen.getByLabelText('E-Mail-Adresse')).toHaveValue(email)
+    fireEvent.change(screen.getByLabelText('Passwort'), { target: { value: password } })
+    fireEvent.change(screen.getByLabelText('Passwort bestätigen'), { target: { value: password } })
+    await userEvent.click(screen.getByRole('button', { name: 'Passwort zurücksetzen' }))
+
+    await waitFor(() =>
+      expect(authApi.resetPassword).toHaveBeenCalledWith({
+        email,
+        token,
+        password,
+        password_confirmation: password,
+      }),
+    )
+    expect(await screen.findByText('Login entry')).toBeVisible()
   })
 
   it('resends a verification email for an unverified account', async () => {

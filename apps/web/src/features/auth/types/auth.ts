@@ -1,4 +1,9 @@
-import type { AccountPreferences } from '@/features/settings/types/settings'
+import type { Locale, ThemePreference } from '@/app/providers/PreferencesContext'
+
+export interface AccountPreferences {
+  locale: Locale | null
+  theme: ThemePreference | null
+}
 
 export interface AuthUser {
   id: string

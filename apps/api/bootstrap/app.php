@@ -1,10 +1,12 @@
 <?php
 
 use App\Shared\Http\Exceptions\ApiExceptionRenderer;
+use App\Shared\Http\Middleware\SecurityResponseHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,9 +16,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(SecurityResponseHeaders::class);
         $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Cover exceptions rendered before or outside the normal route middleware.
+        $exceptions->respond(
+            fn (Response $response): Response => SecurityResponseHeaders::apply($response)
+        );
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request, Throwable $exception): bool => $request->is('api', 'api/*')
                 || $request->expectsJson()

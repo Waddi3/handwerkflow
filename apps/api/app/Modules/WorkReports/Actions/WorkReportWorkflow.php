@@ -6,6 +6,7 @@ namespace App\Modules\WorkReports\Actions;
 
 use App\Models\User;
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\WorkOrders\Actions\WorkOrderWorkflow;
 use App\Modules\WorkOrders\Models\WorkOrder;
@@ -60,7 +61,7 @@ final class WorkReportWorkflow
         if ($action === 'submit') {
             abort_unless(WorkReportAccess::author($record, $membership), 403);
         } else {
-            abort_unless(WorkOrderAccess::manager($membership), 403);
+            abort_unless(CompanyAccess::manager($membership), 403);
             if ($action !== 'void') {
                 abort_if((string) $record->technician_membership_id === (string) $membership->getKey(), 403, 'A separate manager must review this report.');
             }

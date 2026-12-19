@@ -181,8 +181,9 @@ bootstrap/providers.php
 Module service providers will be registered directly within the
 register method using the Laravel application container.
 
-The central provider currently contains an empty registration
-method because business modules have not been implemented yet.
+The central provider is an explicit extension point and currently
+has no module registrations. The authentication provider is registered
+in `bootstrap/providers.php`. Business routes are registered separately.
 
 Automatic module discovery is intentionally avoided to keep
 application dependencies explicit and predictable.
@@ -198,16 +199,16 @@ routes/api.php
             └── Module route files
 ```
 
-Module route files will be registered explicitly through:
+Module route files are registered explicitly through:
 
 ```text
 app/Shared/Routing/ModuleRouteRegistry.php
 ```
 
-The registry currently contains an empty registerV1 method.
-
-Business module route files will be registered as their
-corresponding modules are implemented.
+The registry loads Users, Companies, Customers, ServiceRequests,
+WorkOrders, Technicians, Scheduling, WorkReports (including attachments),
+Dashboard and Notifications route files. Authentication routes are
+registered in `routes/api/v1.php`; Google OAuth uses `routes/web.php`.
 
 Registered module routes inherit the API middleware group,
 version prefix, and route name prefix.
@@ -229,24 +230,21 @@ separately where required.
 
 ## 12. Multi-Tenancy Strategy
 
-The planned multi-tenancy architecture uses a shared
-PostgreSQL database and shared schema.
+The MVP uses a shared PostgreSQL database and shared schema.
+Tenant-owned records are associated with a company. Company-scoped
+routes resolve the company by public identifier, then verify the actor's
+active membership and role. Domain access helpers scope resource queries
+by company and, for field work, by the assigned membership where required.
+Database constraints and feature tests reinforce tenant boundaries.
 
-Tenant-owned records are associated with a company.
+`CompanyAccess` owns common membership checks, operational role
+classification and the company-row lock helper. Domain-specific access
+helpers retain resource authorization and business constraints. Mutating
+workflows that use the company lock must acquire it inside a transaction
+and recheck authorization before changing data.
 
-Tenant isolation will be enforced through:
-
-- Tenant context resolution
-- Company membership validation
-- Tenant-aware database queries
-- Authorization policies
-- Database constraints
-- Automated isolation tests
-
-Frontend restrictions are not a security boundary.
-
-Multi-tenancy implementation is planned for the
-backend development phase.
+Frontend restrictions are not a security boundary. The final security
+and tenant-isolation review remains a separate release gate.
 
 ## 13. API Standards
 
@@ -369,31 +367,34 @@ maintainability, security, and measurable business needs.
 - Database testing safety guard
 - Dedicated testing database identity verification
 - Hardened API exception rendering
+- Authentication, verified accounts, Google linking and invitations
+- Company memberships, fixed roles and tenant-scoped access
+- Operational modules, workflow history, private attachments and dashboards
+- Public service requests and private tracking
+- Company and personal settings
 
-### Planned
+### Remaining release work
 
-- Business module implementation
-- Authentication and authorization
-- Tenant isolation
-- Business workflows
-- Module-specific service providers
-- Module-specific API routes
-- Additional architecture and security tests
+- Final architecture, security and workflow verification
+- Production infrastructure, operational documentation and deployment
+- Additional automated tests where review identifies gaps
 
 ## Company Membership and Authorization
 
 HandwerkFlow supports multiple fixed company roles
 within a single company membership.
 
-The planned authorization model includes:
+The implemented MVP authorization model includes:
 
 - Unique company memberships.
-- Multiple role assignments per membership.
-- Centralized role-to-permission mappings.
-- Effective permissions resolved within the active company.
-- Tenant-aware resource authorization.
+- Multiple fixed role assignments per membership.
+- Common role checks in `CompanyAccess` and domain-specific access helpers.
+- Tenant-aware resource authorization and available workflow actions.
 - Independent platform administrator privileges.
 - Domain-level business rule validation.
+
+The permission matrix remains a design reference; a separate dynamic
+permission registry is not implemented.
 
 Dynamic custom roles remain outside the MVP scope.
 
@@ -407,7 +408,7 @@ The MVP supports email and password registration,
 Google authentication, email verification, password
 recovery and secure external identity linking.
 
-Laravel Socialite is the planned Google integration.
+Laravel Socialite provides the Google integration.
 Laravel Sanctum remains responsible for SPA authentication.
 
 Account registration is independent of company membership.

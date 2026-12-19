@@ -4,7 +4,7 @@ import { useParams } from 'react-router'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 
 import { companyApi } from '../api/companyApi'
-import { useRemoteResource } from './useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 
 export function usePlatformCompany() {
   const { companyId = '' } = useParams()

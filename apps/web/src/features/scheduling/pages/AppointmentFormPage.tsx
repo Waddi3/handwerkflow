@@ -13,7 +13,7 @@ import { AuthAlert, AuthButton, AuthField } from '@/features/auth/components/Aut
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useAuthAction } from '@/features/auth/hooks/useAuthAction'
 import { PageHeader, Pagination, RemotePanel } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 import { RequestTextArea } from '@/features/service-requests/components/RequestUi'
 import { field } from '@/features/service-requests/utils/requestForm'

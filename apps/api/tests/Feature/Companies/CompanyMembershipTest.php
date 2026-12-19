@@ -6,6 +6,7 @@ use App\Modules\Companies\Enums\MembershipStatus;
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
 use App\Modules\Companies\Models\CompanyMembershipRole;
+use App\Modules\Companies\Support\CompanyAccess;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -291,3 +292,25 @@ it('loads user memberships with their companies and roles', function () {
         ->and($result->roles->pluck('role')->all())
         ->toBe([CompanyRole::CompanyAdmin]);
 });
+
+it('classifies operational roles without granting technician access to managers', function (array $roles, bool $manager, bool $technician) {
+    $membership = CompanyMembership::factory()->create();
+
+    foreach ($roles as $role) {
+        CompanyMembershipRole::factory()->create([
+            'company_membership_id' => $membership->id,
+            'role' => $role,
+        ]);
+    }
+
+    $membership->load('roles');
+
+    expect(CompanyAccess::manager($membership))->toBe($manager)
+        ->and(CompanyAccess::technician($membership))->toBe($technician);
+})->with([
+    'no roles' => [[], false, false],
+    'administrator' => [[CompanyRole::CompanyAdmin], true, false],
+    'dispatcher' => [[CompanyRole::Dispatcher], true, false],
+    'technician' => [[CompanyRole::Technician], false, true],
+    'dual role' => [[CompanyRole::Dispatcher, CompanyRole::Technician], true, true],
+]);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\WorkOrders\Http\Resources;
 
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\WorkOrders\Actions\WorkOrderWorkflow;
 use App\Modules\WorkOrders\Models\WorkOrder;
 use App\Modules\WorkOrders\Models\WorkOrderEvent;
@@ -25,7 +26,7 @@ class WorkOrderResource extends JsonResource
         /** @var WorkOrder $record */
         $record = $this->resource;
         $technician = $record->assignedMembership;
-        $manager = WorkOrderAccess::manager($this->membership);
+        $manager = CompanyAccess::manager($this->membership);
 
         return [
             'id' => $record->public_id,

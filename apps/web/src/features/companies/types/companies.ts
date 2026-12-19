@@ -15,6 +15,11 @@ export interface CompanyProfileInput {
   country_code: string
 }
 
+export interface CompanySettingsProfile extends CompanyProfileInput {
+  id: string
+  slug: string
+}
+
 export interface CreateCompanyInput extends CompanyProfileInput {
   slug: string
   initial_admin_email: string

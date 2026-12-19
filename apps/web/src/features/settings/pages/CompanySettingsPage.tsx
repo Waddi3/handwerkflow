@@ -5,12 +5,15 @@ import { AuthAlert } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { CompanyForm } from '@/features/companies/components/CompanyForm'
 import { PageHeader, RemotePanel } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
-import type { CompanyProfileInput, WorkspaceContext } from '@/features/companies/types/companies'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
+import type {
+  CompanyProfileInput,
+  CompanySettingsProfile,
+  WorkspaceContext,
+} from '@/features/companies/types/companies'
 
 import { settingsApi } from '../api/settingsApi'
 import { useSettingsCopy } from '../hooks/useSettingsCopy'
-import type { CompanySettingsProfile } from '../types/settings'
 
 export default function CompanySettingsPage() {
   const workspace = useOutletContext<WorkspaceContext>()

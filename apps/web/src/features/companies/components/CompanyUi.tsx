@@ -5,7 +5,7 @@ import { AuthAlert, AuthButton } from '@/features/auth/components/AuthControls'
 import { usePreferences } from '@/shared/hooks/usePreferences'
 
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
-import type { RemoteResource } from '../hooks/useRemoteResource'
+import type { RemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { CompanyRole, Pagination as PageMetadata } from '../types/companies'
 import { companyErrorMessage } from '../utils/companyErrors'
 

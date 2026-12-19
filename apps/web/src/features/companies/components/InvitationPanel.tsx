@@ -9,7 +9,7 @@ import { readField } from '@/features/auth/utils/authForm'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
-import { useRemoteResource } from '../hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { CompanyInvitation, CompanyRole, InvitationScope } from '../types/companies'
 import { companyErrorMessage, fieldError } from '../utils/companyErrors'
 import { Badge, LocalDate, Pagination, RemotePanel, RoleBadges } from './CompanyUi'

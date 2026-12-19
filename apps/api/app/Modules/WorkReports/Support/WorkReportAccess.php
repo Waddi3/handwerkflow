@@ -6,6 +6,7 @@ namespace App\Modules\WorkReports\Support;
 
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\WorkOrders\Enums\WorkOrderStatus;
 use App\Modules\WorkOrders\Models\WorkOrder;
 use App\Modules\WorkOrders\Support\WorkOrderAccess;
@@ -21,7 +22,7 @@ final class WorkReportAccess
     {
         $query = WorkReport::query()->where('company_id', $company->getKey());
 
-        if ($mine || ! WorkOrderAccess::manager($actor)) {
+        if ($mine || ! CompanyAccess::manager($actor)) {
             $query->where('technician_membership_id', $actor->getKey());
         }
 
@@ -40,7 +41,7 @@ final class WorkReportAccess
 
     public static function author(WorkReport $record, CompanyMembership $actor): bool
     {
-        return WorkOrderAccess::technician($actor) && (string) $record->technician_membership_id === (string) $actor->getKey();
+        return CompanyAccess::technician($actor) && (string) $record->technician_membership_id === (string) $actor->getKey();
     }
 
     public static function orderReady(WorkOrder $order): bool
@@ -70,7 +71,7 @@ final class WorkReportAccess
     {
         $order = $record->workOrder;
         $author = self::author($record, $actor);
-        $manager = WorkOrderAccess::manager($actor);
+        $manager = CompanyAccess::manager($actor);
         $ready = $order instanceof WorkOrder && self::orderReady($order);
         $assigned = $order instanceof WorkOrder && WorkOrderAccess::assigned($actor, $order);
         $write = $author && $assigned && $ready;

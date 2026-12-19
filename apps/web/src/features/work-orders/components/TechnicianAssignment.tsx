@@ -8,7 +8,7 @@ import { AuthButton, AuthField } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import type { useAuthAction } from '@/features/auth/hooks/useAuthAction'
 import { Pagination, RemotePanel } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import { RequestTextArea } from '@/features/service-requests/components/RequestUi'
 import { field } from '@/features/service-requests/utils/requestForm'
 

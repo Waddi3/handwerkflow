@@ -27,6 +27,12 @@ const all = new Set(
     .filter((file) => /\.(?:m?js)$/.test(file)),
 )
 const deferred = [...all].filter((file) => !initial.has(file))
+const initialCss = new Set(
+  [...visited].flatMap((key) => {
+    const item = manifest[key]
+    return [...(item.css ?? []), ...(item.file.endsWith('.css') ? [item.file] : [])]
+  }),
+)
 
 function totals(files) {
   let bytes = 0
@@ -41,17 +47,32 @@ function totals(files) {
 const kb = (bytes) => (bytes / 1000).toFixed(2) + ' kB'
 const first = totals(initial)
 const rest = totals(deferred)
+const css = totals(initialCss)
 console.log(
   `Initial JavaScript: ${initial.size} files, ${kb(first.bytes)} minified, ${kb(first.gzip)} gzip`,
 )
 console.log(
   `Deferred JavaScript: ${deferred.length} files, ${kb(rest.bytes)} minified, ${kb(rest.gzip)} gzip`,
 )
+console.log(
+  `Initial CSS: ${initialCss.size} files, ${kb(css.bytes)} minified, ${kb(css.gzip)} gzip`,
+)
 console.log('Previous single main bundle: 681.38 kB minified / 193.81 kB gzip (reference).')
 if (!deferred.length)
   throw new Error('No deferred JavaScript found; route splitting was not detected.')
-if (first.bytes >= 500_000) {
-  console.warn(
-    'Initial static JavaScript is still at least 500 kB. Review before declaring the performance work complete.',
-  )
+if (!initial.size || !initialCss.size) throw new Error('Missing initial JavaScript or CSS.')
+
+// Release regression budgets, not a guarantee of browser performance.
+const budgets = [
+  ['Initial JavaScript (minified)', first.bytes, 500_000],
+  ['Initial JavaScript (gzip)', first.gzip, 160_000],
+  ['Initial CSS (minified)', css.bytes, 100_000],
+  ['Initial CSS (gzip)', css.gzip, 20_000],
+]
+for (const [label, actual, limit] of budgets) {
+  if (actual > limit) {
+    console.error(`${label}: ${kb(actual)} exceeds budget ${kb(limit)}.`)
+    process.exitCode = 1
+  }
 }
+if (!process.exitCode) console.log('Initial asset budgets passed.')

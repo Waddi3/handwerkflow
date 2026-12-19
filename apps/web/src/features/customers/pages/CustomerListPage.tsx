@@ -13,7 +13,7 @@ import {
   Pagination,
   RemotePanel,
 } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 
 import { customerApi } from '../api/customerApi'

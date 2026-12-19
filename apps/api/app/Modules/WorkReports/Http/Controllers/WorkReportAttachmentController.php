@@ -7,7 +7,6 @@ namespace App\Modules\WorkReports\Http\Controllers;
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
 use App\Modules\Companies\Support\CompanyAccess;
-use App\Modules\WorkOrders\Support\WorkOrderAccess;
 use App\Modules\WorkReports\Models\WorkReport;
 use App\Modules\WorkReports\Models\WorkReportAttachment;
 use App\Modules\WorkReports\Support\AttachmentInput;
@@ -31,7 +30,7 @@ class WorkReportAttachmentController
 
     public function index(Request $request, Company $company, string $report): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $record = WorkReportAccess::record($company, $actor, $report);
 
         return ApiResponse::success(data: $this->listing($record, $actor));
@@ -40,7 +39,7 @@ class WorkReportAttachmentController
     public function store(Request $request, Company $company, string $report): JsonResponse
     {
         // Check the caller and parent before reading potentially expensive file bytes.
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $record = WorkReportAccess::record($company, $actor, $report);
         $this->ensureEditable($record, $actor, $request);
 
@@ -52,8 +51,8 @@ class WorkReportAttachmentController
 
         try {
             $data = DB::transaction(function () use ($request, $company, $report, $input, $id, $directory, $filename, $key): array {
-                $locked = WorkOrderAccess::lockCompany($company);
-                $actor = WorkOrderAccess::membership($request, $locked);
+                $locked = CompanyAccess::lockCompany($company);
+                $actor = CompanyAccess::operationalMembership($request, $locked);
                 $record = WorkReportAccess::record($locked, $actor, $report, true);
                 $this->ensureEditable($record, $actor, $request);
                 $this->ensureCapacity($record, $input['size']);
@@ -104,8 +103,8 @@ class WorkReportAttachmentController
     public function remove(Request $request, Company $company, string $report, string $attachment): JsonResponse
     {
         $data = DB::transaction(function () use ($request, $company, $report, $attachment): array {
-            $locked = WorkOrderAccess::lockCompany($company);
-            $actor = WorkOrderAccess::membership($request, $locked);
+            $locked = CompanyAccess::lockCompany($company);
+            $actor = CompanyAccess::operationalMembership($request, $locked);
             $record = WorkReportAccess::record($locked, $actor, $report, true);
             $this->ensureEditable($record, $actor, $request);
             $file = $this->active($record)->where('public_id', $attachment)->firstOrFail();
@@ -129,7 +128,7 @@ class WorkReportAttachmentController
 
     public function download(Request $request, Company $company, string $report, string $attachment): StreamedResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $record = WorkReportAccess::record($company, $actor, $report);
         $file = $this->active($record)->where('public_id', $attachment)->firstOrFail();
         $storage = $this->storage();

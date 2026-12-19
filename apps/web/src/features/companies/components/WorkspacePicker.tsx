@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 
 import { companyApi } from '../api/companyApi'
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
-import { useRemoteResource } from '../hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import { Pagination, RemotePanel, RoleBadges } from './CompanyUi'
 
 export function WorkspacePicker() {

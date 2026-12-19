@@ -34,6 +34,16 @@ describe('public landing page', () => {
     }
   })
 
+  it('provides a localized keyboard shortcut to the main content', async () => {
+    mount()
+    await userEvent.tab()
+    expect(screen.getByRole('link', { name: 'Zum Hauptinhalt springen' })).toHaveFocus()
+    await userEvent.keyboard('{Enter}')
+    expect(screen.getByRole('main')).toHaveFocus()
+    await userEvent.selectOptions(screen.getByLabelText('Sprache'), 'en')
+    expect(screen.getByRole('link', { name: 'Skip to main content' })).toBeInTheDocument()
+  })
+
   it('links to registration, sign-in and account-free request tracking', () => {
     mount()
     expect(screen.getByRole('link', { name: dePublicPortal.register })).toHaveAttribute(

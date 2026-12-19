@@ -7,7 +7,7 @@ import { Link, useOutletContext } from 'react-router'
 import { AuthButton, AuthField } from '@/features/auth/components/AuthControls'
 import { useAuth } from '@/features/auth/hooks/useAuth'
 import { PageHeader, Pagination, RemotePanel } from '@/features/companies/components/CompanyUi'
-import { useRemoteResource } from '@/features/companies/hooks/useRemoteResource'
+import { useRemoteResource } from '@/shared/hooks/useRemoteResource'
 import type { Workspace } from '@/features/companies/types/companies'
 
 import { serviceRequestApi } from '../api/serviceRequestApi'

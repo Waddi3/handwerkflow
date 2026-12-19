@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\WorkOrders\Support;
 
-use App\Modules\Companies\Enums\CompanyRole;
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
-use App\Modules\Companies\Models\CompanyMembershipRole;
 use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Scheduling\Support\SchedulingGuard;
 use App\Modules\ServiceRequests\Enums\ServiceRequestStatus;
@@ -15,40 +13,12 @@ use App\Modules\Technicians\Support\TechnicianAccess;
 use App\Modules\WorkOrders\Enums\WorkOrderStatus;
 use App\Modules\WorkOrders\Models\WorkOrder;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
 
 final class WorkOrderAccess
 {
-    public static function membership(Request $request, Company $company, bool $managerOnly = false): CompanyMembership
-    {
-        $membership = CompanyAccess::activeMembership(CompanyAccess::verifiedUser($request), $company)->load('roles');
-        abort_unless(self::manager($membership) || (! $managerOnly && self::technician($membership)), 403);
-
-        return $membership;
-    }
-
-    public static function manager(CompanyMembership $membership): bool
-    {
-        return $membership->roles->contains(
-            static fn (CompanyMembershipRole $role): bool => in_array($role->role, [CompanyRole::CompanyAdmin, CompanyRole::Dispatcher], true)
-        );
-    }
-
-    public static function technician(CompanyMembership $membership): bool
-    {
-        return $membership->roles->contains(
-            static fn (CompanyMembershipRole $role): bool => $role->role === CompanyRole::Technician
-        );
-    }
-
     public static function assigned(CompanyMembership $membership, WorkOrder $record): bool
     {
-        return self::technician($membership) && (string) $record->assigned_membership_id === (string) $membership->getKey();
-    }
-
-    public static function lockCompany(Company $company): Company
-    {
-        return Company::query()->whereKey($company->getKey())->lockForUpdate()->firstOrFail();
+        return CompanyAccess::technician($membership) && (string) $record->assigned_membership_id === (string) $membership->getKey();
     }
 
     /** @return Builder<WorkOrder> */
@@ -56,7 +26,7 @@ final class WorkOrderAccess
     {
         $query = WorkOrder::query()->where('company_id', $company->getKey());
 
-        if (! self::manager($membership)) {
+        if (! CompanyAccess::manager($membership)) {
             $query->where('assigned_membership_id', $membership->getKey());
         }
 
@@ -87,13 +57,13 @@ final class WorkOrderAccess
 
     public static function editable(WorkOrder $record, CompanyMembership $membership): bool
     {
-        return self::manager($membership) && self::parentReady($record)
+        return CompanyAccess::manager($membership) && self::parentReady($record)
             && in_array($record->status, [WorkOrderStatus::Unassigned, WorkOrderStatus::Assigned], true);
     }
 
     public static function assignable(WorkOrder $record, CompanyMembership $membership): bool
     {
-        return self::manager($membership) && self::parentReady($record)
+        return CompanyAccess::manager($membership) && self::parentReady($record)
             && (in_array($record->status, [WorkOrderStatus::Unassigned, WorkOrderStatus::Assigned], true)
                 || ($record->status === WorkOrderStatus::OnHold && $record->held_from_status === WorkOrderStatus::Assigned));
     }

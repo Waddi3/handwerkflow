@@ -68,3 +68,6 @@ jobs:
 
       - name: Build production application
         run: npm run build
+
+      - name: Check initial asset budgets
+        run: npm run analyze:bundle

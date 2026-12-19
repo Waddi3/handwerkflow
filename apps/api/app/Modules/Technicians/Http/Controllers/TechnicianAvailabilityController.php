@@ -157,7 +157,7 @@ class TechnicianAvailabilityController
 
     private function lockRecord(Request $request, Company $company, string $technician): TechnicianProfile
     {
-        $locked = TechnicianAccess::lockCompany($company);
+        $locked = CompanyAccess::lockCompany($company);
         $actor = TechnicianAccess::membership($request, $locked);
         abort_unless(TechnicianAccess::administrator($actor), 403);
 

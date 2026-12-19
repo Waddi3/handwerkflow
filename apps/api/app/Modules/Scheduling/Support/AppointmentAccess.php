@@ -6,8 +6,8 @@ namespace App\Modules\Scheduling\Support;
 
 use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Models\CompanyMembership;
+use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Scheduling\Models\Appointment;
-use App\Modules\WorkOrders\Support\WorkOrderAccess;
 use Illuminate\Database\Eloquent\Builder;
 
 final class AppointmentAccess
@@ -18,7 +18,7 @@ final class AppointmentAccess
         $query = Appointment::query()->where('company_id', $company->getKey())
             ->with(['workOrder.serviceRequest', 'technician.membership.user']);
 
-        if ($mine || ! WorkOrderAccess::manager($actor)) {
+        if ($mine || ! CompanyAccess::manager($actor)) {
             $query->whereHas('technician', fn ($query) => $query->where('company_membership_id', $actor->getKey()))
                 ->whereHas('workOrder', fn ($query) => $query->where('assigned_membership_id', $actor->getKey()));
         }

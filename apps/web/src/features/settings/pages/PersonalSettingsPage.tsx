@@ -86,7 +86,6 @@ function ProfileForm({ user }: { user: AuthUser }) {
             autoComplete="family-name"
             maxLength={100}
             defaultValue={user.last_name}
-            required
             error={failure?.fieldErrors.last_name?.length ? auth.invalidName : undefined}
           />
           <AuthField
@@ -112,7 +111,7 @@ function PreferencesForm({ user }: { user: AuthUser }) {
   const copy = useSettingsCopy()
   const auth = useAuthCopy()
   const { refresh } = useAuth()
-  const { locale, theme } = usePreferences()
+  const { locale, theme, setLocale, setTheme } = usePreferences()
   const { pending, failure, run } = useAuthAction()
   const [saved, setSaved] = useState(false)
 
@@ -129,6 +128,8 @@ function PreferencesForm({ user }: { user: AuthUser }) {
     setSaved(false)
     void run(async () => {
       await settingsApi.updatePreferences({ locale: selectedLocale, theme: selectedTheme })
+      setLocale(selectedLocale)
+      setTheme(selectedTheme)
       await refresh()
       setSaved(true)
     })

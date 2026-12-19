@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Notifications\Support;
 
 use App\Modules\Companies\Models\CompanyMembership;
-use App\Modules\WorkOrders\Support\WorkOrderAccess;
+use App\Modules\Companies\Support\CompanyAccess;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -14,8 +14,8 @@ final class NotificationInbox
     public static function query(CompanyMembership $actor): Builder
     {
         $memberId = $actor->getKey();
-        $manager = WorkOrderAccess::manager($actor);
-        $technician = WorkOrderAccess::technician($actor);
+        $manager = CompanyAccess::manager($actor);
+        $technician = CompanyAccess::technician($actor);
         $query = DB::table('workspace_notifications')
             ->where('company_id', $actor->company_id)
             ->where('recipient_membership_id', $memberId);

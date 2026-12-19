@@ -8,7 +8,6 @@ use App\Modules\Companies\Models\Company;
 use App\Modules\Companies\Support\CompanyAccess;
 use App\Modules\Dashboard\Support\PlatformDashboard;
 use App\Modules\Dashboard\Support\WorkspaceDashboard;
-use App\Modules\WorkOrders\Support\WorkOrderAccess;
 use App\Shared\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,12 +24,12 @@ class DashboardController
 
     public function workspace(Request $request, Company $company): JsonResponse
     {
-        $actor = WorkOrderAccess::membership($request, $company);
+        $actor = CompanyAccess::operationalMembership($request, $company);
         $request->validate(['scope' => ['sometimes', 'required', Rule::in(['company', 'mine'])]]);
         $scope = $request->string('scope')->toString();
-        $mine = $scope === 'mine' || ($scope === '' && ! WorkOrderAccess::manager($actor));
+        $mine = $scope === 'mine' || ($scope === '' && ! CompanyAccess::manager($actor));
 
-        abort_unless($mine ? WorkOrderAccess::technician($actor) : WorkOrderAccess::manager($actor), 403);
+        abort_unless($mine ? CompanyAccess::technician($actor) : CompanyAccess::manager($actor), 403);
 
         return ApiResponse::success(data: WorkspaceDashboard::build($company, $actor, $mine));
     }

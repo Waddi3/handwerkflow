@@ -141,6 +141,20 @@ describe('settings pages', () => {
     })
     expect(settingsApi.updatePreferences).not.toHaveBeenCalled()
   })
+  it('allows an account without a family name to update its first name', async () => {
+    mount('/app/settings', { ...account, last_name: '', google_linked: true, has_password: false })
+    const name = screen.getByLabelText(deAuth.firstName)
+    expect(screen.getByLabelText(deAuth.lastName)).not.toBeRequired()
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Alex')
+    await userEvent.click(screen.getByRole('button', { name: deSettings.saveProfile }))
+    await waitFor(() =>
+      expect(settingsApi.updateProfile).toHaveBeenCalledWith({
+        first_name: 'Alex',
+        last_name: '',
+      }),
+    )
+  })
   it('saves explicit account preferences and refreshes the session', async () => {
     mount('/app/settings')
     await userEvent.selectOptions(screen.getByLabelText(deAuth.language), 'en')
@@ -148,6 +162,8 @@ describe('settings pages', () => {
     await userEvent.click(screen.getByRole('button', { name: deSettings.savePreferences }))
     await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
     expect(settingsApi.updatePreferences).toHaveBeenCalledWith({ locale: 'en', theme: 'dark' })
+    await waitFor(() => expect(document.documentElement.lang).toBe('en'))
+    expect(document.documentElement).toHaveClass('dark')
   })
   it('restores saved preferences when a verified account is loaded', async () => {
     mount('/app/settings', { ...account, preferences: { locale: 'en', theme: 'dark' } })

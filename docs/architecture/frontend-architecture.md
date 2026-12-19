@@ -118,22 +118,20 @@ The router is configured in:
 src/app/router/index.tsx
 ```
 
-Current routes:
+Route composition lives in `src/app/router/routes.tsx` and the browser
+router is initialized in `src/app/router/index.tsx`. Public, authentication,
+platform and workspace routes use nested layouts and role-aware gates.
 
-| Route | Component    |
-| ----- | ------------ |
-| /     | HomePage     |
-| *     | NotFoundPage |
+Pages and heavier layouts are loaded with static dynamic imports and
+React.lazy/Suspense. Each lazy element has a localized loading state.
+A root route error boundary offers explicit reload or home navigation
+without displaying internal exception details. The application does not
+automatically retry failed chunks in a reload loop.
 
-Planned routing capabilities include:
-
-- Public routes
-- Authentication routes
-- Protected routes
-- Role-aware navigation
-- Nested layouts
-- Route-level error handling
-- Lazy-loaded pages
+Landing and not-found pages remain part of the initial route graph.
+Use `npm run build && npm run analyze:bundle` to measure the initial
+static JavaScript dependency graph separately from deferred chunks.
+The backend remains responsible for authorization and tenant isolation.
 
 Production hosting must support SPA fallback routing.
 

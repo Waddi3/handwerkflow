@@ -62,14 +62,20 @@ beforeEach(() => {
 })
 
 describe('invitation acceptance', () => {
-  it('captures the invitation before sending a guest to sign in', async () => {
-    renderInvitation({ status: 'guest', user: null }, `/invitations/accept?token=${token}`)
-    const link = await screen.findByRole('link', { name: 'Anmelden' })
-    expect(readPendingInvitation()).toBe(token)
-    await userEvent.click(link)
-    expect(await screen.findByText('Login entry')).toBeVisible()
-    expect(readPendingInvitation()).toBe(token)
-  })
+  it.each(['?', '#'])(
+    'captures a %s invitation before sending a guest to sign in',
+    async (separator) => {
+      renderInvitation(
+        { status: 'guest', user: null },
+        `/invitations/accept${separator}token=${token}`,
+      )
+      const link = await screen.findByRole('link', { name: 'Anmelden' })
+      expect(readPendingInvitation()).toBe(token)
+      await userEvent.click(link)
+      expect(await screen.findByText('Login entry')).toBeVisible()
+      expect(readPendingInvitation()).toBe(token)
+    },
+  )
 
   it('does not let an unverified user accept a pending invitation', () => {
     rememberInvitation(token)

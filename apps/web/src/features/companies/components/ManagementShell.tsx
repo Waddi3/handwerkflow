@@ -10,6 +10,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth'
 import { useSettingsCopy } from '@/features/settings/hooks/useSettingsCopy'
 import { useAuthAction } from '@/features/auth/hooks/useAuthAction'
 import { BrandLink } from '@/shared/components/ui/BrandLink'
+import { SkipToContent } from '@/shared/components/ui/SkipToContent'
 import { MobileAppDownload } from '@/shared/components/ui/MobileAppDownload'
 
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
@@ -50,6 +51,7 @@ export function ManagementShell({
 
   return (
     <div className="management-shell">
+      <SkipToContent />
       <aside
         className="management-sidebar"
         onKeyDown={(event) => {
@@ -123,7 +125,7 @@ export function ManagementShell({
             <PreferencesControls />
           </div>
         </header>
-        <main className="management-content">
+        <main className="management-content" id="main-content" tabIndex={-1}>
           {failure && <AuthAlert>{companyErrorMessage(failure, copy)}</AuthAlert>}
           {children}
         </main>
