@@ -17,6 +17,11 @@ natively on the development machine.
 - Default port: 5432
 - Volume: handwerkflow_postgres_data
 
+For a fresh checkout, use the [local bootstrap](local-setup.md). An alternate
+Compose project name and loopback port create an independent named volume
+without changing the normal development database. The test database name and
+role remain fixed.
+
 ## Database Environments
 
 | Environment | Database          | Username          |
@@ -52,6 +57,11 @@ scripts from:
 
 The initialization script creates the testing database,
 creates its dedicated role, and configures permissions.
+
+The initialization script is executable so it runs in its own shell.
+The Compose health check uses TCP rather than the temporary initialization
+server's Unix socket. The bootstrap separately verifies real credentials and
+test role permissions before running migrations.
 
 Initialization scripts run only when PostgreSQL
 initializes an empty data directory.
