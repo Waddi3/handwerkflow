@@ -86,3 +86,7 @@ Desktop.ini
 *.tmp
 *.log
 *.bak
+
+# Python development tooling
+__pycache__/
+*.pyc

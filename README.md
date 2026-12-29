@@ -75,6 +75,20 @@ The project is being developed incrementally, with a focus on
 maintainability, security, scalability, and professional
 software engineering practices.
 
+## Local Quick Start
+
+With PHP 8.5, Composer 2, Node.js 24, Python 3.10+ and local Docker Compose
+installed, run from a fresh checkout:
+
+```bash
+python3 scripts/bootstrap-local.py
+```
+
+Then start the API (`cd apps/api && composer dev`) and web application
+(`cd apps/web && npm run dev`) in separate terminals. Open
+`http://127.0.0.1:5173`. Existing checkouts should keep their current environment
+and database volume; see [Local Development Setup](docs/development/local-setup.md).
+
 ## Documentation
 
 - [Local Development Setup](docs/development/local-setup.md)

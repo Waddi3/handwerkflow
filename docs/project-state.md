@@ -7,8 +7,8 @@
 3. Product Design & UX — Complete
 4. Backend Development — MVP complete; local quality gates passed
 5. Frontend Development — Web MVP complete; local quality gates passed
-6. Testing & Security — Local quality gates passed; CI and deployment acceptance pending
-7. Development Environment & Documentation — Partial
+6. Testing & Security — Local quality gates and CI passed; deployment acceptance pending
+7. Development Environment & Documentation — In progress
 8. Deployment & Demo — Pending
 9. Mobile Application — Pending
 10. Portfolio & Career Preparation — Pending
@@ -43,8 +43,10 @@
 - Final local quality gate: 382 backend tests (3030 assertions), 275 frontend tests (50 test files), Pint (232 files), PHPStan, Prettier, ESLint, TypeScript, production build and bundle budgets passed. Total: 657 automated tests passed.
 - Initial JavaScript bundle reduced from 681.38 kB to 430.78 kB (36.8% reduction).
 - Deployment acceptance pending: public HTTPS authentication links, verification across different networks, Outlook/Hotmail delivery investigation, transactional email visual review and branded verification success page.
-- Next: merge Phase 6 after successful CI, then begin Phase 7 — Documentation, Docker, CI/CD and Live Demo preparation.
-- Current branch: feat/web-mvp-final-review.
+- Phase 6 merged into main (user-reported successful CI and merge; source baseline f08f856).
+- Phase 7.1: fresh-checkout local bootstrap, independent Compose project/port support, generated local/test environments, database identity and privilege checks, setup-tool regression tests and updated local development documentation implemented. Fresh Docker-backed setup acceptance is pending.
+- Next: validate Phase 7.1 on an isolated fresh checkout, then implement realistic demo seed data.
+- Current branch: feat/development-environment.
 
 ## Permanent Requirements
 
@@ -65,3 +67,11 @@
 - Provide exact file paths and modification instructions.
 - Avoid unnecessary documentation and approval stages.
 - Use feature branches, pull requests and CI.
+
+## Phase 7.1 — Development Environment
+
+- Automated fresh-checkout bootstrap implemented.
+- Isolated Docker and database setup validated.
+- 14 bootstrap, 382 backend and 275 frontend tests passed.
+- Production build and HTTP health checks passed.
+- Next: Phase 7.2 — Realistic Demo Data & Seeders.
