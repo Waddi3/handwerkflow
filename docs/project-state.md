@@ -75,3 +75,10 @@
 - 14 bootstrap, 382 backend and 275 frontend tests passed.
 - Production build and HTTP health checks passed.
 - Next: Phase 7.2 — Realistic Demo Data & Seeders.
+
+## Phase 7.2 — Private local demo
+
+- Opt-in LocalDemoSeeder and integration tests added. See docs/development/local-demo.md.
+- Local quality checks passed: 384 backend tests, 3070 assertions, Pint, PHPStan and Composer audit.
+- Isolated demo database and manual role-based browser validation completed.
+- Next: Phase 7.3 — Public Demo Experience.
