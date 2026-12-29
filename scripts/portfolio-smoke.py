@@ -30,7 +30,7 @@ def docker(*args, env=None, capture=False, check=True):
     return (proc.stdout or '').strip()
 
 
-def build():
+def build(image=IMAGE):
     # Only export versioned inputs, never local env, cache, storage or dependency trees.
     tracked = subprocess.check_output(['git', 'ls-files', '-z', 'apps/api', 'apps/web'], cwd=ROOT).decode().split('\0')
     with tempfile.TemporaryDirectory() as tmp:
@@ -44,7 +44,7 @@ def build():
             dest = Path(tmp) / name
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, dest)
-        docker('build', '-t', IMAGE, '-f', str(Path(tmp) / FOLDER / 'Dockerfile'), tmp)
+        docker('build', '-t', image, '-f', str(Path(tmp) / FOLDER / 'Dockerfile'), tmp)
 
 
 def env_args(values):
@@ -63,7 +63,7 @@ def guards(web):
     print('PASS: startup configuration and six unsafe overrides.')
 
 
-def probe(app):
+def probe(app, all_roles=False):
     for _ in range(30):
         cert = docker('exec', app, 'sh', '-c',
                       'test -s /tmp/server.conf && cat /tmp/portfolio.crt', capture=True, check=False)
@@ -84,7 +84,7 @@ def probe(app):
             h['X-XSRF-TOKEN'] = urllib.parse.unquote(next(c.value for c in jar if c.name=='XSRF-TOKEN'))
         req = urllib.request.Request(BASE+path, headers=h, data=None if data is None else json.dumps(data).encode())
         try:
-            response = opener.open(req,timeout=45)
+            response = opener.open(req,timeout=120 if all_roles else 45)
         except urllib.error.HTTPError as error:
             response = error
         with response:
@@ -116,11 +116,20 @@ def probe(app):
     if not any(k.lower() == 'httponly' for k in cookies['hwf_portfolio']._rest):
         raise RuntimeError('Session lacks HttpOnly')
     print('PASS: verified HTTPS, Host rejection, CSP and secure host-only cookies.')
-    visit = json.loads(call('/api/v1/public/demo',201,{'role':'admin'}))
+    started = time.monotonic()
+    try:
+        visit = json.loads(call('/api/v1/public/demo',201,{'role':'admin'}))
+    finally:
+        print(f'Demo POST elapsed: {time.monotonic()-started:.2f}s')
     h = {'X-Demo-Visit':visit['token'],'X-Demo-Role':'admin'}
-    call('/api/v1/companies/'+visit['company']+'/dashboard',200,headers=h)
-    call('/api/v1/platform/dashboard',403,headers=h)
-    call('/api/v1/public/demo/exit',200,{},h)
+    try:
+        for role in (('admin','dispatcher','technician') if all_roles else ('admin',)):
+            call('/api/v1/companies/'+visit['company']+'/dashboard',200,
+                 headers={**h,'X-Demo-Role':role})
+            print('PASS: dashboard:',role)
+        call('/api/v1/platform/dashboard',403,headers=h)
+    finally:
+        call('/api/v1/public/demo/exit',200,{},h)
     call('/api/v1/auth/me',401,headers=h)
     print('PASS: SPA, database, CSRF, visit, dashboard, platform denial and exit.')
 

@@ -48,7 +48,11 @@ final class Sandbox
                 self::removeExpired(2);
                 abort_if(DB::table('demo_visits')->count() >= 30, 429);
                 Carbon::setTestNow($today->copy()->subDays(28)->utc());
-                $company = (new SampleCompany)->shop(0, $today, Hash::make(bin2hex(random_bytes(32))), 'v'.bin2hex(random_bytes(10)));
+                $hash = Hash::make(bin2hex(random_bytes(32)));
+                $prefix = 'v'.bin2hex(random_bytes(10));
+                $company = config('sandbox.batch')
+                    ? VisitBatch::build($today, $hash, $prefix)
+                    : (new SampleCompany)->shop(0, $today, $hash, $prefix);
                 DB::table('demo_visits')->insert([
                     'digest' => hash('sha256', $token), 'company_id' => $company->getKey(), 'expires_at' => $expiry,
                 ]);

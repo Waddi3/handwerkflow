@@ -28,7 +28,8 @@ COPY --from=web /build/dist/ /srv/web/
 COPY infrastructure/portfolio/nginx.conf /etc/hwf.conf
 COPY infrastructure/portfolio/start.sh /usr/local/bin/hwf-start
 RUN chown -R www-data:www-data storage bootstrap/cache && chmod 755 /usr/local/bin/hwf-start
-ENV APP_ENV=production APP_DEBUG=false MAIL_MAILER=array HWF_SANDBOX=true \
+RUN php -r 'if (!extension_loaded("pdo_sqlite")) exit(1);'
+ENV HWF_BATCH_VISIT=true APP_ENV=production APP_DEBUG=false MAIL_MAILER=array HWF_SANDBOX=true \
     DB_CONNECTION=pgsql DB_DATABASE=handwerkflow_demo LOG_CHANNEL=stderr LOG_LEVEL=warning \
     SESSION_COOKIE=hwf_portfolio SESSION_LIFETIME=20 SESSION_DRIVER=database \
     SESSION_ENCRYPT=true SESSION_SECURE_COOKIE=true SESSION_HTTP_ONLY=true \

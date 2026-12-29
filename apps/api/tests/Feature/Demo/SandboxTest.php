@@ -5,13 +5,50 @@ declare(strict_types=1);
 namespace Tests\Feature\Demo;
 
 use App\Demo\Sandbox;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 final class SandboxTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_batched_visits_preserve_links_and_bound_postgres_queries(): void
+    {
+        if (! extension_loaded('pdo_sqlite')) {
+            $this->markTestSkipped('Batch mode requires pdo_sqlite; enforced in the portfolio image.');
+        }
+        config(['sandbox.enabled' => true, 'sandbox.batch' => true, 'mail.default' => 'array']);
+        $db = DB::connection();
+        $url = '/api/v1/public/demo';
+        $a = $this->postJson($url, ['role' => 'admin'])->assertCreated()->json();
+        $count = 0;
+        $db->listen(function (QueryExecuted $event) use (&$count, $db): void {
+            if ($event->connection === $db) {
+                $count++;
+            }
+        });
+        $b = $this->postJson($url, ['role' => 'admin'])->assertCreated()->json();
+        $this->assertLessThan(55, $count);
+        $this->assertNotSame($a['company'], $b['company']);
+        $this->assertDatabaseCount('users', 16);
+        $this->assertDatabaseCount('customers', 20);
+        $this->assertDatabaseCount('service_requests', 34);
+        $this->assertDatabaseCount('work_orders', 28);
+        $this->assertDatabaseCount('work_reports', 16);
+        $this->assertGreaterThan(0, $db->table('workspace_notifications')->count());
+        foreach (array_keys(Sandbox::ROLES) as $role) {
+            $this->withHeaders(['X-Demo-Visit' => $b['token'], 'X-Demo-Role' => $role])
+                ->getJson('/api/v1/companies/'.$b['company'].'/dashboard')->assertOk();
+        }
+        $this->getJson('/api/v1/companies/'.$a['company'].'/dashboard')->assertNotFound();
+        $this->travel(21)->minutes();
+        Sandbox::purge();
+        $this->assertDatabaseCount('users', 0);
+        $this->assertDatabaseCount('companies', 0);
+    }
 
     public function test_default_installation_never_issues_visits(): void
     {

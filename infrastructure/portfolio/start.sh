@@ -53,8 +53,16 @@ fi
 : "${APP_KEY:?}" "${DB_HOST:?}" "${DB_PASSWORD:?}" "${DB_USERNAME:?}" "${APP_URL:?}"
 [[ "$APP_ENV:$APP_DEBUG:$MAIL_MAILER:$HWF_SANDBOX:$DB_CONNECTION:$DB_DATABASE" == production:false:array:true:pgsql:handwerkflow_demo ]] || exit 65
 [[ -z "${DB_URL:-}" && "${FRONTEND_URL:-}" == "$APP_URL" ]] || exit 65
-# This phase deliberately allows only a private, disposable local deployment.
-[[ "${HWF_LOCAL_SMOKE:-}" == 1 && "$DB_HOST" == pg && "$APP_URL" == https://127.0.0.1:18082 ]] || exit 66
+[[ "${HWF_LOCAL_SMOKE:-}" == 1 && "$APP_URL" == https://127.0.0.1:18082 ]] || exit 66
+if [[ "$1" == neon-smoke ]]; then
+    [[ "$DB_USERNAME" == hwf_runtime && "${DB_SSLMODE:-}" == verify-full ]] || exit 66
+    export PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt PGCONNECT_TIMEOUT=12
+    HWF_LOCAL_SMOKE='' HWF_PREVIEW=locked RENDER_EXTERNAL_HOSTNAME=handwerkflow-preview.onrender.com \
+        /usr/local/bin/hwf-start db-check
+    set -- serve
+else
+    [[ "$DB_HOST" == pg ]] || exit 66
+fi
 [[ "$SESSION_SECURE_COOKIE:$SESSION_HTTP_ONLY:$SESSION_ENCRYPT:$SESSION_DRIVER" == true:true:true:database ]] || exit 65
 [[ -z "${SESSION_DOMAIN:-}" && "${SANCTUM_STATEFUL_DOMAINS:-}" == 127.0.0.1:18082 ]] || exit 65
 [[ "${DB_PORT:-5432}" == 5432 && "$SESSION_COOKIE" == hwf_portfolio ]] || exit 65

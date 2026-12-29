@@ -112,3 +112,13 @@ Startup guards and local HTTPS Docker smoke tests passed, including six unsafe c
 ## Phase 8.4 — cloud configuration preflight
 
 Locked preview template and isolated checks prepared. Local Docker validation passed, including locked preview, readiness, route isolation and five configuration guards. Public deployment pending. See docs/deployment/cloud-preflight.md.
+
+## Phase 8.5 — Neon demo database
+
+Runtime TLS check and role configuration confirmed by operator. Initial schema migration completed: 21 migrations and 31 tables. Runtime table permissions configured and selected privileges verified.
+- PostgreSQL runtime and migration roles separated.
+- Batched demo provisioning implemented with ephemeral in-memory staging and transactional PostgreSQL writes.
+- Local Docker smoke passed: demo provisioning 0.56 seconds.
+- Neon integration passed over VPN: demo provisioning 25.82 seconds, all three role dashboards, platform access denial and session exit verified.
+- Quality checks passed: 388 backend tests, 281 frontend tests and 14 environment tests.
+- Public deployment, cleanup monitoring and hosted performance acceptance remain pending. See docs/deployment/neon-first-migration.md.
