@@ -1,3 +1,4 @@
+import { sandbox } from '@/features/demo/visit'
 import { Suspense } from 'react'
 import type { ReactElement } from 'react'
 import { Navigate, Outlet } from 'react-router'
@@ -19,6 +20,7 @@ import { RouteErrorPage, RoutePending } from './RouteFeedback'
 import {
   AccountAccessPage,
   DemoPage,
+  FullDemo,
   ForgotPasswordPage,
   LoginPage,
   ProfilePage,
@@ -76,7 +78,7 @@ export const routes: RouteObject[] = [
     children: [
       {
         path: '/',
-        element: <HomePage />,
+        element: sandbox ? page(<FullDemo />) : <HomePage />,
       },
       { path: '/demo', element: page(<DemoPage />) },
       {

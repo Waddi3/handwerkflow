@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Demo\Sandbox;
 use App\Modules\Auth\Http\Controllers\CurrentUserController;
 use App\Modules\Auth\Http\Controllers\ForgotPasswordController;
 use App\Modules\Auth\Http\Controllers\LoginController;
@@ -15,6 +16,8 @@ use App\Shared\Http\Controllers\HealthController;
 use App\Shared\Http\Responses\ApiResponse;
 use App\Shared\Routing\ModuleRouteRegistry;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function (): JsonResponse {
@@ -80,3 +83,15 @@ Route::prefix('auth')
             ])
             ->name('password.reset');
     });
+
+Route::post('public/demo', [Sandbox::class, 'start'])
+    ->middleware('throttle:5,1,demo-start')->name('demo.start');
+
+Route::post('public/demo/exit', function (Request $request): JsonResponse {
+    Sandbox::check();
+    DB::table('demo_visits')
+        ->where('digest', hash('sha256', (string) $request->header('X-Demo-Visit')))
+        ->update(['expires_at' => now()]);
+
+    return response()->json(['ended' => true]);
+})->middleware('auth:sanctum')->name('demo.exit');

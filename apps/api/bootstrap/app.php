@@ -1,5 +1,6 @@
 <?php
 
+use App\Demo\DemoFence;
 use App\Shared\Http\Exceptions\ApiExceptionRenderer;
 use App\Shared\Http\Middleware\SecurityResponseHeaders;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(SecurityResponseHeaders::class);
         $middleware->statefulApi();
+        $middleware->api(prepend: [DemoFence::class]);
+        $middleware->web(prepend: [DemoFence::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Cover exceptions rendered before or outside the normal route middleware.

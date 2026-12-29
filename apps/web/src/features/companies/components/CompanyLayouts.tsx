@@ -1,3 +1,4 @@
+import { sandbox } from '@/features/demo/visit'
 import {
   Building2,
   ClipboardCheck,
@@ -180,7 +181,7 @@ function AuthorizedWorkspaceLayout({ workspace: initialWorkspace }: { workspace:
           },
         ]
       : []),
-    ...(workspace.roles.includes('company_admin')
+    ...(!sandbox && workspace.roles.includes('company_admin')
       ? [
           { to: `${base}/members`, label: copy.team, icon: UsersRound },
           { to: `${base}/invitations`, label: copy.invitations, icon: Mail, end: true },

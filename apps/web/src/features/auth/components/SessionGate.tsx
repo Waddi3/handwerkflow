@@ -1,3 +1,4 @@
+import { sandbox } from '@/features/demo/visit'
 import { LoaderCircle } from 'lucide-react'
 import { Navigate, Outlet } from 'react-router'
 
@@ -59,7 +60,7 @@ export function RequireSession() {
   }
 
   if (session.status === 'guest') {
-    return <Navigate to="/login" replace />
+    return <Navigate to={sandbox ? '/' : '/login'} replace />
   }
 
   return <Outlet />
