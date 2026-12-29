@@ -122,3 +122,13 @@ Runtime TLS check and role configuration confirmed by operator. Initial schema m
 - Neon integration passed over VPN: demo provisioning 25.82 seconds, all three role dashboards, platform access denial and session exit verified.
 - Quality checks passed: 388 backend tests, 281 frontend tests and 14 environment tests.
 - Public deployment, cleanup monitoring and hosted performance acceptance remain pending. See docs/deployment/neon-first-migration.md.
+
+## Phase 8.6 — private Render rehearsal
+
+- Phase 8.5 local checks passed: 388 backend, 281 web, 14 bootstrap tests.
+- Batched visit measured 0.56s locally and 25.82s over VPN to Neon; three role dashboards passed.
+- Locked default preserved. Private profile, explicit exit cleanup and startup feedback prepared.
+- Local targeted backend tests passed (5 tests, 59 assertions), frontend tests passed (281 tests), PHPStan, ESLint, TypeScript, production build and bundle analysis passed.
+- Docker portfolio smoke, locked preview and private proxy checks passed locally.
+- Local demo provisioning measured at 0.54 seconds.
+- Hosted Render acceptance, performance validation and independent expiry cleanup pending. No public release.

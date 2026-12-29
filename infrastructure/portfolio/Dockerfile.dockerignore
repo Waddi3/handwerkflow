@@ -27,3 +27,4 @@
 **/.git
 **/node_modules
 **/vendor
+!infrastructure/portfolio/private.conf

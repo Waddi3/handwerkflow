@@ -94,9 +94,16 @@ final class Sandbox
         self::removeExpired(30);
     }
 
-    private static function removeExpired(int $limit): void
+    public static function cleanEndedVisit(string $digest): void
+    {
+        self::check();
+        self::removeExpired(1, $digest);
+    }
+
+    private static function removeExpired(int $limit, ?string $digest = null): void
     {
         $expired = DB::table('demo_visits')->where('expires_at', '<=', now())
+            ->when($digest !== null, fn ($query) => $query->where('digest', $digest))
             ->orderBy('expires_at')->orderBy('company_id')->limit($limit)->pluck('company_id');
         foreach ($expired as $id) {
             DB::transaction(function () use ($id): void {

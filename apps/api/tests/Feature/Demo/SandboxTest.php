@@ -50,6 +50,19 @@ final class SandboxTest extends TestCase
         $this->assertDatabaseCount('companies', 0);
     }
 
+    public function test_private_exit_removes_only_the_ended_company(): void
+    {
+        config(['sandbox.enabled' => true, 'sandbox.cleanup_on_exit' => true, 'mail.default' => 'array']);
+        $url = '/api/v1/public/demo';
+        $a = $this->postJson($url, ['role' => 'admin'])->assertCreated()->json();
+        $b = $this->postJson($url, ['role' => 'technician'])->assertCreated()->json();
+        $this->withHeaders(['X-Demo-Visit' => $a['token'], 'X-Demo-Role' => 'admin'])
+            ->postJson($url.'/exit')->assertOk();
+        $this->assertDatabaseCount('users', 8);
+        $this->assertDatabaseMissing('companies', ['public_id' => $a['company']]);
+        $this->assertDatabaseHas('companies', ['public_id' => $b['company']]);
+    }
+
     public function test_default_installation_never_issues_visits(): void
     {
         config(['sandbox.enabled' => false]);

@@ -45,7 +45,7 @@ it('opens an isolated visit without asking for a password', async () => {
   expect(apiClient.post).toHaveBeenCalledWith(
     '/public/demo',
     { role: 'dispatcher' },
-    { timeout: 30000 },
+    { timeout: 60000 },
   )
   expect(enter).toHaveBeenCalledWith(
     expect.objectContaining({ role: 'dispatcher', company: 'a'.repeat(26) }),
@@ -57,5 +57,6 @@ it('allows retry without entering a workspace when provisioning fails', async ()
   vi.mocked(apiClient.post).mockRejectedValueOnce(new Error('busy'))
   await userEvent.click(screen.getByText(/Firmenadmin/))
   expect(await screen.findByRole('alert')).toBeVisible()
+  expect(apiClient.post).toHaveBeenCalledTimes(1)
   expect(enter).not.toHaveBeenCalled()
 })

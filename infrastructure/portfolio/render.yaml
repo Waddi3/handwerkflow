@@ -4,6 +4,7 @@ services:
     name: handwerkflow-preview
     runtime: docker
     plan: free
+    region: frankfurt
     autoDeployTrigger: "off"
     dockerContext: .
     dockerfilePath: ./infrastructure/portfolio/Dockerfile

@@ -89,9 +89,13 @@ Route::post('public/demo', [Sandbox::class, 'start'])
 
 Route::post('public/demo/exit', function (Request $request): JsonResponse {
     Sandbox::check();
+    $digest = hash('sha256', (string) $request->header('X-Demo-Visit'));
     DB::table('demo_visits')
-        ->where('digest', hash('sha256', (string) $request->header('X-Demo-Visit')))
+        ->where('digest', $digest)
         ->update(['expires_at' => now()]);
+    if (config('sandbox.cleanup_on_exit')) {
+        Sandbox::cleanEndedVisit($digest);
+    }
 
     return response()->json(['ended' => true]);
 })->middleware('auth:sanctum')->name('demo.exit');

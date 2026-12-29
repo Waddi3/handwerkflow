@@ -26,6 +26,7 @@ FROM runtime AS portfolio
 COPY --from=deps /srv/api/ /srv/api/
 COPY --from=web /build/dist/ /srv/web/
 COPY infrastructure/portfolio/nginx.conf /etc/hwf.conf
+COPY infrastructure/portfolio/private.conf /etc/hwf-private.conf
 COPY infrastructure/portfolio/start.sh /usr/local/bin/hwf-start
 RUN chown -R www-data:www-data storage bootstrap/cache && chmod 755 /usr/local/bin/hwf-start
 RUN php -r 'if (!extension_loaded("pdo_sqlite")) exit(1);'

@@ -34,7 +34,7 @@ def build(image=IMAGE):
     # Only export versioned inputs, never local env, cache, storage or dependency trees.
     tracked = subprocess.check_output(['git', 'ls-files', '-z', 'apps/api', 'apps/web'], cwd=ROOT).decode().split('\0')
     with tempfile.TemporaryDirectory() as tmp:
-        for name in tracked + [FOLDER + '/' + x for x in ('Dockerfile','Dockerfile.dockerignore','start.sh','nginx.conf')]:
+        for name in tracked + [FOLDER + '/' + x for x in ('Dockerfile','Dockerfile.dockerignore','start.sh','nginx.conf','private.conf')]:
             if not name:
                 continue
             path = ROOT / name

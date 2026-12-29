@@ -2,6 +2,24 @@
 set -euo pipefail
 cd /srv/api
 [[ "$PORT" =~ ^[1-9][0-9]{3,4}$ && "$PORT" -ge 1024 && "$PORT" -le 65535 && "$PORT" != 9000 ]] || exit 64
+# Opt-in protected rehearsal, never an anonymous public API.
+if [[ "${HWF_PREVIEW:-}" == private ]]; then
+    [[ "$1" == serve && -z "${HWF_LOCAL_SMOKE:-}${DB_URL:-}${DATABASE_URL:-}${MAIL_PASSWORD:-}${GOOGLE_CLIENT_SECRET:-}${SESSION_DOMAIN:-}" ]] || exit 66
+    [[ "${RENDER_EXTERNAL_HOSTNAME:-}" =~ ^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]\.onrender\.com$ ]] || exit 66
+    [[ "${HWF_GATE_PASSWORD:-}" =~ ^[A-Za-z0-9_-]{32,100}$ ]] || exit 66
+    [[ "$APP_ENV:$APP_DEBUG:$MAIL_MAILER:$HWF_SANDBOX:$HWF_BATCH_VISIT:$DB_CONNECTION:$DB_DATABASE" == production:false:array:true:true:pgsql:handwerkflow_demo ]] || exit 65
+    [[ "$SESSION_SECURE_COOKIE:$SESSION_HTTP_ONLY:$SESSION_ENCRYPT:$SESSION_DRIVER:$QUEUE_CONNECTION:$CACHE_STORE" == true:true:true:database:sync:database ]] || exit 65
+    [[ "${APP_KEY:-}" =~ ^base64:[A-Za-z0-9+/]{43}=$ ]] || exit 65
+    export APP_URL="https://$RENDER_EXTERNAL_HOSTNAME" FRONTEND_URL="https://$RENDER_EXTERNAL_HOSTNAME"
+    export SANCTUM_STATEFUL_DOMAINS="$RENDER_EXTERNAL_HOSTNAME" DB_USERNAME=hwf_runtime DB_PORT=5432
+    export DB_SSLMODE=verify-full PGSSLROOTCERT=/etc/ssl/certs/ca-certificates.crt PGCONNECT_TIMEOUT=12 LOG_CHANNEL=null
+    (umask 077; printf 'preview:' > /tmp/hwf-users
+     printf '%s\n' "$HWF_GATE_PASSWORD" | openssl passwd -6 -stdin >> /tmp/hwf-users)
+    unset HWF_GATE_PASSWORD
+    sed -e "s/__HOST__/$RENDER_EXTERNAL_HOSTNAME/g" -e "s/__PORT__/$PORT/g" /etc/hwf-private.conf > /tmp/server.conf
+    nginx -t -c /tmp/server.conf
+    HWF_PREVIEW=locked /usr/local/bin/hwf-start db-check
+else
 # Render preflight only. Never serve the SPA, PHP or migrations in this mode.
 if [[ -n "${HWF_PREVIEW:-}" ]]; then
     [[ "$HWF_PREVIEW" == locked && -z "${HWF_LOCAL_SMOKE:-}" ]] || exit 66
@@ -80,6 +98,7 @@ fi
 )
 sed "s/__PORT__/$PORT/g" /etc/hwf.conf > /tmp/server.conf
 nginx -t -c /tmp/server.conf
+fi
 php-fpm -t
 php-fpm -F &
 php_pid=$!
