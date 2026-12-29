@@ -102,5 +102,5 @@
 ## Phase 8.1 — Zero-cost portfolio architecture
 
 - Proposed deployment and release gates: docs/deployment/zero-cost.md.
-- Bounded expiry cleanup on sandbox provisioning added; verification pending.
-- Next: build and validate the isolated Docker runtime locally before any public deployment.
+- Bounded expiry cleanup verified locally: 5 demo tests, 77 assertions; Pint and PHPStan passed.
+- Phase 8.2: Docker image build and isolated container smoke tests passed locally, including SPA, database, CSRF, demo provisioning, dashboard access, platform denial and session exit. See docs/deployment/portfolio-container.md.
