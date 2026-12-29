@@ -106,3 +106,5 @@ export const WorkspaceLayout = lazy(() =>
     default: module.WorkspaceLayout,
   })),
 )
+
+export const FullDemo = lazy(() => import('@/features/demo/FullDemo'))

@@ -1,3 +1,4 @@
+import { sandbox } from '@/features/demo/visit'
 import { FilePenLine, RefreshCw } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -184,16 +185,18 @@ function ReportDetail({
           )}
         </section>
       </div>
-      <ReportAttachments
-        companyId={companyId}
-        reportId={record.id}
-        version={record.version}
-        canEdit={canWriteReports(workspace) && record.available_actions.includes('update')}
-        action={attachmentAction}
-        disabled={reviewAction.pending}
-        onUpdated={onUpdated}
-        onRefresh={onRefresh}
-      />
+      {!sandbox && (
+        <ReportAttachments
+          companyId={companyId}
+          reportId={record.id}
+          version={record.version}
+          canEdit={canWriteReports(workspace) && record.available_actions.includes('update')}
+          action={attachmentAction}
+          disabled={reviewAction.pending}
+          onUpdated={onUpdated}
+          onRefresh={onRefresh}
+        />
+      )}
       <section className="management-surface report-history request-history">
         <header className="management-section-header">
           <h2>{copy.history}</h2>

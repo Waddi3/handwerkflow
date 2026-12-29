@@ -87,3 +87,14 @@
 
 - Guest route /demo: browser-only workflow simulation with three roles, fictional jobs and a 20-minute lifetime. No backend impersonation or shared demo credentials.
 - No production writes or email actions in the demo. This is not a full workspace sandbox. TypeScript, ESLint, 279 frontend tests, production build and asset budgets passed. Manual cross-tab isolation verified.
+
+## Phase 7.4 — Isolated full workspace demo
+
+- Opt-in standalone deployment, private 20-minute company visits and role switching. Quick Demo remains separate.
+- Full interactive demo implemented and manually validated locally.
+- Role switching and visitor data isolation manually verified.
+- Expired demo cleanup verified against the isolated database.
+- Restricted team and invitation dashboard section hidden in sandbox mode.
+- Quality checks passed: 386 backend tests, 281 frontend tests, Pint, PHPStan, TypeScript, ESLint, production build and Composer audit.
+- Public deployment remains pending production security review.
+- Next: Production readiness and deployment preparation.

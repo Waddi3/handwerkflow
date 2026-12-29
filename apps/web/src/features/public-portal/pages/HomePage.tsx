@@ -1,3 +1,4 @@
+import { demoUrl } from '@/features/demo/visit'
 import { ArrowRight, CalendarDays, ClipboardCheck, ClipboardList, FileText } from 'lucide-react'
 import { Link } from 'react-router'
 
@@ -39,6 +40,16 @@ export default function HomePage() {
             <h1>{copy.heading}</h1>
             <p>{copy.intro}</p>
             <div className="landing-actions">
+              {demoUrl && /^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(demoUrl) && (
+                <a
+                  className="auth-button auth-button--secondary"
+                  href={demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {locale === 'en' ? 'Full demo' : 'Vollständige Demo'}
+                </a>
+              )}
               <Link className="auth-button auth-button--secondary" to="/demo">
                 {locale === 'en' ? 'Try demo' : 'Demo ausprobieren'}
               </Link>

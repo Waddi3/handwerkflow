@@ -1,3 +1,4 @@
+import { sandbox } from '@/features/demo/visit'
 import {
   CalendarDays,
   CircleCheck,
@@ -143,7 +144,7 @@ export function CompanyDashboardContent({
           },
         ]}
       />
-      {administrator && data.team && (
+      {!sandbox && administrator && data.team && (
         <div className="dashboard-team">
           <MetricGrid
             title={copy.teamTitle}

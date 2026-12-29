@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react'
+import { sandbox } from '@/features/demo/visit'
 import { LayoutGrid, LogOut, Menu, Settings, UserRound, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
@@ -15,6 +17,8 @@ import { MobileAppDownload } from '@/shared/components/ui/MobileAppDownload'
 
 import { useCompanyCopy } from '../hooks/useCompanyCopy'
 import { companyErrorMessage } from '../utils/companyErrors'
+
+const VisitBar = lazy(() => import('@/features/demo/FullDemo'))
 
 export interface ManagementNavItem {
   to: string
@@ -89,35 +93,42 @@ export function ManagementShell({
               ))}
             </nav>
           )}
-          <nav className="management-nav management-account-nav" aria-label={copy.account}>
-            <Link to="/app" onClick={closeMenu}>
-              <LayoutGrid size={19} strokeWidth={1.75} aria-hidden="true" />
-              {copy.workspaces}
-            </Link>
-            <Link to="/app/settings" onClick={closeMenu}>
-              <Settings size={19} strokeWidth={1.75} aria-hidden="true" />
-              {settingsCopy.personalTitle}
-            </Link>
-            <Link to="/app/profile" onClick={closeMenu}>
-              <UserRound size={19} strokeWidth={1.75} aria-hidden="true" />
-              {copy.signInMethods}
-            </Link>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => {
-                closeMenu()
-                void run(logout)
-              }}
-            >
-              <LogOut size={19} strokeWidth={1.75} aria-hidden="true" />
-              {copy.logout}
-            </button>
-          </nav>
-          <MobileAppDownload />
+          {!sandbox && (
+            <nav className="management-nav management-account-nav" aria-label={copy.account}>
+              <Link to="/app" onClick={closeMenu}>
+                <LayoutGrid size={19} strokeWidth={1.75} aria-hidden="true" />
+                {copy.workspaces}
+              </Link>
+              <Link to="/app/settings" onClick={closeMenu}>
+                <Settings size={19} strokeWidth={1.75} aria-hidden="true" />
+                {settingsCopy.personalTitle}
+              </Link>
+              <Link to="/app/profile" onClick={closeMenu}>
+                <UserRound size={19} strokeWidth={1.75} aria-hidden="true" />
+                {copy.signInMethods}
+              </Link>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  closeMenu()
+                  void run(logout)
+                }}
+              >
+                <LogOut size={19} strokeWidth={1.75} aria-hidden="true" />
+                {copy.logout}
+              </button>
+            </nav>
+          )}
+          {!sandbox && <MobileAppDownload />}
         </div>
       </aside>
       <div className="management-main">
+        {sandbox && (
+          <Suspense fallback={null}>
+            <VisitBar bar />
+          </Suspense>
+        )}
         <header className="management-topbar">
           <span className="management-current-user">{session.user?.full_name}</span>
           <div className="notification-topbar-controls">
