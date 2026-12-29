@@ -108,3 +108,7 @@
 ## Phase 8.3 — local HTTPS rehearsal
 
 Startup guards and local HTTPS Docker smoke tests passed, including six unsafe configuration rejections, certificate verification, host validation, CSP, secure cookies and demo workflow. Public deployment pending.
+
+## Phase 8.4 — cloud configuration preflight
+
+Locked preview template and isolated checks prepared. Local Docker validation passed, including locked preview, readiness, route isolation and five configuration guards. Public deployment pending. See docs/deployment/cloud-preflight.md.

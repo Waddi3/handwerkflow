@@ -18,7 +18,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'https://127.0.0.1:18082'
-IMAGE = 'handwerkflow-portfolio:local-83'
+IMAGE = 'handwerkflow-portfolio:local-84'
 ZONE = 'hwf83-' + secrets.token_hex(6)
 FOLDER = 'infrastructure/portfolio'
 
