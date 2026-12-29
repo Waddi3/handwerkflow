@@ -43,9 +43,16 @@ final class Sandbox
         try {
             $id = DB::transaction(function () use ($token, $today, $expiry): string {
                 abort_unless(DB::selectOne('SELECT pg_try_advisory_xact_lock(742901) AS ok')?->ok, 429);
+                // Free hosts can sleep through scheduled purges. Reclaim up to two
+                // expired slots before enforcing capacity, never an active visit.
+                self::removeExpired(2);
                 abort_if(DB::table('demo_visits')->count() >= 30, 429);
                 Carbon::setTestNow($today->copy()->subDays(28)->utc());
-                $company = (new SampleCompany)->shop(0, $today, Hash::make(bin2hex(random_bytes(32))), 'v'.bin2hex(random_bytes(10)));
+                $hash = Hash::make(bin2hex(random_bytes(32)));
+                $prefix = 'v'.bin2hex(random_bytes(10));
+                $company = config('sandbox.batch')
+                    ? VisitBatch::build($today, $hash, $prefix)
+                    : (new SampleCompany)->shop(0, $today, $hash, $prefix);
                 DB::table('demo_visits')->insert([
                     'digest' => hash('sha256', $token), 'company_id' => $company->getKey(), 'expires_at' => $expiry,
                 ]);
@@ -84,7 +91,20 @@ final class Sandbox
     public static function purge(): void
     {
         self::check();
-        $expired = DB::table('demo_visits')->where('expires_at', '<=', now())->limit(30)->pluck('company_id');
+        self::removeExpired(30);
+    }
+
+    public static function cleanEndedVisit(string $digest): void
+    {
+        self::check();
+        self::removeExpired(1, $digest);
+    }
+
+    private static function removeExpired(int $limit, ?string $digest = null): void
+    {
+        $expired = DB::table('demo_visits')->where('expires_at', '<=', now())
+            ->when($digest !== null, fn ($query) => $query->where('digest', $digest))
+            ->orderBy('expires_at')->orderBy('company_id')->limit($limit)->pluck('company_id');
         foreach ($expired as $id) {
             DB::transaction(function () use ($id): void {
                 $visit = DB::table('demo_visits')->where('company_id', $id)->where('expires_at', '<=', now())->lockForUpdate()->first();

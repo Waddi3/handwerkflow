@@ -20,6 +20,7 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
     : { admin: 'Firmenadmin', dispatcher: 'Disposition', technician: 'Techniker' }
   const [visit] = useState(readVisit)
   const [busy, setBusy] = useState(false)
+  const [slow, setSlow] = useState(false)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
     if (!visit) return
@@ -45,12 +46,14 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
     if (active) return enter({ ...active, role })
     setBusy(true)
     setFailed(false)
+    setSlow(false)
+    const timer = window.setTimeout(() => setSlow(true), 6000)
     try {
-      await initializeCsrf()
+      await initializeCsrf(60000)
       const { data } = await apiClient.post<{ token: string; company: string; seconds: number }>(
         '/public/demo',
         { role },
-        { timeout: 30000 },
+        { timeout: 60000 },
       )
       enter({
         role,
@@ -61,6 +64,8 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
     } catch {
       setBusy(false)
       setFailed(true)
+    } finally {
+      window.clearTimeout(timer)
     }
   }
 
@@ -139,7 +144,17 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
             </button>
           ))}
         </div>
-        {busy && <p role="status">{en ? 'Please wait…' : 'Bitte warten…'}</p>}
+        {busy && (
+          <p role="status">
+            {slow
+              ? en
+                ? 'Still preparing your workspace. This may take a minute. Please keep this tab open.'
+                : 'Dein Arbeitsbereich wird noch vorbereitet. Das kann eine Minute dauern. Bitte lass diesen Tab geöffnet.'
+              : en
+                ? 'Preparing your private workspace…'
+                : 'Dein Arbeitsbereich wird vorbereitet…'}
+          </p>
+        )}
         {failed && (
           <p role="alert">
             {en
@@ -148,9 +163,11 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
           </p>
         )}
         {exit}{' '}
-        <Link className="landing-text-link" to="/demo">
-          {en ? 'Quick demo' : 'Kurzdemo'}
-        </Link>
+        {!busy && (
+          <Link className="landing-text-link" to="/demo">
+            {en ? 'Quick demo' : 'Kurzdemo'}
+          </Link>
+        )}
       </main>
     </div>
   )

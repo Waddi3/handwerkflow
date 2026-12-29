@@ -9,7 +9,7 @@
 5. Frontend Development — Web MVP complete; local quality gates passed
 6. Testing & Security — Local quality gates and CI passed; deployment acceptance pending
 7. Development Environment & Documentation — In progress
-8. Deployment & Demo — Pending
+8. Deployment & Demo — Architecture in review; not deployed
 9. Mobile Application — Pending
 10. Portfolio & Career Preparation — Pending
 
@@ -44,9 +44,8 @@
 - Initial JavaScript bundle reduced from 681.38 kB to 430.78 kB (36.8% reduction).
 - Deployment acceptance pending: public HTTPS authentication links, verification across different networks, Outlook/Hotmail delivery investigation, transactional email visual review and branded verification success page.
 - Phase 6 merged into main (user-reported successful CI and merge; source baseline f08f856).
-- Phase 7.1: fresh-checkout local bootstrap, independent Compose project/port support, generated local/test environments, database identity and privilege checks, setup-tool regression tests and updated local development documentation implemented. Fresh Docker-backed setup acceptance is pending.
-- Next: validate Phase 7.1 on an isolated fresh checkout, then implement realistic demo seed data.
-- Current branch: feat/development-environment.
+- Phase 7.1: fresh-checkout local bootstrap, independent Compose project/port support, generated local/test environments, database identity and privilege checks, setup-tool regression tests and updated local development documentation implemented. Isolated setup validated (see Phase 7.1).
+- Current milestone: Phase 8.1 — zero-cost portfolio deployment planning.
 
 ## Permanent Requirements
 
@@ -54,7 +53,8 @@
 - German and English languages.
 - Responsive design and light/dark/system themes.
 - Responsive release gate: verify at 320, 390, 768, 1024 and desktop widths; desktop browser zoom 125%, 150% and 200%; English/German and light/dark/system themes. Verify all list and detail tables, calendar, filters, forms, navigation, and long real-world text. No letter-by-letter column wrapping, clipped controls, page-level horizontal overflow, or hidden data/actions. Component layout must respond to its available width, not only the viewport.
-- Independent mobile application.
+- Independent React Native + Expo + TypeScript application for iOS and Android. Support company administrators, dispatchers and technicians using the same Laravel API and server-side role checks as web. No direct database access. Platform administration remains web-only for the first release.
+- Zero-euro portfolio hosting, development and testing target. No paid plans, metered overages or paid app-store distribution without an explicit budget decision.
 - Download App button on the public website.
 - Secure role-based access and tenant isolation.
 - Customer release scope: account-free public request submission and private tracking; an authenticated Customer Portal is deferred.
@@ -97,4 +97,38 @@
 - Restricted team and invitation dashboard section hidden in sandbox mode.
 - Quality checks passed: 386 backend tests, 281 frontend tests, Pint, PHPStan, TypeScript, ESLint, production build and Composer audit.
 - Public deployment remains pending production security review.
-- Next: Production readiness and deployment preparation.
+- Merged in PR #26 (e9f39fa).
+
+## Phase 8.1 — Zero-cost portfolio architecture
+
+- Proposed deployment and release gates: docs/deployment/zero-cost.md.
+- Bounded expiry cleanup verified locally: 5 demo tests, 77 assertions; Pint and PHPStan passed.
+- Phase 8.2: Docker image build and isolated container smoke tests passed locally, including SPA, database, CSRF, demo provisioning, dashboard access, platform denial and session exit. See docs/deployment/portfolio-container.md.
+
+## Phase 8.3 — local HTTPS rehearsal
+
+Startup guards and local HTTPS Docker smoke tests passed, including six unsafe configuration rejections, certificate verification, host validation, CSP, secure cookies and demo workflow. Public deployment pending.
+
+## Phase 8.4 — cloud configuration preflight
+
+Locked preview template and isolated checks prepared. Local Docker validation passed, including locked preview, readiness, route isolation and five configuration guards. Public deployment pending. See docs/deployment/cloud-preflight.md.
+
+## Phase 8.5 — Neon demo database
+
+Runtime TLS check and role configuration confirmed by operator. Initial schema migration completed: 21 migrations and 31 tables. Runtime table permissions configured and selected privileges verified.
+- PostgreSQL runtime and migration roles separated.
+- Batched demo provisioning implemented with ephemeral in-memory staging and transactional PostgreSQL writes.
+- Local Docker smoke passed: demo provisioning 0.56 seconds.
+- Neon integration passed over VPN: demo provisioning 25.82 seconds, all three role dashboards, platform access denial and session exit verified.
+- Quality checks passed: 388 backend tests, 281 frontend tests and 14 environment tests.
+- Public deployment, cleanup monitoring and hosted performance acceptance remain pending. See docs/deployment/neon-first-migration.md.
+
+## Phase 8.6 — private Render rehearsal
+
+- Phase 8.5 local checks passed: 388 backend, 281 web, 14 bootstrap tests.
+- Batched visit measured 0.56s locally and 25.82s over VPN to Neon; three role dashboards passed.
+- Locked default preserved. Private profile, explicit exit cleanup and startup feedback prepared.
+- Local targeted backend tests passed (5 tests, 59 assertions), frontend tests passed (281 tests), PHPStan, ESLint, TypeScript, production build and bundle analysis passed.
+- Docker portfolio smoke, locked preview and private proxy checks passed locally.
+- Local demo provisioning measured at 0.54 seconds.
+- Hosted Render acceptance, performance validation and independent expiry cleanup pending. No public release.

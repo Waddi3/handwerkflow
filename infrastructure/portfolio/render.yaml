@@ -1,0 +1,14 @@
+# Manual preview only. Do not sync until the free-tier review.
+services:
+  - type: web
+    name: handwerkflow-preview
+    runtime: docker
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: "off"
+    dockerContext: .
+    dockerfilePath: ./infrastructure/portfolio/Dockerfile
+    healthCheckPath: /readyz
+    envVars:
+      - key: HWF_PREVIEW
+        value: locked
