@@ -1,5 +1,6 @@
 import { lazy } from 'react'
 
+export const DemoPage = lazy(() => import('@/features/demo/DemoPage'))
 export const AccountAccessPage = lazy(() => import('@/features/auth/pages/AccountAccessPage'))
 export const ForgotPasswordPage = lazy(() => import('@/features/auth/pages/ForgotPasswordPage'))
 export const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))

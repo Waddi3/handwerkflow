@@ -82,3 +82,8 @@
 - Local quality checks passed: 384 backend tests, 3070 assertions, Pint, PHPStan and Composer audit.
 - Isolated demo database and manual role-based browser validation completed.
 - Next: Phase 7.3 — Public Demo Experience.
+
+## Phase 7.3 — Public interactive preview
+
+- Guest route /demo: browser-only workflow simulation with three roles, fictional jobs and a 20-minute lifetime. No backend impersonation or shared demo credentials.
+- No production writes or email actions in the demo. This is not a full workspace sandbox. TypeScript, ESLint, 279 frontend tests, production build and asset budgets passed. Manual cross-tab isolation verified.

@@ -1,0 +1,91 @@
+.hw-demo main {
+  max-width: 70rem;
+  padding-block: clamp(1.5rem, 5vw, 4rem);
+  overflow-wrap: break-word;
+}
+.hw-demo h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.hw-demo p,
+.hw-demo span {
+  color: var(--color-text-secondary);
+  font-size: 0.94rem;
+}
+.hw-demo p {
+  margin-block: 0.6rem;
+}
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.75rem;
+}
+.demo-grid button,
+.hw-demo article {
+  border: 1px solid var(--color-border-control);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--color-surface);
+  border-radius: 1rem;
+}
+.demo-grid button {
+  display: grid;
+  align-content: start;
+  text-align: left;
+  gap: 0.6rem;
+  cursor: pointer;
+}
+.demo-grid button:hover,
+.demo-grid button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-surface-muted);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+.hw-demo article,
+.demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.hw-demo h2,
+.hw-demo h3,
+.demo-grid strong {
+  font-size: 1.2rem;
+  font-weight: 650;
+  margin-block: 0.25rem;
+}
+.hw-demo article > *,
+.hw-demo form {
+  min-width: 0;
+  max-width: 100%;
+}
+.hw-demo .auth-button {
+  white-space: normal;
+  height: auto;
+  min-height: 2.8rem;
+  max-width: 100%;
+}
+.hw-demo select {
+  margin: 0.5rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: 0.4rem;
+  padding: 0.5rem;
+  background: var(--color-surface);
+}
+.hw-demo button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (max-width: 36rem) {
+  .hw-demo .auth-preferences {
+    flex-wrap: wrap;
+  }
+  .hw-demo article > *,
+  .hw-demo form button {
+    width: 100%;
+  }
+}

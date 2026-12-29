@@ -39,6 +39,9 @@ export default function HomePage() {
             <h1>{copy.heading}</h1>
             <p>{copy.intro}</p>
             <div className="landing-actions">
+              <Link className="auth-button auth-button--secondary" to="/demo">
+                {locale === 'en' ? 'Try demo' : 'Demo ausprobieren'}
+              </Link>
               <Link className="auth-button auth-button--primary" to="/register">
                 {copy.register}
                 <ArrowRight size={19} aria-hidden="true" />
