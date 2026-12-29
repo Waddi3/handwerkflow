@@ -104,3 +104,7 @@
 - Proposed deployment and release gates: docs/deployment/zero-cost.md.
 - Bounded expiry cleanup verified locally: 5 demo tests, 77 assertions; Pint and PHPStan passed.
 - Phase 8.2: Docker image build and isolated container smoke tests passed locally, including SPA, database, CSRF, demo provisioning, dashboard access, platform denial and session exit. See docs/deployment/portfolio-container.md.
+
+## Phase 8.3 — local HTTPS rehearsal
+
+Startup guards and local HTTPS Docker smoke tests passed, including six unsafe configuration rejections, certificate verification, host validation, CSP, secure cookies and demo workflow. Public deployment pending.

@@ -1,4 +1,4 @@
-# Phase 8.2 — local Docker rehearsal only
+# Phase 8.3 — local Docker rehearsal only
 
 From the repository root run python3 scripts/portfolio-smoke.py. Requires a local Docker
 Unix socket with BuildKit, Python 3, internet for public builds, and a free loopback port 18082.
@@ -18,3 +18,10 @@ The startup guard intentionally rejects non-local deployments. This is not a pub
 Before public use: pin reviewed base digests, verify resource budgets, use restricted DB
 credentials, separate migration privileges, enforce TLS and trusted hosts/proxies, review
 token handling, validate off-host expiry cleanup and meet the zero-cost release gates.
+
+8.3 replaces HTTP with loopback HTTPS on port 18082. The runner trusts only the
+temporary public certificate read from its own container, with IP verification.
+No host trust changes, permanent key, HSTS or proxy trust. The check command
+validates settings before migration or serving. The smoke probe checks host
+rejection, CSP presence and secure cookies; it does not test browser rendering.
+Public TLS termination and cloud database policies remain separate release gates.

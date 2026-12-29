@@ -7,7 +7,7 @@ ENV VITE_HWF_SANDBOX=true VITE_API_BASE_URL=/api/v1 VITE_APP_NAME=HandwerkFlow
 RUN npm run build && npm run analyze:bundle && rm -rf dist/.vite
 
 FROM php:8.5-fpm-bookworm AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends nginx-light libpq-dev libicu-dev libzip-dev ca-certificates tini \
+RUN apt-get update && apt-get install -y --no-install-recommends nginx-light libpq-dev libicu-dev libzip-dev ca-certificates openssl tini \
     && docker-php-ext-install -j2 pdo_pgsql pgsql intl zip bcmath pcntl \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf 'expose_php=Off\nmemory_limit=192M\nlog_errors=On\n' > "$PHP_INI_DIR/conf.d/hwf.ini" \
