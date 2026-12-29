@@ -20,6 +20,27 @@ final class SandboxTest extends TestCase
         $this->assertDatabaseCount('users', 0);
     }
 
+    public function test_new_visit_reclaims_expired_workspace_without_a_scheduler(): void
+    {
+        config(['sandbox.enabled' => true, 'mail.default' => 'array']);
+        $url = '/api/v1/public/demo';
+        $old = $this->postJson($url, ['role' => 'admin'])->assertCreated()->json();
+        $this->travel(10)->minutes();
+        $live = $this->postJson($url, ['role' => 'technician'])->assertCreated()->json();
+        $this->travel(11)->minutes();
+        $this->assertDatabaseCount('demo_visits', 2);
+        $new = $this->postJson($url, ['role' => 'dispatcher'])->assertCreated()->json();
+
+        $this->assertDatabaseCount('demo_visits', 2);
+        $this->assertDatabaseCount('users', 16);
+        $this->assertDatabaseMissing('companies', ['public_id' => $old['company']]);
+        $this->assertDatabaseHas('companies', ['public_id' => $live['company']]);
+        $this->assertDatabaseHas('companies', ['public_id' => $new['company']]);
+        $this->withHeaders(['X-Demo-Visit' => $live['token'], 'X-Demo-Role' => 'technician'])
+            ->getJson('/api/v1/auth/me')->assertOk();
+        $this->withHeader('X-Demo-Visit', $old['token'])->getJson('/api/v1/auth/me')->assertUnauthorized();
+    }
+
     public function test_isolation_role_limits_expiry_and_targeted_cleanup(): void
     {
         config(['sandbox.enabled' => true, 'mail.default' => 'array']);

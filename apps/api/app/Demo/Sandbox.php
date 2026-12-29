@@ -43,6 +43,9 @@ final class Sandbox
         try {
             $id = DB::transaction(function () use ($token, $today, $expiry): string {
                 abort_unless(DB::selectOne('SELECT pg_try_advisory_xact_lock(742901) AS ok')?->ok, 429);
+                // Free hosts can sleep through scheduled purges. Reclaim up to two
+                // expired slots before enforcing capacity, never an active visit.
+                self::removeExpired(2);
                 abort_if(DB::table('demo_visits')->count() >= 30, 429);
                 Carbon::setTestNow($today->copy()->subDays(28)->utc());
                 $company = (new SampleCompany)->shop(0, $today, Hash::make(bin2hex(random_bytes(32))), 'v'.bin2hex(random_bytes(10)));
@@ -84,7 +87,13 @@ final class Sandbox
     public static function purge(): void
     {
         self::check();
-        $expired = DB::table('demo_visits')->where('expires_at', '<=', now())->limit(30)->pluck('company_id');
+        self::removeExpired(30);
+    }
+
+    private static function removeExpired(int $limit): void
+    {
+        $expired = DB::table('demo_visits')->where('expires_at', '<=', now())
+            ->orderBy('expires_at')->orderBy('company_id')->limit($limit)->pluck('company_id');
         foreach ($expired as $id) {
             DB::transaction(function () use ($id): void {
                 $visit = DB::table('demo_visits')->where('company_id', $id)->where('expires_at', '<=', now())->lockForUpdate()->first();

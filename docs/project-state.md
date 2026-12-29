@@ -9,7 +9,7 @@
 5. Frontend Development — Web MVP complete; local quality gates passed
 6. Testing & Security — Local quality gates and CI passed; deployment acceptance pending
 7. Development Environment & Documentation — In progress
-8. Deployment & Demo — Pending
+8. Deployment & Demo — Architecture in review; not deployed
 9. Mobile Application — Pending
 10. Portfolio & Career Preparation — Pending
 
@@ -44,9 +44,8 @@
 - Initial JavaScript bundle reduced from 681.38 kB to 430.78 kB (36.8% reduction).
 - Deployment acceptance pending: public HTTPS authentication links, verification across different networks, Outlook/Hotmail delivery investigation, transactional email visual review and branded verification success page.
 - Phase 6 merged into main (user-reported successful CI and merge; source baseline f08f856).
-- Phase 7.1: fresh-checkout local bootstrap, independent Compose project/port support, generated local/test environments, database identity and privilege checks, setup-tool regression tests and updated local development documentation implemented. Fresh Docker-backed setup acceptance is pending.
-- Next: validate Phase 7.1 on an isolated fresh checkout, then implement realistic demo seed data.
-- Current branch: feat/development-environment.
+- Phase 7.1: fresh-checkout local bootstrap, independent Compose project/port support, generated local/test environments, database identity and privilege checks, setup-tool regression tests and updated local development documentation implemented. Isolated setup validated (see Phase 7.1).
+- Current milestone: Phase 8.1 — zero-cost portfolio deployment planning.
 
 ## Permanent Requirements
 
@@ -54,7 +53,8 @@
 - German and English languages.
 - Responsive design and light/dark/system themes.
 - Responsive release gate: verify at 320, 390, 768, 1024 and desktop widths; desktop browser zoom 125%, 150% and 200%; English/German and light/dark/system themes. Verify all list and detail tables, calendar, filters, forms, navigation, and long real-world text. No letter-by-letter column wrapping, clipped controls, page-level horizontal overflow, or hidden data/actions. Component layout must respond to its available width, not only the viewport.
-- Independent mobile application.
+- Independent React Native + Expo + TypeScript application for iOS and Android. Support company administrators, dispatchers and technicians using the same Laravel API and server-side role checks as web. No direct database access. Platform administration remains web-only for the first release.
+- Zero-euro portfolio hosting, development and testing target. No paid plans, metered overages or paid app-store distribution without an explicit budget decision.
 - Download App button on the public website.
 - Secure role-based access and tenant isolation.
 - Customer release scope: account-free public request submission and private tracking; an authenticated Customer Portal is deferred.
@@ -97,4 +97,10 @@
 - Restricted team and invitation dashboard section hidden in sandbox mode.
 - Quality checks passed: 386 backend tests, 281 frontend tests, Pint, PHPStan, TypeScript, ESLint, production build and Composer audit.
 - Public deployment remains pending production security review.
-- Next: Production readiness and deployment preparation.
+- Merged in PR #26 (e9f39fa).
+
+## Phase 8.1 — Zero-cost portfolio architecture
+
+- Proposed deployment and release gates: docs/deployment/zero-cost.md.
+- Bounded expiry cleanup on sandbox provisioning added; verification pending.
+- Next: build and validate the isolated Docker runtime locally before any public deployment.
