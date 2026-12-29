@@ -18,6 +18,7 @@ import { RouteErrorPage, RoutePending } from './RouteFeedback'
 
 import {
   AccountAccessPage,
+  DemoPage,
   ForgotPasswordPage,
   LoginPage,
   ProfilePage,
@@ -77,6 +78,7 @@ export const routes: RouteObject[] = [
         path: '/',
         element: <HomePage />,
       },
+      { path: '/demo', element: page(<DemoPage />) },
       {
         element: page(<PublicRequestLayout />),
         children: [

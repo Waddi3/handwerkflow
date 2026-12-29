@@ -33,6 +33,11 @@ function mount(path: string, session: AuthSession = { status: 'guest', user: nul
 beforeEach(() => localStorage.clear())
 
 describe('production route composition', () => {
+  it('opens the role picker for a guest', async () => {
+    mount('/demo')
+    expect(await screen.findByText('Rolle auswählen', {}, { timeout: 5000 })).toBeVisible()
+  })
+
   it('loads the landing page', () => {
     mount('/')
     expect(screen.getByRole('heading', { name: dePublicPortal.heading })).toBeVisible()
