@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { PreferencesProvider } from '@/app/providers/PreferencesProvider'
 import FullDemo from './FullDemo'
 import { apiClient } from '@/shared/lib/api/client'
-import { enter } from './visit'
+import { enter, readVisit } from './visit'
 
 vi.mock(import('./visit'), async (importOriginal) => {
   const actual = await importOriginal()
@@ -13,7 +13,7 @@ vi.mock(import('./visit'), async (importOriginal) => {
   return {
     ...actual,
     enter: vi.fn(),
-    readVisit: () => null,
+    readVisit: vi.fn(() => null),
     forgetVisit: vi.fn(),
   }
 })
@@ -23,14 +23,15 @@ vi.mock('@/shared/lib/api/client', () => ({ apiClient: { post: vi.fn() } }))
 
 afterEach(() => {
   vi.clearAllMocks()
+  vi.mocked(readVisit).mockReset().mockReturnValue(null)
 })
 
-function mount() {
+function mount(bar = false) {
   localStorage.clear()
   render(
     <PreferencesProvider>
       <MemoryRouter>
-        <FullDemo />
+        <FullDemo bar={bar} />
       </MemoryRouter>
     </PreferencesProvider>,
   )
@@ -59,4 +60,21 @@ it('allows retry without entering a workspace when provisioning fails', async ()
   expect(await screen.findByRole('alert')).toBeVisible()
   expect(apiClient.post).toHaveBeenCalledTimes(1)
   expect(enter).not.toHaveBeenCalled()
+})
+
+it('locks the picker while navigating and reuses the active visit', async () => {
+  const visit = {
+    role: 'admin' as const,
+    token: 'c'.repeat(64),
+    company: 'a'.repeat(26),
+    until: 12345,
+  }
+  vi.mocked(readVisit).mockReturnValue(visit)
+  mount(true)
+  const picker = screen.getByRole('combobox')
+  await userEvent.selectOptions(picker, 'technician')
+  expect(picker).toBeDisabled()
+  expect(screen.getByRole('status')).toBeVisible()
+  expect(enter).toHaveBeenCalledWith({ ...visit, role: 'technician' })
+  expect(apiClient.post).not.toHaveBeenCalled()
 })

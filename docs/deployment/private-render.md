@@ -30,3 +30,22 @@ depends on later visits or demo:purge. Sessions/cache require separate pruning.
 No anonymous release until external cleanup, monitoring, privacy, throttling,
 resource limits and latency pass. To stop: suspend service, remove secrets,
 revert to locked mode and confirm 503 on / before resuming locked testing.
+
+## 8.8 — private preview performance checks
+
+Keep the password gate. Compare the same warm session before and after deployment:
+in Network enable Preserve log, leave Disable cache unchecked. Visit orders, calendar,
+then orders again. Switch role twice. Repeat three times. Separate initial wake-up
+from warm requests. Record only action names, durations and statuses, never a HAR,
+URLs with IDs, credentials, cookies or headers containing tokens.
+Compare total browser time with X-HWF-Upstream-Seconds on API responses (seconds
+spent on the FastCGI upstream, not SQL alone). Check repeat JS/CSS use browser
+cache. HTML, API and failures stay no-store. Only successful fingerprinted JS/CSS
+are private-cacheable for one hour. Close private windows after testing.
+
+Use two independent browser profiles, not two incognito tabs. Create fictional
+customer A in profile A. B must not see it. Exit A and verify B remains usable.
+Try simultaneous starts: a busy 429 may require a later retry; never share data.
+Leave one visit abandoned for >20 minutes, then start another. Existing cleanup
+reclaims at most two expired workspaces per start; no timer is guaranteed while
+asleep. Verify counts in the isolated demo DB before/after, then exit both.
