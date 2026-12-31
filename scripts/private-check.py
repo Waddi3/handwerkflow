@@ -39,7 +39,11 @@ exec nginx -c /tmp/server.conf -g 'daemon off;'
     try:
         port = int(sp.check_output(['docker','port',cid,'10000/tcp'],text=True).split(':')[-1])
         auth = 'Basic '+base64.b64encode(('preview:'+password).encode()).decode()
+        assets = sp.check_output(['docker','exec',cid,'ls','/srv/web/assets'],text=True).splitlines()
+        bundle = '/assets/' + next(name for name in assets if name.startswith('index-') and name.endswith('.js'))
         for path,host,proto,credential,status in [
+            (bundle,HOST,'https','',401),(bundle,HOST,'https',auth,200),
+            ('/assets/missing-12345678.js',HOST,'https',auth,404),
             ('/readyz',HOST,'','',200),('/',HOST,'https','',401),
             ('/api/v1/public/demo',HOST,'https','',401),('/demo',HOST,'https','Basic dTpw',401),
             ('/',HOST,'http',auth,403),('/','invalid.test','https',auth,421),
@@ -48,13 +52,22 @@ exec nginx -c /tmp/server.conf -g 'daemon off;'
             for attempt in range(25):
                 conn = http.client.HTTPConnection('127.0.0.1',port,timeout=4)
                 try:
-                    headers = {'Host':host,'X-Forwarded-Proto':proto}
+                    headers = {'Accept-Encoding':'gzip','Host':host,'X-Forwarded-Proto':proto}
                     if credential:
                         headers['Authorization'] = credential
                     conn.request('GET',path,headers=headers)
                     response = conn.getresponse()
                     if response.status != status:
                         raise RuntimeError(f'{path}: expected {status}, got {response.status}')
+                    cache = response.getheader('Cache-Control', '')
+                    if path == bundle and status == 200:
+                        if cache != 'private, max-age=3600, immutable' or response.getheader('Content-Encoding') != 'gzip':
+                            raise RuntimeError('Expected private compressed JS')
+                    elif cache != 'no-store':
+                        raise RuntimeError(f'{path}: unexpected cache policy: {cache}')
+                    if not response.getheader('Content-Security-Policy'):
+                        raise RuntimeError('Missing CSP')
+                    response.read()
                     break
                 except OSError:
                     if attempt == 24:

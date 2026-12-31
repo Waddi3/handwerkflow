@@ -43,7 +43,16 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
   async function choose(role: DemoRole) {
     if (busy) return
     const active = readVisit()
-    if (active) return enter({ ...active, role })
+    if (active) {
+      setBusy(true)
+      try {
+        enter({ ...active, role })
+      } catch {
+        setBusy(false)
+        setFailed(true)
+      }
+      return
+    }
     setBusy(true)
     setFailed(false)
     setSlow(false)
@@ -70,7 +79,9 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
   }
 
   async function leave() {
+    if (busy) return
     setBusy(true)
+    setFailed(false)
     try {
       await initializeCsrf()
       await apiClient.post('/public/demo/exit')
@@ -87,7 +98,7 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
       disabled={busy}
       onClick={() => void leave()}
     >
-      {en ? 'Exit demo' : 'Demo verlassen'}
+      {busy ? (en ? 'Please wait…' : 'Bitte warten…') : en ? 'Exit demo' : 'Demo verlassen'}
     </button>
   )
   if (bar)
@@ -106,6 +117,12 @@ export default function FullDemo({ bar = false }: { bar?: boolean }) {
             </option>
           ))}
         </select>
+        {busy && <span role="status">{en ? 'Loading…' : 'Wird geladen…'}</span>}
+        {failed && (
+          <span role="alert">
+            {en ? 'Could not switch roles.' : 'Rollenwechsel fehlgeschlagen.'}
+          </span>
+        )}
         {exit}
       </aside>
     )

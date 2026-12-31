@@ -63,6 +63,26 @@ final class SandboxTest extends TestCase
         $this->assertDatabaseHas('companies', ['public_id' => $b['company']]);
     }
 
+    public function test_reclamation_is_bounded_and_purge_preserves_the_new_visit(): void
+    {
+        config(['sandbox.enabled' => true, 'mail.default' => 'array']);
+        $url = '/api/v1/public/demo';
+        foreach (array_keys(Sandbox::ROLES) as $role) {
+            $this->postJson($url, ['role' => $role])->assertCreated();
+        }
+        $this->travel(21)->minutes();
+        $live = $this->postJson($url, ['role' => 'admin'])->assertCreated()->json();
+        $this->assertDatabaseCount('demo_visits', 2);
+        $this->assertDatabaseCount('companies', 2);
+        Sandbox::purge();
+        Sandbox::purge();
+        $this->assertDatabaseCount('demo_visits', 1);
+        $this->assertDatabaseCount('companies', 1);
+        $this->assertDatabaseCount('users', 8);
+        $this->withHeaders(['X-Demo-Visit' => $live['token'], 'X-Demo-Role' => 'admin'])
+            ->getJson('/api/v1/companies/'.$live['company'].'/dashboard')->assertOk();
+    }
+
     public function test_default_installation_never_issues_visits(): void
     {
         config(['sandbox.enabled' => false]);
