@@ -20,12 +20,16 @@ service businesses.
 The backend follows a Modular Monolith architecture
 and exposes a versioned REST API.
 
-The application will support multiple companies,
-role-based authorization, and tenant-isolated data.
+Laravel Sanctum handles session authentication for the web client.
+Company membership and role checks restrict access to company data.
+The API covers customers, service requests, scheduling, work orders,
+report attachments, notifications and dashboards.
+
+See the [API guide](../../docs/api/README.md) and [OpenAPI contract](../../docs/api/openapi.yaml).
 
 ## Local Development
 
-See the project documentation:
+Complete local setup first. Run the commands below from `apps/api/`:
 
 - [Local Development Setup](../../docs/development/local-setup.md)
 - [Database Infrastructure](../../docs/development/database.md)
@@ -54,7 +58,7 @@ Feature tests use a dedicated PostgreSQL testing database.
 A database safety guard verifies the database identity before
 database testing traits are initialized.
 
-## Application Endpoints
+## Local System Endpoints
 
 | Endpoint           | Description                      |
 | ------------------ | -------------------------------- |
@@ -63,6 +67,12 @@ database testing traits are initialized.
 | GET /api/v1        | Versioned API information        |
 | GET /api/v1/health | API and database readiness check |
 
-## Project Status
+## Demo lifecycle
 
-Under active development.
+The interactive demo creates an isolated company with sample data for each visit.
+Switching roles keeps the same workspace. Explicit exit triggers cleanup;
+starting a visit can also remove a limited number of expired visits.
+Expiry does not imply immediate deletion of every record.
+
+The deployment proxy exposes `/readyz` separately from Laravel's `/up`
+and the database readiness endpoint. Do not use the hosted demo database for tests.
