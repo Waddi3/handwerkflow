@@ -66,21 +66,21 @@ Never store secrets in frontend environment variables.
 
 ## Available Commands
 
-| Command               | Responsibility                       |
-| --------------------- | ------------------------------------ |
-| npm ci                | Install locked dependencies          |
-| npm run dev           | Start development server             |
-| npm run build         | Type-check and build for production  |
-| npm run preview       | Preview production build             |
-| npm run typecheck     | Run TypeScript checks                |
-| npm run lint          | Run ESLint                           |
-| npm run format        | Format source files                  |
-| npm run format:check  | Check source formatting              |
-| npm test              | Run automated tests                  |
-| npm run test:watch    | Run tests in watch mode              |
-| npm run test:coverage | Generate coverage reports            |
-| npm run analyze:bundle | Check asset budgets after building |
-| npm audit             | Check dependency security advisories |
+| Command                | Responsibility                       |
+| ---------------------- | ------------------------------------ |
+| npm ci                 | Install locked dependencies          |
+| npm run dev            | Start development server             |
+| npm run build          | Type-check and build for production  |
+| npm run preview        | Preview production build             |
+| npm run typecheck      | Run TypeScript checks                |
+| npm run lint           | Run ESLint                           |
+| npm run format         | Format source files                  |
+| npm run format:check   | Check source formatting              |
+| npm test               | Run automated tests                  |
+| npm run test:watch     | Run tests in watch mode              |
+| npm run test:coverage  | Generate coverage reports            |
+| npm run analyze:bundle | Check asset budgets after building   |
+| npm audit              | Check dependency security advisories |
 
 ## Architecture
 
