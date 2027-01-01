@@ -1,13 +1,20 @@
 # HandwerkFlow
 
-A modern, multi-tenant Field Service Management (FSM) SaaS
-platform designed for German trade and service companies.
+[![Backend CI](https://github.com/Waddi3/handwerkflow/actions/workflows/backend-ci.yml/badge.svg?branch=main)](https://github.com/Waddi3/handwerkflow/actions/workflows/backend-ci.yml)
+[![Frontend CI](https://github.com/Waddi3/handwerkflow/actions/workflows/frontend-ci.yml/badge.svg?branch=main)](https://github.com/Waddi3/handwerkflow/actions/workflows/frontend-ci.yml)
+[![OpenAPI CI](https://github.com/Waddi3/handwerkflow/actions/workflows/openapi-ci.yml/badge.svg?branch=main)](https://github.com/Waddi3/handwerkflow/actions/workflows/openapi-ci.yml)
 
-## Overview
+HandwerkFlow is a multi-tenant field service management platform for German trade and service companies.
+Teams can track a customer request from the first call through scheduling, on-site work and report review.
 
-HandwerkFlow helps companies manage service requests, work orders,
-technicians, appointments, and field service operations through
-a centralized platform.
+## [Try the live demo](https://handwerkflow-preview.onrender.com/)
+
+No registration or password required. Start as a **dispatcher** to schedule work,
+switch to **technician** to prepare a report, then review it as **company admin**.
+Your changes follow you across roles in the same isolated 20-minute workspace.
+
+- Use sample data only. Invitations, uploads and account changes are disabled in the demo.
+- The first visit after inactivity can take 20 seconds or longer while the free server wakes up.
 
 ## Target Industries
 
@@ -21,12 +28,13 @@ a centralized platform.
 
 - Multi-tenant company management
 - Role-based access control
+- Team invitations, email verification, password resets and account preferences
 - Customer management
-- Technician management
+- Technician profiles and availability
 - Service request management
 - Work order management
 - Scheduling and calendar
-- Work reports and attachments
+- Work report submission, review, image and PDF attachments
 - Customer request tracking
 - Notifications and dashboards
 - German and English localization
@@ -39,17 +47,32 @@ a centralized platform.
 | --- | --- |
 | Backend | Laravel 13, PHP 8.5 |
 | Frontend | React, TypeScript, Vite |
-| Database | PostgreSQL |
+| Database | PostgreSQL (Neon for the demo) |
 | Authentication | Laravel Sanctum |
-| API | REST API |
+| API | REST API, OpenAPI 3.1 |
 | Mobile (Planned) | React Native, Expo |
-| Infrastructure | Docker |
+| Infrastructure | Docker, Nginx, Render |
 | Version Control | Git, GitHub |
 
 ## Architecture
 
 HandwerkFlow follows a Modular Monolith architecture with
 a monorepo structure and a centralized REST API.
+
+Laravel Sanctum handles web sessions. Company membership and role checks restrict
+access to company data.
+
+## Testing and Deployment
+
+GitHub Actions runs three CI workflows on pushes and pull requests:
+
+- **Backend:** Composer checks and audit, Pint, static analysis, migrations and automated tests against PostgreSQL.
+- **Frontend:** npm audit, formatting, type checks, linting, coverage, production build and asset budgets.
+- **OpenAPI:** validation of the API specification.
+
+Render deploys the demo separately from these checks. Nginx serves the React build
+and forwards API requests to PHP-FPM. The demo uses a dedicated Neon database with
+separate migration and runtime roles.
 
 ## Repository Structure
 
@@ -62,14 +85,17 @@ a monorepo structure and a centralized REST API.
     │   ├── api-client/
     │   └── types/
     ├── docs/
+    ├── scripts/
+    │   └── neon/
     ├── infrastructure/
+    │   ├── portfolio/
     │   └── docker/
     └── .github/
         └── workflows/
 
 ## Project Status
 
-Currently in active development.
+The web application is under active development and the interactive demo is live. The mobile client is planned.
 
 The project is being developed incrementally, with a focus on
 maintainability, security, scalability, and professional

@@ -3,7 +3,7 @@
 ## Overview
 
 HandwerkFlow provides a versioned REST API for its web
-and mobile applications.
+client. A mobile client is planned.
 
 ## Base URL
 
@@ -19,7 +19,19 @@ The API contract is documented using OpenAPI 3.1.
 
 See [openapi.yaml](./openapi.yaml).
 
-## Available Endpoints
+## Selected endpoints
+
+Paths below include the version prefix. OpenAPI paths are relative to the API base URL.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/v1/auth/login` | Start an authenticated session |
+| GET | `/api/v1/auth/me` | Read the signed-in user |
+| GET | `/api/v1/companies/{company}/dashboard` | Read the company dashboard |
+| GET | `/api/v1/companies/{company}/notifications` | List notifications |
+| GET | `/api/v1/companies/{company}/work-reports/{report}/attachments` | List report attachments |
+
+### System checks
 
 | Method | Endpoint       | Description                        |
 | ------ | -------------- | ---------------------------------- |
@@ -38,7 +50,7 @@ Accept: application/json
 Content-Type: application/json
 ```
 
-The Content-Type header is required when sending a JSON body.
+Use JSON content type for JSON bodies only. For multipart uploads, let the client set the boundary.
 
 ## Success Response
 
@@ -109,21 +121,26 @@ Internal exception details must not be exposed to clients.
 
 ## Authentication
 
-The currently available system endpoints are public.
+The web client uses Laravel Sanctum session cookies. For a first-party SPA,
+request `GET /sanctum/csrf-cookie` before login, retain cookies and send the
+URL-decoded `XSRF-TOKEN` cookie value as `X-XSRF-TOKEN` on state-changing requests.
+Company operations also require appropriate membership and permissions.
 
-Authentication and authorization will be implemented
-during backend development.
+### Interactive demo
+
+The hosted demo has a separate entry flow. These routes are not listed in
+the current OpenAPI file:
+
+- `POST /api/v1/public/demo` starts a visit or switches roles. Starts are rate-limited.
+- `POST /api/v1/public/demo/exit` ends an authenticated visit.
+
+The demo restricts uploads, invitations and account changes. Use a local
+environment for full API testing.
 
 ## Localization
 
-German is the default application language.
-
-English is the fallback language.
-
-Error codes remain language-independent.
-
-Localized response messages will be introduced during
-internationalization development.
+The web interface supports German and English. Branch on stable error
+codes rather than translated messages.
 
 ## Versioning
 

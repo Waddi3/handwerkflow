@@ -3,6 +3,17 @@
 The React and TypeScript web application for HandwerkFlow,
 a multi-tenant field service management platform.
 
+## User workflows
+
+Company admins review reports, dispatchers plan appointments and technicians
+manage assigned work. The interface supports German and English, with light,
+dark and system themes.
+
+The [hosted demo](https://handwerkflow-preview.onrender.com/) opens a role
+selector without registration. Switch roles within one 20-minute visit to
+follow the same job across dashboards. Invitations, uploads and account
+changes are unavailable in this mode.
+
 ## Technology Stack
 
 - React
@@ -55,20 +66,21 @@ Never store secrets in frontend environment variables.
 
 ## Available Commands
 
-| Command               | Responsibility                       |
-| --------------------- | ------------------------------------ |
-| npm ci                | Install locked dependencies          |
-| npm run dev           | Start development server             |
-| npm run build         | Type-check and build for production  |
-| npm run preview       | Preview production build             |
-| npm run typecheck     | Run TypeScript checks                |
-| npm run lint          | Run ESLint                           |
-| npm run format        | Format source files                  |
-| npm run format:check  | Check source formatting              |
-| npm test              | Run automated tests                  |
-| npm run test:watch    | Run tests in watch mode              |
-| npm run test:coverage | Generate coverage reports            |
-| npm audit             | Check dependency security advisories |
+| Command                | Responsibility                       |
+| ---------------------- | ------------------------------------ |
+| npm ci                 | Install locked dependencies          |
+| npm run dev            | Start development server             |
+| npm run build          | Type-check and build for production  |
+| npm run preview        | Preview production build             |
+| npm run typecheck      | Run TypeScript checks                |
+| npm run lint           | Run ESLint                           |
+| npm run format         | Format source files                  |
+| npm run format:check   | Check source formatting              |
+| npm test               | Run automated tests                  |
+| npm run test:watch     | Run tests in watch mode              |
+| npm run test:coverage  | Generate coverage reports            |
+| npm run analyze:bundle | Check asset budgets after building   |
+| npm audit              | Check dependency security advisories |
 
 ## Architecture
 
@@ -85,11 +97,7 @@ Application routing and initialization are located under src/app.
 The Vite development proxy forwards API requests
 to the Laravel backend.
 
-The home page currently displays the API connection status
-for development verification.
-
-The connection indicator is temporary and is not intended
-to represent the final public landing page.
+The client uses session cookies and CSRF protection for state-changing requests.
 
 ## Documentation
 
@@ -98,10 +106,3 @@ to represent the final public landing page.
 - [Local Development Setup](../../docs/development/local-setup.md)
 - [API Documentation](../../docs/api/README.md)
 - [Quality Assurance](../../docs/development/quality-assurance.md)
-
-## Project Status
-
-The frontend foundation is under active development.
-
-Business features and the final user interface will be
-implemented in later development phases.
